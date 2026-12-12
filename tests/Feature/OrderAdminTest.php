@@ -100,6 +100,6 @@ class OrderAdminTest extends OrderTestCase
     {
         $this->placeOrder();
 
-        $this->actingAs($this->staff(Role::OrderStaff))->get('/admin')->assertOk()->assertSee('New orders to process');
+        $this->actingAs($this->staff(Role::OrderStaff))->get('/admin')->assertOk()->assertSee('Orders to process');
     }
 }

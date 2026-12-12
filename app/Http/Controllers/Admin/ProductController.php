@@ -34,8 +34,8 @@ class ProductController extends Controller
                 });
             })
             ->when($request->filled('category'), fn ($query) => $query->where('category_id', $request->integer('category')))
-            ->when($stock === 'out', fn ($query) => $query->whereDoesntHave('variants', fn ($v) => $v->whereRaw('stock_quantity - reserved_quantity > 0')))
-            ->when($stock === 'low', fn ($query) => $query->whereHas('variants', fn ($v) => $v->whereRaw('stock_quantity - reserved_quantity > 0')->whereRaw('stock_quantity - reserved_quantity <= low_stock_threshold')))
+            ->when($stock === 'out', fn ($query) => $query->outOfStock())
+            ->when($stock === 'low', fn ($query) => $query->lowStock())
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();

@@ -58,6 +58,18 @@ class Product extends Model
         return $this->variants->contains(fn ($variant) => $variant->is_active && $variant->available_quantity > 0);
     }
 
+    /** No variation can be bought right now (also true for a product with no variations). */
+    public function scopeOutOfStock($query)
+    {
+        return $query->whereDoesntHave('variants', fn ($v) => $v->whereRaw('stock_quantity - reserved_quantity > 0'));
+    }
+
+    /** Still buyable, but at least one variation is at or below its low-stock threshold. */
+    public function scopeLowStock($query)
+    {
+        return $query->whereHas('variants', fn ($v) => $v->whereRaw('stock_quantity - reserved_quantity > 0')->whereRaw('stock_quantity - reserved_quantity <= low_stock_threshold'));
+    }
+
     public function specs(): HasMany
     {
         return $this->hasMany(ProductSpec::class)->orderBy('sort_order')->orderBy('id');

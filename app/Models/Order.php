@@ -31,6 +31,25 @@ class Order extends Model
         ];
     }
 
+    /**
+     * Orders that count as sales: Confirmed, Processing, Shipped, Delivered.
+     * Excluded: Cancelled and Pending Payment (online orders not yet paid). Cash-on-delivery orders count from
+     * Confirmed, i.e. when placed, even though the cash is collected later.
+     */
+    public function scopeCounted($query)
+    {
+        return $query->whereIn('orders.order_status', [
+            OrderStatus::Confirmed->value, OrderStatus::Processing->value,
+            OrderStatus::Shipped->value, OrderStatus::Delivered->value,
+        ]);
+    }
+
+    /** Placed in [from, to) (pass UTC times). */
+    public function scopePlacedBetween($query, $from, $to)
+    {
+        return $query->where('orders.created_at', '>=', $from)->where('orders.created_at', '<', $to);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

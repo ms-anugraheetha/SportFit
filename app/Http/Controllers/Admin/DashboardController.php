@@ -3,53 +3,97 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Enums\OrderStatus;
-use App\Models\Category;
-use App\Models\Enquiry;
-use App\Models\Order;
-use App\Models\Review;
-use App\Models\Product;
-use App\Models\ProductVariant;
+use App\Services\Dashboard\ActionCenter;
+use App\Services\Dashboard\ActivityFeed;
+use App\Services\Dashboard\CustomerReport;
+use App\Services\Dashboard\InventoryReport;
+use App\Services\Dashboard\SalesReport;
+use App\Support\Dashboard\DateRange;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+/**
+ * Assembles the dashboard. The figures live in App\Services\Dashboard\*; this only decides who may see which block.
+ *  - Money figures (revenue, average order, category sales, buyer spend): Owner (manage-settings).
+ *  - Orders, action centre, activity: Owner and Order Staff (manage-orders).
+ *  - Stock, best sellers, unsold products: Owner and Product Manager (manage-catalogue).
+ *  - Customers: Owner and Order Staff (view-customers).
+ */
 class DashboardController extends Controller
 {
-    public function index(): View
-    {
-        $stats = [];
+    public function index(
+        Request $request,
+        SalesReport $sales,
+        ActionCenter $actions,
+        InventoryReport $inventory,
+        CustomerReport $customers,
+        ActivityFeed $activity,
+    ): View {
+        $period = DateRange::forPeriod((string) $request->query('period', '30d'));
 
-        if (auth()->user()->can('manage-catalogue')) {
-            $stats = [
-                'products' => Product::count(),
-                'categories' => Category::count(),
-                'low_stock' => ProductVariant::where('is_active', true)
-                    ->whereRaw('stock_quantity - reserved_quantity > 0')
-                    ->whereRaw('stock_quantity - reserved_quantity <= low_stock_threshold')
-                    ->count(),
-                'out_of_stock' => ProductVariant::where('is_active', true)->whereRaw('stock_quantity - reserved_quantity <= 0')->count(),
-            ];
+        $canMoney = Gate::allows('manage-settings');
+        $canOrders = Gate::allows('manage-orders');
+        $canCatalogue = Gate::allows('manage-catalogue');
+        $canCustomers = Gate::allows('view-customers');
+
+        // A chart that fails to load must not take the whole dashboard down: log it and show an error in its place.
+        $chartErrors = [];
+        $guard = function (string $chart, callable $load, mixed $fallback) use (&$chartErrors) {
+            try {
+                return $load();
+            } catch (\Throwable $e) {
+                report($e);
+                $chartErrors[$chart] = true;
+
+                return $fallback;
+            }
+        };
+        // Grouping (hourly/daily/weekly/monthly) only changes the trend's buckets, never the period or its totals.
+        $trendRange = $period->grouped($request->query('group'));
+
+        $data = [
+            'period' => $period,
+            'trendRange' => $trendRange,
+            'periods' => DateRange::PERIODS,
+            'canMoney' => $canMoney, 'canOrders' => $canOrders, 'canCatalogue' => $canCatalogue, 'canCustomers' => $canCustomers,
+            'timezone' => DateRange::timezone(),
+        ];
+
+        if ($canMoney || $canOrders) {
+            $data['toDate'] = [];
+            foreach (['today', 'week', 'month'] as $kind) {
+                $data['toDate'][$kind] = $sales->compare(DateRange::toDate($kind));
+            }
+        }
+        if ($canMoney) {
+            $data['collectedMonth'] = $sales->collected(DateRange::toDate('month'));
+            $data['categorySales'] = $guard('category', fn () => $sales->categorySales($period), []);
+        }
+        if ($canOrders) {
+            $data['queues'] = $actions->orderQueues();
+            $data['reviews'] = $actions->pendingReviews();
+            $data['enquiries'] = $actions->enquiries();
+            $data['exceptions'] = $actions->exceptions();
+            $data['statusMix'] = $guard('status', fn () => $sales->statusMix($period), []);
+            $data['activity'] = $activity->recent();
+        }
+        if ($canMoney || $canOrders) {
+            $data['trend'] = $guard('trend', fn () => $sales->trend($trendRange), []);
+            $data['periodTotals'] = $sales->compare($period);
+        }
+        if ($canCatalogue) {
+            $data['stock'] = $inventory->stockAlerts();
+            $data['bestSellers'] = $guard('best', fn () => $inventory->bestSellers($period), collect());
+            $data['unsold'] = $inventory->unsold($period);
+        }
+        if ($canCustomers) {
+            $data['customerSummary'] = $customers->summary($period);
+            $data['topBuyers'] = $canMoney ? $customers->topBuyers($period) : collect();
         }
 
-        $orderStats = [];
-        $recentOrders = collect();
-        $recentEnquiries = collect();
+        $data['chartErrors'] = $chartErrors;
 
-        if (auth()->user()->can('manage-orders')) {
-            $orderStats = [
-                'to_process' => Order::whereIn('order_status', [OrderStatus::Confirmed->value, OrderStatus::PendingPayment->value])->count(),
-                'to_ship' => Order::where('order_status', OrderStatus::Processing->value)->count(),
-                'pending_reviews' => Review::where('status', 'pending')->count(),
-                'new_enquiries' => Enquiry::where('status', 'new')->count(),
-                // "Today" and "this month" follow the shop's display timezone, not UTC.
-                'today' => Order::where('order_status', '!=', OrderStatus::Cancelled->value)
-                    ->where('created_at', '>=', now(config('sportfit.display_timezone'))->startOfDay()->utc())->count(),
-                'month' => Order::where('order_status', '!=', OrderStatus::Cancelled->value)
-                    ->where('created_at', '>=', now(config('sportfit.display_timezone'))->startOfMonth()->utc())->count(),
-            ];
-            $recentOrders = Order::latest('id')->limit(6)->get();
-            $recentEnquiries = Enquiry::latest('id')->limit(4)->get();
-        }
-
-        return view('admin.dashboard', compact('stats', 'orderStats', 'recentOrders', 'recentEnquiries'));
+        return view('admin.dashboard', $data);
     }
 }

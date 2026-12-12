@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-13 (dashboard charts, not committed)
+
+- Charts are server-rendered inline SVG plus a little Alpine; no chart library or other dependency was added. Data comes from the existing `SalesReport` / `InventoryReport` query classes, so every chart follows the same revenue rules and the same period filter as the figures above it.
+- New components: `x-admin.line-chart` (responsive, HTML axis labels so they stay readable on phones, tooltip on hover/touch/arrow keys, hidden data table), `x-admin.donut-chart` (order status, with a legend carrying counts and percentages), `x-admin.chart-error`. `x-admin.bar-list` gained optional links and now draws revenue by category and top sellers. `x-admin.bar-chart` is no longer used (safe to delete the file).
+- Revenue and orders are line charts with Daily / Weekly / Monthly grouping (`?group=day|week|month`) for the 30-day and 12-month periods; 7 days is daily and Today is hourly. Grouping only changes the buckets: the window, totals and comparisons are unchanged, and the bucket sums equal the period total. Weeks start on `WEEK_STARTS_ON`; first/last weeks and months can be partial and say so.
+- Loading state: period and grouping links dim the charts with a "Loading charts" notice until the page arrives. Error state: if a chart's query fails it is logged and replaced by an error with a retry link while the rest of the dashboard still loads. Empty states unchanged.
+- Tests added to `DashboardTest` (groupings, weekly buckets on Sunday and Monday starts, every grouping summing to the same revenue, chart rendering, empty states in every period and grouping, failing-chart error state, role gates). Written but NOT yet run by me: no PHP in my sandbox. Run `docker compose exec app php artisan test` and rebuild assets (`docker compose exec app npm run build`).
+
+## 2026-12-13 (dashboard: business overview, not committed)
+
+- Dashboard rebuilt on query classes in `app/Services/Dashboard` (`SalesReport`, `ActionCenter`, `InventoryReport`, `CustomerReport`, `ActivityFeed`) and `app/Support/Dashboard/DateRange`; the controller only chooses what each role may see. New components: `x-admin.metric`, `x-admin.bar-chart` (SVG with a hidden data table for screen readers), `x-admin.bar-list`, `x-admin.change`.
+- Period selector (today, 7 days, 30 days, 12 months) drives trends, status mix, category sales, best sellers, unsold products and customers. Headline cards are always today / this week / this month.
+- Migration `2026_12_13_090000` adds reporting indexes (run `php artisan migrate`, no reset). Config: `WEEK_STARTS_ON` (default 0 = Sunday), `STALE_ORDER_HOURS` (default 24).
+- Fix: order status history rows never stored their time (`created_at` was not fillable); new rows now do. Older rows stay without a time.
+- Behaviour I chose, needing the owner's approval (see DECISIONS.md "Dashboard"): money figures are Owner-only; "needs processing" is Confirmed only (it used to include Pending Payment); week starts Sunday.
+- Tests: `tests/Feature/Admin/DashboardTest.php` (written, not run).
+
 ## 2026-12-12 (optional product details)
 
 - New `product_specs` table (migration `2026_12_12_230000`; run `php artisan migrate`, no reset needed): optional name/value rows per product with Arabic versions, up to 30. Admin edits them in a "Details (optional)" block of the product form (add/remove rows, name suggestions from existing names). Saved with the product in one transaction; blank rows are skipped, a half-filled row is rejected.

@@ -14,7 +14,12 @@ class OrderStatusHistory extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['order_id', 'status', 'changed_by', 'notes'];
+    protected $fillable = ['order_id', 'status', 'changed_by', 'notes', 'created_at'];
+
+    protected function casts(): array
+    {
+        return ['created_at' => 'datetime'];
+    }
 
     public function order(): BelongsTo
     {

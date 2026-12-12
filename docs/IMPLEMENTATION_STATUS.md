@@ -53,3 +53,10 @@
 - Needs from the owner: rebuild the app image (upload limits), `npm run build`, `migrate:fresh --seed` (new hero video columns; needs the owner's go-ahead on the SportFit dev database), run `php artisan test`, then the manual checklist given with the pass report.
 - Not verified by a machine: real layout at 360/390/430/768/1024/desktop, video playback on iOS Safari and Android Chrome, RTL appearance, safe areas on a notched phone. No PHP was available when this was written, so PHP and tests have not been run.
 - Known limits: product list filters on phones need JavaScript; hero videos should be short, silent and compressed (no server-side transcoding); admin invoices, order detail and product edit forms were checked for overflow only by reading the markup.
+
+## Admin dashboard (2026-12-13, not committed)
+- Implemented: KPI cards, comparisons, action centre, inventory and customer insights, recent activity, and charts (revenue and orders line charts with day/week/month grouping, order-status donut, revenue by category, top sellers) with loading, empty and error states.
+- Automated tests: `DashboardTest` last run (before the chart work): 3 of 19 failed, all three since fixed in code and not yet re-run. Chart tests are written, not yet run.
+- Manual verification pending: look at the dashboard on a phone and desktop for every period and grouping; Postgres weekly/monthly grouping (tests run on SQLite).
+- Needs owner approval: the dashboard business rules in DECISIONS.md ("Dashboard").
+- Not implemented: inventory valuation (no cost price), refunds, audit trail writer.

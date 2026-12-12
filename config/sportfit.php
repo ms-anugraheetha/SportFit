@@ -36,6 +36,12 @@ return [
     'hero_video_enabled' => env('HERO_VIDEO', false),
 
     // Timestamps are stored in UTC and shown to customers in this timezone.
+    // First day of the dashboard's "this week": 0 = Sunday (Kuwait business week), 1 = Monday.
+    'week_starts_on' => (int) env('WEEK_STARTS_ON', 0),
+
+    // A Confirmed order not yet moved to Processing after this many hours is flagged on the dashboard.
+    'stale_order_hours' => (int) env('STALE_ORDER_HOURS', 24),
+
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kuwait'),
 
     // Local development Owner account, created by DatabaseSeeder (local environment only).

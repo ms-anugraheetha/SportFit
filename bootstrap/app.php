@@ -22,7 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['role' => EnsureUserHasRole::class]);
 
         // Language must be set before auth redirects build login URLs.
-        $middleware->web(append: [SetLocale::class, \App\Http\Middleware\SecurityHeaders::class]);
+        $middleware->web(append: [SetLocale::class]);
+        // Global, so it also covers redirects issued by auth before the web group's own middleware runs.
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: SetLocale::class);
 
         // Railway / reverse-proxy: trust X-Forwarded-* headers for HTTPS detection

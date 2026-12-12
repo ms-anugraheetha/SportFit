@@ -79,3 +79,14 @@
 - Phones get a fixed tab bar (Home, Shop, Wishlist, Cart, Account); product and checkout pages use their own sticky purchase bar instead.
 - Filters become a bottom sheet on phones; admin lists become labelled cards on phones. Desktop layouts are unchanged in behaviour.
 - Storefront views must use logical direction classes (ms/me/ps/pe/start/end); a test enforces this.
+
+## Dashboard (2026-12-13, applied by the architect; NEEDS OWNER APPROVAL)
+- Revenue ("sales") = order totals including delivery, for Confirmed, Processing, Shipped and Delivered orders, counted on the day the order was placed in the shop's timezone (Asia/Kuwait). Cancelled and Pending Payment orders are excluded. COD orders count when placed, not when cash arrives; "money received" (paid payments, excluding cancelled orders) is shown separately.
+- Refunds are manual and not recorded, so they are not subtracted. An order refunded but not cancelled still counts.
+- Average order value = revenue / counted orders. Category sales and best sellers use item totals (no delivery).
+- Comparisons use the same elapsed time of the previous period (today so far vs yesterday up to the same time).
+- Week starts on Sunday (`WEEK_STARTS_ON`). "Needs processing" = Confirmed. A Confirmed order older than 24 hours (`STALE_ORDER_HOURS`) is flagged.
+- Who sees what: money figures Owner only; orders, action centre and activity Owner + Order Staff; stock and product lists Owner + Product Manager; customers Owner + Order Staff (buyer spend Owner only).
+- Admin stays English-only (locked decision), so the dashboard is English only; Arabic/RTL for the admin would need your approval to reverse that decision.
+- Not provided because the data does not exist: inventory valuation (no cost price), refunds, a full audit trail (the `audit_logs` table exists but nothing writes to it).
+- Dashboard charts (2026-12-13, same approval needed): grouping the revenue/orders trend by day, week or month is a view choice only and never changes revenue rules. Weekly buckets start on `WEEK_STARTS_ON` (Sunday by default); partial first/last weeks and months are shown as they are, not prorated. No chart library is used.

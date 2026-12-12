@@ -25,7 +25,7 @@ class AdminProfileUiTest extends TestCase
             ->assertOk()
             ->assertSee('id="admin-nav"', false)
             ->assertSee('Needs attention')
-            ->assertSee('Recent orders')
+            ->assertSee('Recent activity')
             ->assertSee('Catalogue')
             ->assertSee('Settings')
             ->assertSee('aria-current="page"', false);
@@ -36,7 +36,7 @@ class AdminProfileUiTest extends TestCase
         $this->actingAs($this->staff(Role::ProductManager))->get('/admin')
             ->assertOk()
             ->assertSee('Products')
-            ->assertDontSee('Recent orders')
+            ->assertDontSee('Recent activity')
             ->assertDontSee(route('admin.settings.edit'), false);
     }
 
@@ -44,8 +44,8 @@ class AdminProfileUiTest extends TestCase
     {
         $this->actingAs($this->staff(Role::OrderStaff))->get('/admin')
             ->assertOk()
-            ->assertSee('Recent orders')
-            ->assertDontSee('Low-stock variations');
+            ->assertSee('Recent activity')
+            ->assertDontSee('Stock alerts');
     }
 
     public function test_profile_is_an_account_page_in_both_locales(): void
