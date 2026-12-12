@@ -19,10 +19,10 @@ class DashboardController extends Controller
                 'products' => Product::count(),
                 'categories' => Category::count(),
                 'low_stock' => ProductVariant::where('is_active', true)
-                    ->where('stock_quantity', '>', 0)
-                    ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
+                    ->whereRaw('stock_quantity - reserved_quantity > 0')
+                    ->whereRaw('stock_quantity - reserved_quantity <= low_stock_threshold')
                     ->count(),
-                'out_of_stock' => ProductVariant::where('is_active', true)->where('stock_quantity', 0)->count(),
+                'out_of_stock' => ProductVariant::where('is_active', true)->whereRaw('stock_quantity - reserved_quantity <= 0')->count(),
             ];
         }
 

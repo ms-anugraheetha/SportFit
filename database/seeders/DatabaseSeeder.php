@@ -16,6 +16,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Needed everywhere: the starting list of delivery areas (fees are set by the Owner).
+        $this->call(KuwaitAreasSeeder::class);
+
         // Local development only: an Owner account to sign in to the admin panel.
         if (app()->environment('local')) {
             $owner = User::firstOrNew(['email' => config('sportfit.seed_owner.email')]);

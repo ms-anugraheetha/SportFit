@@ -21,7 +21,7 @@
                     @unless ($item->purchasable)
                         <p class="text-sm text-red-600">{{ __('No longer available. Please remove it.') }}</p>
                     @elseif ($item->exceeds_stock)
-                        <p class="text-sm text-amber-600">{{ __('Only :count left in stock.', ['count' => $variant->stock_quantity]) }}</p>
+                        <p class="text-sm text-amber-600">{{ __('Only :count left in stock.', ['count' => $variant->available_quantity]) }}</p>
                     @endunless
                 </div>
 
@@ -49,9 +49,12 @@
         @if ($items->isNotEmpty())
             <div class="mt-6 flex flex-wrap justify-between items-center gap-4 border-t pt-4">
                 <p class="text-xl font-bold">{{ __('Subtotal') }}: {{ \App\Support\Money::format($subtotal) }}</p>
-                {{-- Checkout arrives in Step 4. --}}
-                <button type="button" disabled class="bg-gray-900 text-white px-6 py-2 rounded opacity-40 cursor-not-allowed"
-                        title="{{ __('Checkout is coming soon.') }}">{{ __('Checkout') }}</button>
+                @if ($canCheckout)
+                    <a href="{{ route('checkout.create') }}" class="bg-gray-900 text-white px-6 py-2 rounded">{{ __('Checkout') }}</a>
+                @else
+                    <button type="button" disabled class="bg-gray-900 text-white px-6 py-2 rounded opacity-40 cursor-not-allowed"
+                            title="{{ __('Please fix the items marked above first.') }}">{{ __('Checkout') }}</button>
+                @endif
             </div>
             <p class="mt-2 text-sm text-gray-500">{{ __('Delivery fees are added at checkout.') }}</p>
         @endif

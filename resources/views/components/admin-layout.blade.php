@@ -26,6 +26,8 @@
                     @endcan
                     @can('manage-settings')
                         <a href="{{ route('admin.banners.index') }}" class="{{ $link(request()->routeIs('admin.banners.*')) }}">Homepage banners</a>
+                        <a href="{{ route('admin.areas.index') }}" class="{{ $link(request()->routeIs('admin.areas.*')) }}">Delivery areas</a>
+                        <a href="{{ route('admin.settings.edit') }}" class="{{ $link(request()->routeIs('admin.settings.*')) }}">Settings</a>
                     @endcan
                     <a href="{{ route('home') }}" class="{{ $link(false) }}" target="_blank">View store ↗</a>
                 </nav>

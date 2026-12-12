@@ -16,4 +16,9 @@ class Setting extends Model
     {
         return static::where('setting_key', $key)->value('setting_value') ?? $default;
     }
+
+    public static function put(string $key, ?string $value): void
+    {
+        static::updateOrCreate(['setting_key' => $key], ['setting_value' => $value]);
+    }
 }

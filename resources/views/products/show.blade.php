@@ -3,10 +3,10 @@
         'id' => $v->id,
         'label' => $v->label,
         'price' => \App\Support\Money::format($v->price_minor),
-        'stock' => $v->stock_quantity,
+        'stock' => $v->available_quantity,
         'low' => $v->is_low_stock,
     ])->values();
-    $firstInStock = $product->variants->first(fn ($v) => $v->stock_quantity > 0) ?? $product->variants->first();
+    $firstInStock = $product->variants->first(fn ($v) => $v->available_quantity > 0) ?? $product->variants->first();
     $showPicker = $product->variants->count() > 1 || ($product->variants->count() === 1 && $product->variants->first()->attributeValues->isNotEmpty());
 @endphp
 <x-store-layout :title="$product->localized('name')">
@@ -55,7 +55,7 @@
                         <div class="mt-4 flex flex-wrap gap-2" role="radiogroup">
                             @foreach ($product->variants as $variant)
                                 <button type="button" @click="selected = {{ $variant->id }}; qty = 1"
-                                        class="border rounded px-3 py-2 text-sm {{ $variant->stock_quantity <= 0 ? 'text-gray-400 line-through' : '' }}"
+                                        class="border rounded px-3 py-2 text-sm {{ $variant->available_quantity <= 0 ? 'text-gray-400 line-through' : '' }}"
                                         :class="selected === {{ $variant->id }} ? 'border-gray-900 ring-1 ring-gray-900' : 'border-gray-300'">
                                     {{ $variant->label }}
                                 </button>

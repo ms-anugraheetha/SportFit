@@ -49,3 +49,10 @@
 - Search for 1,000+ products uses PostgreSQL trigram indexes (name, name_ar, SKU).
 - Product images are built against the local `public` disk first; Cloudflare R2 is wired later by changing `PRODUCT_IMAGE_DISK`. Limit 8 per product.
 - Owner and Product Manager manage the catalogue; Order Staff cannot.
+
+## Step 4 (checkout), approved 2026-12-12
+- Kuwait's six governorates and main areas are seeded as a draft list; the business verifies it and sets each area's fee (all start at 0.000).
+- New-order staff email goes to an Owner-editable setting; if empty, the Owner's login email.
+- No free-delivery threshold and no minimum order: the fee is always set by area.
+- Logged-in customers get their checkout form pre-filled from their last order instead of a saved-addresses feature.
+- Guests find orders by private link, or by order number + email.

@@ -18,8 +18,8 @@
                 <div class="mt-3 flex items-center gap-4">
                     <button type="submit" class="bg-gray-900 text-white px-3 py-1.5 rounded text-sm">Save variation</button>
                     <button type="submit" form="delete-variant-{{ $variant->id }}" class="text-red-600 text-sm">Delete</button>
-                    <span class="text-sm text-gray-500">{{ $variant->label }}</span>
-                    @if ($variant->stock_quantity === 0)
+                    <span class="text-sm text-gray-500">{{ $variant->label }}@if ($variant->reserved_quantity > 0) · {{ $variant->reserved_quantity }} reserved by open orders @endif</span>
+                    @if ($variant->available_quantity === 0)
                         <span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800">Out of stock</span>
                     @elseif ($variant->is_low_stock)
                         <span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800">Low stock</span>

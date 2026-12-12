@@ -25,6 +25,7 @@
                 <nav class="hidden md:flex items-center gap-6 text-sm">
                     <a href="{{ route('home') }}" class="hover:text-gray-600">{{ __('Home') }}</a>
                     <a href="{{ route('products.index') }}" class="hover:text-gray-600">{{ __('Products') }}</a>
+                    <a href="{{ route('orders.track') }}" class="hover:text-gray-600">{{ __('Track order') }}</a>
                 </nav>
 
                 <div class="flex items-center gap-3 text-sm">
@@ -39,6 +40,7 @@
                         @can('access-admin')
                             <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline hover:text-gray-600">Admin</a>
                         @endcan
+                        <a href="{{ route('orders.index') }}" class="hidden sm:inline hover:text-gray-600">{{ __('My orders') }}</a>
                         <a href="{{ route('profile.edit') }}" class="hidden sm:inline hover:text-gray-600">{{ Auth::user()->name }}</a>
                         <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
                             @csrf
@@ -54,6 +56,7 @@
             <div class="md:hidden border-t px-4 py-2 space-y-2 text-sm" x-show="open" x-cloak>
                 <a href="{{ route('home') }}" class="block">{{ __('Home') }}</a>
                 <a href="{{ route('products.index') }}" class="block">{{ __('Products') }}</a>
+                <a href="{{ route('orders.track') }}" class="block">{{ __('Track order') }}</a>
             </div>
         </header>
 

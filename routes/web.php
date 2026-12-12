@@ -7,11 +7,14 @@ use App\Http\Controllers\Admin\ImageController as AdminImageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\VariantController as AdminVariantController;
 use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
+use App\Http\Controllers\Admin\AreaController as AdminAreaController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RazorpayWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +39,16 @@ Route::prefix('{locale}')
         Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
         Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
         Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
+
+        // Checkout: guests and users
+        Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+
+        // Order pages: reached through the private link, or the lookup form
+        Route::get('/order/{token}', [OrderController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('orders.show');
+        Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
+        Route::post('/track-order', [OrderController::class, 'lookup'])->middleware('throttle:10,1')->name('orders.lookup');
+        Route::get('/account/orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
 
         Route::get('/dashboard', function () {
             return view('dashboard');
@@ -76,8 +89,15 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff'])
         // Homepage banners: Owner only
         Route::middleware('can:manage-settings')->group(function () {
             Route::resource('banners', AdminHeroBannerController::class)->except('show');
+
+            Route::get('areas', [AdminAreaController::class, 'index'])->name('areas.index');
+            Route::post('areas', [AdminAreaController::class, 'store'])->name('areas.store');
+            Route::post('areas/bulk', [AdminAreaController::class, 'bulk'])->name('areas.bulk');
+            Route::put('areas/{area}', [AdminAreaController::class, 'update'])->name('areas.update');
+            Route::delete('areas/{area}', [AdminAreaController::class, 'destroy'])->name('areas.destroy');
+
+            Route::get('settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
+            Route::put('settings', [AdminSettingsController::class, 'update'])->name('settings.update');
         });
     });
 
-// Payment gateway webhook (not language specific).
-Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle']);

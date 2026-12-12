@@ -37,7 +37,7 @@
                 @forelse ($products as $product)
                     @php
                         $variants = $product->variants;
-                        $stock = $variants->sum('stock_quantity');
+                        $stock = $variants->sum('available_quantity');
                         $low = $variants->contains(fn ($v) => $v->is_low_stock);
                     @endphp
                     <tr class="border-b last:border-0">

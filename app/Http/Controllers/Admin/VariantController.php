@@ -60,6 +60,12 @@ class VariantController extends Controller
             'values.*' => ['nullable', 'integer', Rule::exists('product_attribute_values', 'id')],
         ]);
 
+        if ($variant && (int) $validated['stock_quantity'] < $variant->reserved_quantity) {
+            throw ValidationException::withMessages([
+                'stock_quantity' => "Stock cannot be lower than the {$variant->reserved_quantity} units reserved by open orders.",
+            ]);
+        }
+
         $valueIds = array_values(array_filter($validated['values'] ?? []));
 
         $attributeIds = ProductAttributeValue::whereIn('id', $valueIds)->pluck('product_attribute_id');

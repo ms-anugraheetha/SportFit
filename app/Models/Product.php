@@ -55,7 +55,7 @@ class Product extends Model
     /** True when at least one active variation has stock. */
     public function getInStockAttribute(): bool
     {
-        return $this->variants->contains(fn ($variant) => $variant->is_active && $variant->stock_quantity > 0);
+        return $this->variants->contains(fn ($variant) => $variant->is_active && $variant->available_quantity > 0);
     }
 
     public function reviews(): HasMany

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,15 +14,8 @@ class Order extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = [
-        'order_number', 'user_id', 'address_id', 'guest_email', 'guest_phone',
-        'subtotal_minor', 'shipping_fee_minor', 'total_minor',
-        'currency', 'shipping_full_name', 'shipping_phone', 'shipping_address_line_1',
-        'shipping_address_line_2', 'shipping_landmark', 'shipping_city', 'shipping_state',
-        'shipping_country', 'shipping_postal_code', 'payment_status', 'order_status',
-        'tracking_number', 'courier_name', 'shipped_at', 'delivered_at',
-        'gift_order', 'gift_message', 'notes',
-    ];
+    /** Status, stock and payment fields are changed by services only, never mass-assigned from a request. */
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {
@@ -30,6 +24,7 @@ class Order extends Model
             'shipping_fee_minor' => 'integer',
             'total_minor' => 'integer',
             'gift_order' => 'boolean',
+            'order_status' => OrderStatus::class,
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
         ];
@@ -40,9 +35,9 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function address(): BelongsTo
+    public function area(): BelongsTo
     {
-        return $this->belongsTo(Address::class);
+        return $this->belongsTo(Area::class);
     }
 
     public function items(): HasMany
@@ -57,11 +52,26 @@ class Order extends Model
 
     public function statusHistory(): HasMany
     {
-        return $this->hasMany(OrderStatusHistory::class);
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at')->orderBy('id');
     }
 
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    /** Address lines as one block for emails and confirmation pages. */
+    public function getAddressLinesAttribute(): array
+    {
+        return array_values(array_filter([
+            $this->shipping_full_name,
+            $this->shipping_phone,
+            $this->shipping_block ? 'Block '.$this->shipping_block : null,
+            $this->shipping_address_line_1,
+            $this->shipping_address_line_2,
+            $this->shipping_landmark,
+            trim($this->shipping_city.', '.$this->shipping_state, ', '),
+            $this->shipping_country,
+        ]));
     }
 }

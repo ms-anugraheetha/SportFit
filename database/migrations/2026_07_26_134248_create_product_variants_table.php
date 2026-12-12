@@ -16,6 +16,7 @@ return new class extends Migration
             $table->bigInteger('product_id');
             $table->bigInteger('price_minor');
             $table->integer('stock_quantity')->default(0);
+            $table->integer('reserved_quantity')->default(0);
             $table->integer('low_stock_threshold')->nullable()->default(5);
             $table->string('sku', 120)->nullable()->unique('product_variants_sku_key');
             $table->boolean('is_active')->nullable()->default(true);

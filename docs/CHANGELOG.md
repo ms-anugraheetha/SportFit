@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12 (step 4: checkout)
+- Checkout page for guests and logged-in users: name, phone (Kuwait, 8 digits), email (required), delivery area, block, street, house/building, landmark, notes. Cash on delivery only; the payment block is ready for a gateway in Step 6. Logged-in users get their last order's details pre-filled (replaces saved addresses; the `addresses` table stays unused).
+- Delivery areas: new `areas` table seeded with a draft list of Kuwait governorates and areas (fees all 0.000, Arabic names included). Owner-only screens to edit each fee, switch areas on/off, add/delete, and set one fee for a whole governorate. Replaces the old shipping rules. No free-delivery threshold and no minimum order.
+- Orders: stock is reserved with row locks when the order is placed and deducted only when it is marked Shipped; cancelling before shipping releases the reservation. Available stock = on-hand minus reserved (storefront, cart and admin all use it). Statuses: Pending Payment, Confirmed, Processing, Shipped, Delivered, Cancelled (forward-only; cancel only before Shipped). COD orders start Confirmed. Every change is stored in the status history.
+- Double-submit safe: each checkout form carries an idempotency key with a unique database constraint; the same key always returns the same order.
+- Order pages: confirmation/status page through a private link, guest lookup by order number + email (throttled, generic miss message), "My orders" for logged-in users.
+- Emails (queued): customer confirmation, customer status change (in the order's language), staff new-order email. Staff address is an Owner setting; if empty, the Owner's login email.
+- New Owner-only Settings screen (staff order email, max images per product).
+- Removed: Razorpay webhook controller/service/route/config and env keys, shipping rules, OversellException.
+- Schema (baseline migrations edited, needs `migrate:fresh`): orders gained `email`, `locale`, `access_token`, `idempotency_key`, `currency`, `shipping_block`, `stock_status`, `area_id` (guest_email/guest_phone removed); product_variants gained `reserved_quantity`; new `areas` table.
+- Tests: checkout (guest/user), idempotency, oversell, reservation/release/deduction, status rules, emails, tracking lookup, area admin.
+- Not yet: admin screens for staff to change order status (Step 5; `OrderService::changeStatus` is ready).
+
 ## 2026-12-12 (step 3: storefront)
 - Cart works for guests (30-day cookie token) and users; guest cart merges into the account cart on login/register, capped at stock. Cart never reserves stock (reservation is Step 4). Items that become unavailable are flagged; header shows an item count.
 - Homepage: hero banner, category grid and Featured / New Arrivals / Best Sellers shelves (empty shelves hidden).

@@ -47,9 +47,15 @@ class ProductVariant extends Model
         return $label !== '' ? $label : ($this->sku ?: __('Standard'));
     }
 
+    /** What can still be bought: on-hand stock minus units reserved by open orders. */
+    public function getAvailableQuantityAttribute(): int
+    {
+        return max(0, (int) $this->stock_quantity - (int) $this->reserved_quantity);
+    }
+
     public function getIsLowStockAttribute(): bool
     {
-        return $this->stock_quantity > 0 && $this->stock_quantity <= (int) $this->low_stock_threshold;
+        return $this->available_quantity > 0 && $this->available_quantity <= (int) $this->low_stock_threshold;
     }
 
     public function product(): BelongsTo

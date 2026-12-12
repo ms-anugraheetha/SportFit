@@ -1,0 +1,112 @@
+@php $old = fn ($key, $fallback = null) => old($key, $fallback); @endphp
+<x-store-layout :title="__('Checkout')">
+    <div class="max-w-5xl mx-auto px-4 py-8">
+        <h1 class="text-2xl font-bold mb-6">{{ __('Checkout') }}</h1>
+
+        @if (session('error'))
+            <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">{{ session('error') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">
+                <ul class="list-disc ps-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('checkout.store') }}" class="grid md:grid-cols-3 gap-8"
+              x-data="{ area: '{{ old('area_id', '') }}', fees: @js($areas->flatten()->mapWithKeys(fn ($a) => [$a->id => $a->fee_minor])),
+                        feeText: @js($areas->flatten()->mapWithKeys(fn ($a) => [$a->id => \App\Support\Money::format($a->fee_minor)])),
+                        subtotal: {{ $subtotal }}, submitting: false }"
+              @submit="submitting = true">
+            @csrf
+            <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
+            <input type="hidden" name="payment_method" value="cod">
+
+            <div class="md:col-span-2 space-y-4">
+                <h2 class="font-semibold">{{ __('Contact') }}</h2>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium" for="full_name">{{ __('Full name') }}</label>
+                        <input id="full_name" name="full_name" required value="{{ old('full_name', $last?->shipping_full_name ?? auth()->user()?->name) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium" for="phone">{{ __('Phone') }}</label>
+                        <input id="phone" name="phone" required inputmode="tel" dir="ltr" placeholder="5XXXXXXX" value="{{ old('phone', $last?->shipping_phone ?? auth()->user()?->phone) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium" for="email">{{ __('Email') }}</label>
+                        <input id="email" name="email" type="email" required dir="ltr" value="{{ old('email', $last?->email ?? auth()->user()?->email) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <p class="text-xs text-gray-500 mt-1">{{ __('We send your order confirmation and updates here.') }}</p>
+                    </div>
+                </div>
+
+                <h2 class="font-semibold pt-2">{{ __('Delivery address') }}</h2>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium" for="area_id">{{ __('Area') }}</label>
+                        <select id="area_id" name="area_id" required x-model="area" class="mt-1 w-full border-gray-300 rounded">
+                            <option value="">{{ __('Choose your area') }}</option>
+                            @foreach ($areas as $governorate => $list)
+                                <optgroup label="{{ $list->first()->localized('governorate') }}">
+                                    @foreach ($list as $a)
+                                        <option value="{{ $a->id }}" @selected(old('area_id', $last?->area_id) == $a->id)>{{ $a->localized('name') }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium" for="block">{{ __('Block') }}</label>
+                        <input id="block" name="block" required value="{{ old('block', $last?->shipping_block) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium" for="street">{{ __('Street') }}</label>
+                        <input id="street" name="street" required value="{{ old('street', $last?->shipping_address_line_1) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium" for="building">{{ __('House / building, floor, flat') }}</label>
+                        <input id="building" name="building" required value="{{ old('building', $last?->shipping_address_line_2) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium" for="landmark">{{ __('Nearby landmark (optional)') }}</label>
+                        <input id="landmark" name="landmark" value="{{ old('landmark', $last?->shipping_landmark) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium" for="notes">{{ __('Order notes (optional)') }}</label>
+                        <textarea id="notes" name="notes" rows="2" class="mt-1 w-full border-gray-300 rounded">{{ old('notes') }}</textarea>
+                    </div>
+                </div>
+
+                <h2 class="font-semibold pt-2">{{ __('Payment') }}</h2>
+                <div class="border rounded p-4 bg-gray-50">
+                    <p class="font-medium">{{ __('Cash on delivery') }}</p>
+                    <p class="text-sm text-gray-600">{{ __('Pay in cash when your order arrives.') }}</p>
+                </div>
+            </div>
+
+            <aside class="border rounded-lg p-4 h-fit space-y-3">
+                <h2 class="font-semibold">{{ __('Order summary') }}</h2>
+                @foreach ($items as $item)
+                    <div class="flex justify-between gap-2 text-sm">
+                        <span>{{ $item->productVariant->product->localized('name') }}
+                            <span class="text-gray-500">({{ $item->productVariant->label }}) × {{ $item->quantity }}</span></span>
+                        <span class="whitespace-nowrap">{{ \App\Support\Money::format($item->productVariant->price_minor * $item->quantity) }}</span>
+                    </div>
+                @endforeach
+                <div class="border-t pt-2 flex justify-between text-sm">
+                    <span>{{ __('Subtotal') }}</span><span>{{ \App\Support\Money::format($subtotal) }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span>{{ __('Delivery') }}</span>
+                    <span x-text="area ? feeText[area] : '{{ __('Choose your area') }}'"></span>
+                </div>
+                <div class="border-t pt-2 flex justify-between font-bold">
+                    <span>{{ __('Total') }}</span>
+                    <span x-text="area ? new Intl.NumberFormat('en', {minimumFractionDigits: 3, maximumFractionDigits: 3}).format((subtotal + fees[area]) / 1000) + ' KWD' : ''"></span>
+                </div>
+                <button type="submit" class="w-full bg-gray-900 text-white py-2 rounded disabled:opacity-50" :disabled="submitting">
+                    {{ __('Place order') }}
+                </button>
+            </aside>
+        </form>
+    </div>
+</x-store-layout>

@@ -25,11 +25,11 @@ class CartController extends Controller
         $items->each(function ($item) {
             $variant = $item->productVariant;
             $item->purchasable = $variant && $this->carts->isPurchasable($variant);
-            $item->exceeds_stock = $variant && $item->quantity > $variant->stock_quantity;
+            $item->exceeds_stock = $variant && $item->quantity > $variant->available_quantity;
         });
 
         $subtotal = $items->where('purchasable', true)
-            ->sum(fn ($item) => $item->productVariant->price_minor * min($item->quantity, $item->productVariant->stock_quantity));
+            ->sum(fn ($item) => $item->productVariant->price_minor * min($item->quantity, $item->productVariant->available_quantity));
 
         $canCheckout = $items->isNotEmpty() && $items->every(fn ($item) => $item->purchasable && ! $item->exceeds_stock);
 
@@ -54,7 +54,7 @@ class CartController extends Controller
 
         $validated = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:99']]);
 
-        if ($cartItem->productVariant->stock_quantity < $validated['quantity']) {
+        if ($cartItem->productVariant->available_quantity < $validated['quantity']) {
             return back()->with('error', __('Not enough stock available for that quantity.'));
         }
 

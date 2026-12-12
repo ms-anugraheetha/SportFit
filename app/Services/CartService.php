@@ -62,7 +62,7 @@ class CartService
         $existing = $this->current()?->items()->where('product_variant_id', $variant->id)->first();
         $newQuantity = ($existing?->quantity ?? 0) + $quantity;
 
-        if ($newQuantity > $variant->stock_quantity) {
+        if ($newQuantity > $variant->available_quantity) {
             return __('Not enough stock available for that quantity.');
         }
 
@@ -82,7 +82,7 @@ class CartService
         $product = $variant->product;
 
         return $variant->is_active
-            && $variant->stock_quantity > 0
+            && $variant->available_quantity > 0
             && $product
             && $product->is_available
             && ! $product->is_hidden;
@@ -104,12 +104,12 @@ class CartService
 
         foreach ($guest->items()->with('productVariant')->get() as $item) {
             $variant = $item->productVariant;
-            if (! $variant || $variant->stock_quantity <= 0) {
+            if (! $variant || $variant->available_quantity <= 0) {
                 continue;
             }
 
             $existing = $target->items()->where('product_variant_id', $variant->id)->first();
-            $quantity = min(($existing?->quantity ?? 0) + $item->quantity, $variant->stock_quantity);
+            $quantity = min(($existing?->quantity ?? 0) + $item->quantity, $variant->available_quantity);
 
             if ($existing) {
                 $existing->update(['quantity' => $quantity]);

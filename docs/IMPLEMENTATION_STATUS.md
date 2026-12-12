@@ -10,12 +10,11 @@
 
 ## Conflicts with decisions (still to fix)
 - Stock is checked, not reserved, at checkout, and is deducted on payment webhook (decision: reserve at checkout, deduct on Shipped).
-- Razorpay webhook and stub still present (decision: gateway later).
 - Checkout itself is not built; cart no longer requires login (Step 3).
 - Order status default is 'pending' (decision: status list in DECISIONS.md).
 
 ## Not built
-- Checkout page and route; order admin screens; remaining Arabic translations (business to review the Arabic UI strings); delivery areas and fees; order emails and staff notifications; invoices; enquiries; review moderation and Verified Buyer; idempotency keys and tests; storefront homepage; Redis queue/cache.
+- Order admin screens; remaining Arabic translations (business to review the Arabic UI strings); invoices; enquiries; review moderation and Verified Buyer; idempotency keys and tests; storefront homepage; Redis queue/cache.
 
 ## Build order (approved 2026-12-12)
 1. Foundation: KWD and COD, roles, en/ar routes with RTL. DONE
@@ -24,3 +23,8 @@
 4. Checkout: delivery areas and fees, stock reservation, COD, order statuses, emails.
 5. Order handling in admin, reviews, enquiries, invoices.
 6. Online payments once a gateway is chosen, with idempotency tests throughout.
+
+## Step 4: Checkout (code written, awaiting first test run)
+- Done: delivery areas + Owner screens, checkout, stock reservation/deduction, order statuses, order pages, tracking lookup, queued emails, Owner settings, Razorpay and shipping-rule removal, tests.
+- Business must: verify the draft area list, set real delivery fees, review Arabic strings, replace footer placeholders.
+- Next: Step 5 (admin order screens, reviews, enquiries, invoices); Step 6 (gateway, 30-minute holds, idempotency across payments/webhooks).
