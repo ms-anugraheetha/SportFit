@@ -6,14 +6,17 @@ use App\Exceptions\CheckoutException;
 use App\Models\Area;
 use App\Models\Order;
 use App\Services\CartService;
+use App\Enums\OrderStatus;
 use App\Services\CheckoutService;
+use App\Services\PaymentService;
+use App\Services\Payments\PaymentManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private CartService $carts, private CheckoutService $checkout)
+    public function __construct(private CartService $carts, private CheckoutService $checkout, private PaymentManager $payments, private PaymentService $paymentService)
     {
     }
 
@@ -48,6 +51,7 @@ class CheckoutController extends Controller
             'areas' => $areas,
             'last' => $last,
             'idempotencyKey' => (string) Str::uuid(),
+            'onlineEnabled' => $this->payments->enabled(),
         ]);
     }
 
@@ -67,7 +71,7 @@ class CheckoutController extends Controller
             'building' => ['required', 'string', 'max:255'],
             'landmark' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'payment_method' => ['required', 'in:cod'],
+            'payment_method' => ['required', Rule::in($this->payments->enabled() ? ['cod', 'online'] : ['cod'])],
         ], [
             'area_id.exists' => __('Please choose a delivery area.'),
             'phone.regex' => __('Please enter a valid Kuwait phone number (8 digits).'),
@@ -82,7 +86,18 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('orders.show', ['token' => $order->access_token])
-            ->with('success', __('Thank you! Your order has been placed.'));
+        $show = redirect()->route('orders.show', ['token' => $order->access_token]);
+
+        if ($order->order_status === OrderStatus::PendingPayment) {
+            try {
+                return redirect()->away($this->paymentService->start($order));
+            } catch (\Throwable $e) {
+                report($e);
+
+                return $show->with('error', __('We could not open the payment page. You can try again from here.'));
+            }
+        }
+
+        return $show->with('success', __('Thank you! Your order has been placed.'));
     }
 }

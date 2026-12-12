@@ -15,13 +15,14 @@ use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use App\Services\Payments\PaymentManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class CheckoutService
 {
-    public function __construct(private CartService $carts, private OrderService $orders)
+    public function __construct(private CartService $carts, private OrderService $orders, private PaymentManager $payments)
     {
     }
 
@@ -51,7 +52,10 @@ class CheckoutService
             return $existing;
         }
 
-        $this->notify($order);
+        // Online orders wait for payment; their emails go out once the payment is confirmed.
+        if ($order->order_status === OrderStatus::Confirmed) {
+            $this->sendPlacedEmails($order);
+        }
 
         return $order;
     }
@@ -88,6 +92,12 @@ class CheckoutService
                 }
             }
 
+            $online = ($data['payment_method'] ?? 'cod') === 'online';
+            $gateway = $online ? $this->payments->gateway() : null;
+            if ($online && ! $gateway) {
+                throw new CheckoutException(__('Online payment is not available.'));
+            }
+
             $subtotal = $items->sum(fn ($i) => $locked[$i->product_variant_id]->price_minor * $i->quantity);
             $fee = $area->fee_minor;
 
@@ -113,7 +123,9 @@ class CheckoutService
                 'shipping_state' => $area->governorate,
                 'shipping_country' => 'Kuwait',
                 'payment_status' => 'pending',
-                'order_status' => OrderStatus::Confirmed, // cash on delivery starts Confirmed
+                // Cash on delivery starts Confirmed; online orders wait for payment while stock is held.
+                'order_status' => $online ? OrderStatus::PendingPayment : OrderStatus::Confirmed,
+                'hold_expires_at' => $online ? now()->addMinutes(config('sportfit.payments.hold_minutes')) : null,
                 'stock_status' => 'reserved',
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -137,8 +149,9 @@ class CheckoutService
 
             Payment::create([
                 'order_id' => $order->id,
-                'payment_method' => 'cod',
-                'gateway' => null,
+                'payment_method' => $online ? 'online' : 'cod',
+                'gateway' => $gateway?->name(),
+                'gateway_order_id' => $online ? $order->order_number : null,
                 'amount_minor' => $order->total_minor,
                 'currency' => $order->currency,
                 'status' => 'pending',
@@ -146,9 +159,9 @@ class CheckoutService
 
             OrderStatusHistory::create([
                 'order_id' => $order->id,
-                'status' => OrderStatus::Confirmed->value,
+                'status' => $order->order_status->value,
                 'changed_by' => $user?->id,
-                'notes' => 'Order placed (cash on delivery)',
+                'notes' => $online ? 'Order placed, waiting for online payment' : 'Order placed (cash on delivery)',
                 'created_at' => now(),
             ]);
 
@@ -159,12 +172,11 @@ class CheckoutService
     }
 
     /** Customer confirmation + staff alert, queued so checkout never waits on email. */
-    private function notify(Order $order): void
+    public function sendPlacedEmails(Order $order): void
     {
         Mail::to($order->email)->queue((new OrderPlacedMail($order))->locale($order->locale));
 
-        $staff = Setting::get('staff_order_email')
-            ?: User::where('role', 'owner')->orderBy('id')->value('email');
+        $staff = Setting::staffEmail();
 
         if ($staff) {
             Mail::to($staff)->queue(new NewOrderStaffMail($order));

@@ -4,6 +4,23 @@
             <div class="bg-green-100 text-green-800 px-4 py-3 rounded mb-6">{{ session('success') }}</div>
         @endif
 
+        @if (session('error'))
+            <div class="bg-red-100 text-red-800 px-4 py-3 rounded mb-6">{{ session('error') }}</div>
+        @endif
+
+        @if ($order->order_status === \App\Enums\OrderStatus::PendingPayment)
+            <div class="border border-amber-300 bg-amber-50 rounded p-4 mb-6">
+                <p class="font-medium">{{ __('Waiting for your payment') }}</p>
+                @if ($order->hold_expires_at && $order->hold_expires_at->isFuture())
+                    <p class="text-sm text-gray-600 mt-1">{{ __('We are holding your items until :time.', ['time' => $order->hold_expires_at->timezone(config('sportfit.display_timezone'))->format('H:i')]) }}</p>
+                    <form method="POST" action="{{ route('orders.pay', ['token' => $order->access_token]) }}" class="mt-3">
+                        @csrf
+                        <button class="bg-gray-900 text-white px-5 py-2 rounded">{{ __('Pay now') }}</button>
+                    </form>
+                @endif
+            </div>
+        @endif
+
         <h1 class="text-2xl font-bold">{{ __('Order :number', ['number' => $order->order_number]) }}</h1>
         <p class="mt-1 text-gray-600">{{ __('Status') }}:
             <span class="font-semibold">{{ __($order->order_status->label()) }}</span>
@@ -30,7 +47,7 @@
             </div>
             <div>
                 <h2 class="font-semibold mb-1">{{ __('Payment') }}</h2>
-                <div>{{ __('Cash on delivery') }}</div>
+                <div>{{ $order->payment?->payment_method === 'online' ? __('Paid online') : __('Cash on delivery') }}</div>
                 @if ($order->tracking_number)
                     <h2 class="font-semibold mt-3 mb-1">{{ __('Tracking number') }}</h2>
                     <div>{{ $order->tracking_number }}</div>

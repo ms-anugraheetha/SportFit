@@ -19,7 +19,7 @@
               @submit="submitting = true">
             @csrf
             <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
-            <input type="hidden" name="payment_method" value="cod">
+            @unless ($onlineEnabled)<input type="hidden" name="payment_method" value="cod">@endunless
 
             <div class="md:col-span-2 space-y-4">
                 <h2 class="font-semibold">{{ __('Contact') }}</h2>
@@ -77,10 +77,22 @@
                 </div>
 
                 <h2 class="font-semibold pt-2">{{ __('Payment') }}</h2>
-                <div class="border rounded p-4 bg-gray-50">
-                    <p class="font-medium">{{ __('Cash on delivery') }}</p>
-                    <p class="text-sm text-gray-600">{{ __('Pay in cash when your order arrives.') }}</p>
-                </div>
+                <label class="flex gap-3 border rounded p-4 bg-gray-50 cursor-pointer">
+                    @if ($onlineEnabled)<input type="radio" name="payment_method" value="cod" @checked(old('payment_method', 'cod') === 'cod') class="mt-1">@endif
+                    <span>
+                        <span class="block font-medium">{{ __('Cash on delivery') }}</span>
+                        <span class="block text-sm text-gray-600">{{ __('Pay in cash when your order arrives.') }}</span>
+                    </span>
+                </label>
+                @if ($onlineEnabled)
+                    <label class="flex gap-3 border rounded p-4 bg-gray-50 cursor-pointer">
+                        <input type="radio" name="payment_method" value="online" @checked(old('payment_method') === 'online') class="mt-1">
+                        <span>
+                            <span class="block font-medium">{{ __('Pay online') }}</span>
+                            <span class="block text-sm text-gray-600">{{ __('You will be taken to a secure payment page. We hold your items while you pay.') }}</span>
+                        </span>
+                    </label>
+                @endif
             </div>
 
             <aside class="border rounded-lg p-4 h-fit space-y-3">

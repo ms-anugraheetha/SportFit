@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->validateCsrfTokens(except: [
-            'webhooks/razorpay',
+            'webhooks/payments',
         ]);
 
         $middleware->alias(['role' => EnsureUserHasRole::class]);

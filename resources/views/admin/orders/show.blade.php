@@ -47,9 +47,10 @@
 
             <div class="bg-white rounded shadow-sm p-4 text-sm">
                 <h2 class="font-semibold mb-2">Payment</h2>
-                <div>Cash on delivery · {{ ucfirst($order->payment?->status ?? 'pending') }}</div>
+                <div>{{ $order->payment?->payment_method === 'online' ? 'Online payment ('.$order->payment->gateway.')' : 'Cash on delivery' }} · {{ ucfirst($order->payment?->status ?? 'pending') }}</div>
+                @if ($order->hold_expires_at && $order->order_status === \App\Enums\OrderStatus::PendingPayment)<div class="text-gray-500">Stock held until {{ $order->hold_expires_at->timezone(config('sportfit.display_timezone'))->format('d M H:i') }}</div>@endif
                 @if ($order->payment?->paid_at)<div class="text-gray-500">{{ $order->payment->paid_at->timezone(config('sportfit.display_timezone'))->format('d M Y H:i') }}</div>@endif
-                @if ($order->order_status === \App\Enums\OrderStatus::Delivered && $order->payment?->status !== 'paid')
+                @if ($order->order_status === \App\Enums\OrderStatus::Delivered && $order->payment?->payment_method === 'cod' && $order->payment?->status !== 'paid')
                     <form method="POST" action="{{ route('admin.orders.cash', $order) }}" class="mt-2">@csrf
                         <button class="bg-gray-900 text-white px-3 py-1 rounded">Mark cash received</button>
                     </form>

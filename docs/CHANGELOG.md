@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 (step 6: online payments, gateway-neutral)
+- Payment layer that does not depend on a provider: a `PaymentGateway` interface (create payment page, verify webhook, look up status), a `PaymentManager`, and a development-only `fake` driver (ignored in production). With `PAYMENT_GATEWAY` empty the shop is cash-on-delivery only, exactly as before. A real driver (MyFatoorah, Tap, KNET...) is one new class once the business chooses a provider.
+- Online checkout (only when a gateway is configured): the customer picks "Pay online"; the order is created as Pending Payment, stock is reserved for 30 minutes (`PAYMENT_HOLD_MINUTES`), and the customer is sent to the gateway. Customer and staff emails are sent only once payment is confirmed.
+- Every gateway result (webhook, customer return, reconcile job) goes through one place and is applied exactly once: each event id is stored under a unique constraint, a payment is confirmed once, repeats and second events change nothing and send no second email.
+- Webhook `POST /webhooks/payments` (signature checked, no CSRF, throttled). Genuine repeats answer 200; bad signatures 400; no gateway configured 404.
+- Safety cases: wrong amount is not confirmed and staff are emailed; payment arriving after the hold expired keeps the order cancelled, stock stays released, and staff are emailed to refund or re-create it; failed payments can be retried from the order page while the hold runs.
+- Holds: `payments:expire-holds` (every minute) asks the gateway one last time, then cancels unpaid online orders and releases the stock; `payments:reconcile` (every 5 minutes) picks up payments whose webhook never arrived. A new `scheduler` container in docker-compose runs them. The order page also checks the gateway when the customer comes back.
+- Admin: unpaid online orders can only be cancelled; "Mark cash received" is for cash-on-delivery orders only; the order page shows payment method, gateway and hold deadline.
+- Schema (baseline migration edited, needs `migrate:fresh`): `orders.hold_expires_at`.
+- Tests: option hidden without gateway, hold and redirect, webhook idempotency and signatures, amount mismatch, retry, expiry and stock release, missed webhook, late payment, order-page check, admin guard, commands, fake driver blocked in production.
+
 ## 2026-12-12 (step 5: orders admin, reviews, enquiries, invoices)
 - Admin orders (Owner and Order Staff): list with search (order number, name, email, phone), status and date filters; order page with items, totals, customer and address, payment, full status history (who changed it) and a status form that offers only valid next steps. Shipping can carry a tracking number; every change emails the customer. "Mark cash received" works once, after delivery. Cancelling, returns and refunds remain manual.
 - Customers (Owner and Order Staff): read-only list and detail with their orders; staff accounts are not listed.

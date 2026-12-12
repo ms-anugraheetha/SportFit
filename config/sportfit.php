@@ -39,4 +39,19 @@ return [
         'password' => env('SEED_OWNER_PASSWORD', 'password'),
     ],
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Online payments
+    |--------------------------------------------------------------------------
+    | Cash on delivery is always available. Online payment is switched on only when
+    | PAYMENT_GATEWAY names a driver. "fake" exists for local development and tests and
+    | is ignored in production. A real driver (MyFatoorah, Tap, ...) is added once the
+    | business chooses a provider.
+    */
+    'payments' => [
+        'gateway' => env('PAYMENT_GATEWAY'),
+        'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
+        'hold_minutes' => (int) env('PAYMENT_HOLD_MINUTES', 30),
+    ],
 ];

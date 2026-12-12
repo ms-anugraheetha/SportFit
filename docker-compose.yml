@@ -35,6 +35,19 @@ services:
       - postgres
     restart: unless-stopped
 
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sportfit_scheduler
+    working_dir: /var/www
+    command: php artisan schedule:work
+    volumes:
+      - ./:/var/www
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
   postgres:
     image: postgres:17
     container_name: sportfit_postgres

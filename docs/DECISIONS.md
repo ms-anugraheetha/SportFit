@@ -62,3 +62,8 @@
 - Reviews: up to 3 photos, JPG/PNG, 2 MB each. Moderation by Owner and Order Staff. Verified Buyer is decided from a delivered order with the reviewer's email, re-checked at approval.
 - Invoice number = order number. Invoice is English; Arabic later if the business wants it. Delivered as a print-friendly page (Print / Save as PDF) so no new package is needed; a real PDF can be added later.
 - Enquiries and callbacks go to the same staff email as new orders.
+
+## Step 6 (online payments)
+- Built provider-neutral because no gateway has been chosen; cash on delivery stays the only option until `PAYMENT_GATEWAY` is set.
+- Online orders hold stock for 30 minutes; unpaid orders are then cancelled automatically. A payment that arrives after cancellation is never auto-confirmed: staff are emailed to refund or re-create it.
+- Wrong-amount payments are never auto-confirmed.

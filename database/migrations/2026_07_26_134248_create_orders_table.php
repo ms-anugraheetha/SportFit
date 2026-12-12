@@ -34,6 +34,7 @@ return new class extends Migration
             $table->string('shipping_state', 100)->nullable();
             $table->string('shipping_country', 100)->nullable();
             $table->string('shipping_postal_code', 20)->nullable();
+            $table->timestamp('hold_expires_at')->nullable();
             $table->string('stock_status', 20)->default('reserved');
             $table->string('payment_status', 30)->nullable()->default('pending');
             $table->string('order_status', 50)->nullable()->default('confirmed');

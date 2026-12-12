@@ -131,5 +131,16 @@
     "Photos (optional, up to 3)": "Photos (optional, up to 3)",
     "Submit review": "Submit review",
     "Thank you! Your review will appear once it has been approved.": "Thank you! Your review will appear once it has been approved.",
-    "View invoice": "View invoice"
+    "View invoice": "View invoice",
+    "Pay online": "Pay online",
+    "You will be taken to a secure payment page. We hold your items while you pay.": "You will be taken to a secure payment page. We hold your items while you pay.",
+    "Online payment is not available.": "Online payment is not available.",
+    "This order does not need a payment.": "This order does not need a payment.",
+    "The payment time for this order has run out. Please place the order again.": "The payment time for this order has run out. Please place the order again.",
+    "We could not open the payment page. You can try again from here.": "We could not open the payment page. You can try again from here.",
+    "We could not open the payment page. Please try again.": "We could not open the payment page. Please try again.",
+    "Waiting for your payment": "Waiting for your payment",
+    "We are holding your items until :time.": "We are holding your items until :time.",
+    "Pay now": "Pay now",
+    "Paid online": "Paid online"
 }

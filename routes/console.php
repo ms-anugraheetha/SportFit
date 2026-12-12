@@ -1,8 +1,21 @@
 <?php
 
+use App\Services\PaymentService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('payments:expire-holds', function (PaymentService $payments) {
+    $this->info($payments->expireHolds().' unpaid order(s) cancelled and their stock released.');
+})->purpose('Cancel unpaid online orders whose stock hold has run out');
+
+Artisan::command('payments:reconcile', function (PaymentService $payments) {
+    $this->info($payments->reconcile().' pending payment(s) updated from the gateway.');
+})->purpose('Ask the gateway about pending online payments (covers missed webhooks)');
+
+Schedule::command('payments:expire-holds')->everyMinute()->withoutOverlapping();
+Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();

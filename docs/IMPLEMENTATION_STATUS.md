@@ -33,3 +33,8 @@
 - Done: admin order screens and status changes, customers, review submission + moderation + Verified Buyer + ratings, enquiries/callbacks inbox, printable invoices, shop-details settings, tests.
 - Open: invoice layout/format still to be confirmed with the business (logo, wording, Arabic version); a real PDF download would need a PDF library; Arabic strings need business review.
 - Next: Step 6 (online payments once a gateway is chosen, 30-minute stock holds, reconcile job, idempotency tests for payments and webhooks).
+
+## Step 6: Online payments (code written, awaiting first test run)
+- Done: gateway interface + fake driver, online checkout path (off until configured), 30-minute holds with expiry job, idempotent webhook/return/reconcile handling, staff alerts for late or mismatched payments, tests.
+- Needs the business: choose a provider (MyFatoorah, Tap, KNET...), then add its driver, set `PAYMENT_GATEWAY` and the provider's keys, register the webhook URL `/webhooks/payments`, and test with the provider's sandbox before launch. The scheduler container must run in production (or a cron for `php artisan schedule:run`).
+- Not built: refunds (manual, as decided); real provider driver.

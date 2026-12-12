@@ -27,6 +27,7 @@ class Order extends Model
             'order_status' => OrderStatus::class,
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'hold_expires_at' => 'datetime',
         ];
     }
 

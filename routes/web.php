@@ -18,6 +18,7 @@ use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -58,6 +59,7 @@ Route::prefix('{locale}')
 
         // Order pages: reached through the private link, or the lookup form
         Route::get('/order/{token}', [OrderController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('orders.show');
+        Route::post('/order/{token}/pay', [OrderController::class, 'pay'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:10,1')->name('orders.pay');
         Route::get('/order/{token}/invoice', [OrderController::class, 'invoice'])->where('token', '[A-Za-z0-9]{40}')->name('orders.invoice');
         Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
         Route::post('/track-order', [OrderController::class, 'lookup'])->middleware('throttle:10,1')->name('orders.lookup');
@@ -75,6 +77,9 @@ Route::prefix('{locale}')
 
         require __DIR__.'/auth.php';
     });
+
+// Payment gateway notifications (no language prefix, no CSRF: see bootstrap/app.php).
+Route::post('/webhooks/payments', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
 
 // Admin panel: English only, no language prefix.
 Route::middleware(['auth', 'role:owner,product_manager,order_staff'])

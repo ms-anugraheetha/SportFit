@@ -143,5 +143,16 @@
     "Photos (optional, up to 3)": "صور (اختياري، حتى 3)",
     "Submit review": "إرسال التقييم",
     "Thank you! Your review will appear once it has been approved.": "شكراً لك! سيظهر تقييمك بعد الموافقة عليه.",
-    "View invoice": "عرض الفاتورة"
+    "View invoice": "عرض الفاتورة",
+    "Pay online": "الدفع إلكترونياً",
+    "You will be taken to a secure payment page. We hold your items while you pay.": "سننقلك إلى صفحة دفع آمنة. نحجز لك المنتجات أثناء الدفع.",
+    "Online payment is not available.": "الدفع الإلكتروني غير متاح.",
+    "This order does not need a payment.": "هذا الطلب لا يحتاج إلى دفع.",
+    "The payment time for this order has run out. Please place the order again.": "انتهت مهلة الدفع لهذا الطلب. يرجى إعادة الطلب.",
+    "We could not open the payment page. You can try again from here.": "تعذّر فتح صفحة الدفع. يمكنك المحاولة مرة أخرى من هنا.",
+    "We could not open the payment page. Please try again.": "تعذّر فتح صفحة الدفع. يرجى المحاولة مرة أخرى.",
+    "Waiting for your payment": "بانتظار دفعك",
+    "We are holding your items until :time.": "نحجز منتجاتك حتى الساعة :time.",
+    "Pay now": "ادفع الآن",
+    "Paid online": "مدفوع إلكترونياً"
 }

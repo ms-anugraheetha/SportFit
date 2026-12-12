@@ -2,16 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
+use App\Exceptions\CheckoutException;
 use App\Models\Order;
+use App\Services\PaymentService;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
     /** The order page is reached through an unguessable link (confirmation, emails, tracking lookup). */
-    public function show(string $token)
+    public function show(string $token, PaymentService $payments)
     {
-        $order = Order::where('access_token', $token)->with(['items', 'statusHistory'])->firstOrFail();
+        $order = Order::where('access_token', $token)->with(['items', 'statusHistory', 'payment'])->firstOrFail();
+
+        // Back from the payment page before the webhook arrived? Ask the gateway now.
+        if ($order->order_status === OrderStatus::PendingPayment && $payments->reconcileOrder($order) !== null) {
+            $order = Order::where('access_token', $token)->with(['items', 'statusHistory', 'payment'])->firstOrFail();
+        }
 
         return view('orders.show', compact('order'));
     }
@@ -51,5 +59,21 @@ class OrderController extends Controller
         $order = Order::where('access_token', $token)->with('items')->firstOrFail();
 
         return view('invoices.show', ['order' => $order, 'shop' => Setting::shop()]);
+    }
+
+    /** Retry paying for an online order while its stock hold is still running. */
+    public function pay(string $token, PaymentService $payments)
+    {
+        $order = Order::where('access_token', $token)->with('payment')->firstOrFail();
+
+        try {
+            return redirect()->away($payments->start($order));
+        } catch (CheckoutException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', __('We could not open the payment page. Please try again.'));
+        }
     }
 }

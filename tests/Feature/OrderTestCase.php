@@ -13,7 +13,7 @@ use Tests\Feature\Admin\AdminTestCase;
 /** Shared helper: place a real order through the checkout, the way a customer would. */
 abstract class OrderTestCase extends AdminTestCase
 {
-    protected function placeOrder(string $email = 'buyer@example.com', int $stock = 10, int $qty = 2, ?ProductVariant $variant = null): array
+    protected function placeOrder(string $email = 'buyer@example.com', int $stock = 10, int $qty = 2, ?ProductVariant $variant = null, string $method = 'cod'): array
     {
         Mail::fake();
         $variant ??= $this->variant($this->product('Item'.uniqid()), ['stock_quantity' => $stock, 'sku' => 'S-'.uniqid()]);
@@ -26,7 +26,7 @@ abstract class OrderTestCase extends AdminTestCase
             'idempotency_key' => 'k-'.uniqid(),
             'full_name' => 'Fatima Ali', 'email' => $email, 'phone' => '55512345',
             'area_id' => $area->id, 'block' => '4', 'street' => 'Street 12', 'building' => 'House 7',
-            'payment_method' => 'cod',
+            'payment_method' => $method,
         ]);
 
         return [Order::latest('id')->firstOrFail(), $variant];

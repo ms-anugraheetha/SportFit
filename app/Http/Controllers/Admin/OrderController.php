@@ -71,6 +71,11 @@ class OrderController extends Controller
             return back()->with('error', "An order that is {$order->order_status->label()} cannot be moved to {$to->label()}.");
         }
 
+        // An online order that has not been paid can only be cancelled, never moved forward.
+        if ($order->order_status === OrderStatus::PendingPayment && $order->payment?->payment_method === 'online' && $to !== OrderStatus::Cancelled) {
+            return back()->with('error', 'This order is waiting for online payment. It can only be cancelled until the payment arrives.');
+        }
+
         // The tracking number is saved first so the customer's status email already shows it.
         if (filled($data['tracking_number'] ?? null)) {
             $order->update(['tracking_number' => trim($data['tracking_number'])]);
@@ -86,8 +91,8 @@ class OrderController extends Controller
     {
         $payment = $order->payment;
 
-        if ($order->order_status !== OrderStatus::Delivered || ! $payment) {
-            return back()->with('error', 'Cash can be recorded once the order is delivered.');
+        if ($order->order_status !== OrderStatus::Delivered || ! $payment || $payment->payment_method !== 'cod') {
+            return back()->with('error', 'Cash can be recorded for cash-on-delivery orders once they are delivered.');
         }
 
         if ($payment->status === 'paid') {
