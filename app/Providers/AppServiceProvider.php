@@ -18,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request, so the product cards share a single wishlist lookup.
+        $this->app->scoped(\App\Services\WishlistService::class);
     }
 
     /**

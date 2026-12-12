@@ -19,7 +19,7 @@ class EnquiryController extends Controller
         if (in_array($request->input('status'), Enquiry::STATUSES, true)) {
             $query->where('status', $request->input('status'));
         }
-        if (in_array($request->input('type'), ['general', 'callback'], true)) {
+        if (in_array($request->input('type'), \App\Models\Enquiry::TYPES, true)) {
             $query->where('type', $request->input('type'));
         }
 

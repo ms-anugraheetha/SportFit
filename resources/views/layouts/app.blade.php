@@ -9,7 +9,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700&display=swap" rel="stylesheet" />
         @if (in_array(app()->getLocale(), config('sportfit.rtl_locales'), true))
             <link href="https://fonts.bunny.net/css?family=noto-sans-arabic:400,500,600&display=swap" rel="stylesheet" />
         @endif

@@ -6,3 +6,26 @@
 [dir="rtl"] body {
     font-family: "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
 }
+
+@layer components {
+    .btn-brand {
+        @apply inline-flex items-center justify-center rounded-md bg-brand px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-brand-dark;
+    }
+    .btn-outline {
+        @apply inline-flex items-center justify-center rounded-md border border-current px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition hover:bg-black/5;
+    }
+    .heading-display {
+        @apply font-extrabold uppercase tracking-tight;
+    }
+}
+
+/* Hide Alpine-controlled elements until Alpine has started */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+    outline: 2px solid #E31E3F;
+    outline-offset: 2px;
+}

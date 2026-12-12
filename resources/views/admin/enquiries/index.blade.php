@@ -8,6 +8,7 @@
             <option value="">Enquiries and callbacks</option>
             <option value="callback" @selected(request('type') === 'callback')>Callbacks</option>
             <option value="general" @selected(request('type') === 'general')>General</option>
+            <option value="quote" @selected(request('type') === 'quote')>Quote requests</option>
         </select>
         <button class="bg-gray-200 px-3 py-2 rounded">Filter</button>
     </form>
@@ -18,7 +19,7 @@
                 @forelse ($enquiries as $e)
                     <tr class="border-b last:border-0 hover:bg-gray-50">
                         <td class="p-3 whitespace-nowrap"><a class="text-blue-600" href="{{ route('admin.enquiries.show', $e) }}">{{ $e->created_at->timezone(config('sportfit.display_timezone'))->format('d M H:i') }}</a></td>
-                        <td class="p-3">{{ $e->type === 'callback' ? 'Callback' : 'General' }}</td>
+                        <td class="p-3">{{ $e->type_label }}</td>
                         <td class="p-3">{{ $e->name }}</td><td class="p-3" dir="ltr">{{ $e->phone }}</td>
                         <td class="p-3">{{ $e->product?->name }}</td>
                         <td class="p-3 {{ $e->status === 'new' ? 'font-semibold text-blue-700' : '' }}">{{ ucfirst($e->status) }}</td>

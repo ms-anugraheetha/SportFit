@@ -22,6 +22,9 @@ use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +67,16 @@ Route::prefix('{locale}')
         Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
         Route::post('/track-order', [OrderController::class, 'lookup'])->middleware('throttle:10,1')->name('orders.lookup');
         Route::get('/account/orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
+
+        // Support pages (Delivery, Warranty...) written by the Owner
+        Route::get('/pages/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9\-]+')->name('pages.show');
+
+        // Wishlist: logged-in customers only. `save` is a GET so guests can be sent to log in and back.
+        Route::middleware('auth')->group(function () {
+            Route::get('/account/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+            Route::post('/wishlist/{slug}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+            Route::get('/wishlist/{slug}/save', [WishlistController::class, 'save'])->name('wishlist.save');
+        });
 
         Route::get('/dashboard', function () {
             return view('dashboard');
@@ -130,6 +143,10 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff'])
         // Homepage banners: Owner only
         Route::middleware('can:manage-settings')->group(function () {
             Route::resource('banners', AdminHeroBannerController::class)->except('show');
+
+            Route::get('pages', [AdminPageController::class, 'index'])->name('pages.index');
+            Route::get('pages/{page}/edit', [AdminPageController::class, 'edit'])->name('pages.edit');
+            Route::put('pages/{page}', [AdminPageController::class, 'update'])->name('pages.update');
 
             Route::get('areas', [AdminAreaController::class, 'index'])->name('areas.index');
             Route::post('areas', [AdminAreaController::class, 'store'])->name('areas.store');

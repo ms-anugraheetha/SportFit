@@ -11,8 +11,13 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                brand: { DEFAULT: '#E31E3F', dark: '#C0152F' },
+                ink: '#0B0B0C',
+                sand: '#F2F0EE',
+            },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Montserrat', ...defaultTheme.fontFamily.sans],
             },
         },
     },

@@ -7,7 +7,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title }} · {{ config('app.name') }} Admin</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-gray-100 text-gray-900">
@@ -34,6 +34,7 @@
                     @endcan
                     @can('manage-settings')
                         <a href="{{ route('admin.banners.index') }}" class="{{ $link(request()->routeIs('admin.banners.*')) }}">Homepage banners</a>
+                        <a href="{{ route('admin.pages.index') }}" class="{{ $link(request()->routeIs('admin.pages.*')) }}">Support pages</a>
                         <a href="{{ route('admin.areas.index') }}" class="{{ $link(request()->routeIs('admin.areas.*')) }}">Delivery areas</a>
                         <a href="{{ route('admin.settings.edit') }}" class="{{ $link(request()->routeIs('admin.settings.*')) }}">Settings</a>
                     @endcan

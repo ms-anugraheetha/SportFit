@@ -7,9 +7,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Enquiry extends Model
 {
-    protected $fillable = ['type', 'name', 'phone', 'email', 'message', 'product_id', 'locale'];
+    protected $fillable = ['type', 'name', 'phone', 'company', 'email', 'message', 'product_id', 'locale'];
 
     public const STATUSES = ['new', 'contacted', 'closed'];
+
+    public const TYPES = ['general', 'callback', 'quote'];
+
+    /** Staff-facing label (the admin panel and emails are English). */
+    public function getTypeLabelAttribute(): string
+    {
+        return match ($this->type) {
+            'callback' => 'Callback request',
+            'quote' => 'Quote request',
+            default => 'Enquiry',
+        };
+    }
 
     public function product(): BelongsTo
     {

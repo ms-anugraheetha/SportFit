@@ -20,7 +20,7 @@ class NewEnquiryStaffMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $what = $this->enquiry->type === 'callback' ? 'Callback request' : 'Enquiry';
+        $what = $this->enquiry->type_label;
 
         return new Envelope(subject: "New {$what} from {$this->enquiry->name}");
     }

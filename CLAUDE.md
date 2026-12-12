@@ -15,3 +15,31 @@ Read these at the start of every session, in this order:
 - Never reset, drop or wipe a database without approval and confirmation that it is the SportFit dev database.
 - This repo is SportFit only. Rasova is a separate project: do not touch its repo or database.
 - Update docs/CHANGELOG.md and docs/IMPLEMENTATION_STATUS.md with every change.
+
+## Project facts (durable)
+- SportFit: premium fitness-equipment e-commerce site for Kuwait. Branch `sportfit-kw`. GitHub `ms-anugraheetha/SportFit`. The owner runs all git and docker commands; never commit or push on your own.
+- Stack: Laravel 13, PHP 8.4, Blade + Alpine, Tailwind (v3 config) via Vite 8, Breeze auth, PostgreSQL 17. Tests use in-memory SQLite, so guard Postgres-only SQL with `DB::getDriverName() === 'pgsql'`.
+- Docker services: `app`, `nginx` (port 8000), `worker` (queue), `scheduler` (`schedule:work`), `postgres` (DB `sportfit`). Run everything through `docker compose exec app ...` (artisan, composer, npm). Run `npm run build` after any view or Tailwind change.
+- Windows bind-mount quirks: no symlinks, so nginx aliases `/storage/` and `.npmrc` sets `bin-links=false`; package.json scripts call Vite through `node node_modules/vite/bin/vite.js`.
+- AI sandbox limits: the Linux VM used by the assistant has no PHP, Docker or Node, so code cannot be run or linted there. The owner runs tests and builds and pastes the output back.
+- Local dev login: `owner@sportfit.test` / `password` (seeded, local only). `.env` stays untracked.
+
+## Architecture conventions
+- Money: whole fils (1 KWD = 1,000), format with `App\Support\Money`. No tax. Single currency KWD.
+- i18n: routes live under `/{locale}` (en|ar). `SetLocale` strips the locale route parameter, so controller methods must not take `$locale`. Strings in `lang/en.json` and `lang/ar.json`; add both for every new label. Models use `localized('field')` (Arabic with English fallback). Admin is English-only at `/admin`.
+- Roles: owner, product_manager, order_staff (`users.role`, not mass-assignable; customers have no role). Gates: `access-admin`, `manage-catalogue`, `manage-orders`, `view-customers`, `manage-settings`.
+- Services hold business logic: CartService, CheckoutService, OrderService, PaymentService, ReviewService. Controllers stay thin.
+- Stock: reserve at order, deduct on Shipped, release on cancel before shipping (`orders.stock_status` guards double handling). Order statuses: Pending Payment, Confirmed, Processing, Shipped, Delivered, Cancelled.
+- Payments: gateway-neutral (`PaymentGateway` interface, `FakeGateway` for dev/test only). Webhook `POST /webhooks/payments`. Idempotency through unique DB constraints. COD is the launch default; the online option appears only when a gateway is configured.
+- Schema changes edit the baseline migrations and need `migrate:fresh --seed`: only after the owner approves and confirms it is the SportFit dev DB.
+
+## Frontend design (in progress, started 2026-12-12)
+- Source designs: two PDFs from the owner (homepage and Strength category page). Logo supplied as PDF, converted to `public/images/sportfit-logo.svg`.
+- Brand tokens in `tailwind.config.js`: `brand` #E31E3F (dark #C0152F), `ink` #0B0B0C, `sand` #F2F0EE. Font Montserrat (lang `ar` uses Noto Sans Arabic). Component classes in `resources/css/app.css`: `btn-brand`, `btn-outline`, `heading-display`.
+- Header is a dark bar with a text wordmark (SPORT red, FIT white); the full logo is used in the homepage hero. Footer is dark, four columns, contact details from Owner Settings.
+- Decided: brands are left out for now; no mobile-specific designs; product, cart, checkout and order pages only get colours and fonts; build wishlist, editable support pages and a quote form.
+- Done (code written; the owner verifies in the browser): store layout, homepage, product list page (filters Type/Price/Availability, sort, "Show more" via JSON, `products/_cards`), product card with wishlist heart and Add to cart, wishlist (`WishlistService`), support pages (`pages` table, fixed slugs in `Page::SLUGS`, seeded as drafts, Owner edits at /admin/pages), quote requests (`enquiries.type = quote`, `company` column), category image upload.
+- "Type" filter = category (no sub-categories exist). Guests tapping a heart go to `wishlist.save` (a GET behind `auth`) so they log in and the product is saved afterwards.
+- Support pages are plain text rendered as escaped paragraphs; never output Owner text as raw HTML. Policies (delivery, warranty...) are business content: do not write them for the owner.
+- Shared input rules live in `App\Support\Input` (name, address, Kuwait phone, tidy/clean helpers): reuse them for any new form. The contact form accepts international phones; checkout needs a Kuwait number (8 digits, starting 2, 5, 6 or 9).
+- Flash messages: pages that do not print their own flash pass `:flash="true"` to `<x-store-layout>`.

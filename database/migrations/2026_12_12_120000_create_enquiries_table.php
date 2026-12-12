@@ -10,9 +10,10 @@ return new class extends Migration
     {
         Schema::create('enquiries', function (Blueprint $table) {
             $table->id();
-            $table->string('type', 20)->default('general');      // general | callback
+            $table->string('type', 20)->default('general');      // general | callback | quote
             $table->string('name', 150);
             $table->string('phone', 30);
+            $table->string('company', 150)->nullable();           // quote requests
             $table->string('email')->nullable();
             $table->text('message')->nullable();
             $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();

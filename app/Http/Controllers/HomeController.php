@@ -22,8 +22,8 @@ class HomeController extends Controller
         return view('home', [
             'banner' => $banner,
             'categories' => $categories,
+            'featured' => $shelf('featured'),
             'sections' => [
-                __('Featured') => $shelf('featured'),
                 __('New Arrivals') => $shelf('new_arrival'),
                 __('Best Sellers') => $shelf('best_seller'),
             ],

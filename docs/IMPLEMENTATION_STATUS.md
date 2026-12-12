@@ -38,3 +38,10 @@
 - Done: gateway interface + fake driver, online checkout path (off until configured), 30-minute holds with expiry job, idempotent webhook/return/reconcile handling, staff alerts for late or mismatched payments, tests.
 - Needs the business: choose a provider (MyFatoorah, Tap, KNET...), then add its driver, set `PAYMENT_GATEWAY` and the provider's keys, register the webhook URL `/webhooks/payments`, and test with the provider's sandbox before launch. The scheduler container must run in production (or a cron for `php artisan schedule:run`).
 - Not built: refunds (manual, as decided); real provider driver.
+
+## Frontend design (code complete, awaiting owner verification)
+- Written: header, footer, brand tokens, homepage, product list page with filters/sort/show more, product card, wishlist, support pages (admin + storefront), quote form, category image upload, shared input validation, Arabic strings, accessibility basics.
+- NOT verified by running: PHP tests could not be run in the assistant's environment. Only the Vite production build and structural checks (bracket/Blade balance, route names, JSON) were run.
+- Needs `migrate:fresh --seed` (owner approval; SportFit dev DB only) because baseline migrations changed.
+- Open / blocked on the business: support page text (policies are the owner's to write), real category images, Kuwait area list and fees, Arabic wording review, footer contact details (Owner Settings), invoice layout and Arabic invoice, payment gateway choice and driver, deployment plan (hosting, email provider, scheduler, Cloudflare R2).
+- Known limits: no postal-code field (Kuwait addresses use area, block, street, building); brands strip excluded by decision; product page layout and cart/order pages only received colours and fonts; guest heart uses a GET that adds to the wishlist (harmless, but a state-changing GET); the "Type" filter is the category list; public/build must be rebuilt (`npm run build`) after pulling these changes.

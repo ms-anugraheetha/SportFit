@@ -25,6 +25,15 @@
         <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $category->sort_order ?? 0) }}" class="mt-1 w-full border-gray-300 rounded">
     </div>
 </div>
+<div class="mt-4">
+    <label class="block text-sm font-medium" for="image">Image <span class="text-gray-400">(shown on the homepage category cards; JPG, PNG or WebP, up to 2 MB)</span></label>
+    @if ($category->image_url)
+        <img src="{{ $category->image_url }}" alt="" class="mt-2 h-24 rounded border">
+        <label class="mt-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="remove_image" value="1" class="rounded border-gray-300"> Remove the current image</label>
+    @endif
+    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block text-sm">
+    @error('image')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
+</div>
 <label class="mt-4 inline-flex items-center gap-2">
     <input type="hidden" name="status" value="0">
     <input type="checkbox" name="status" value="1" @checked(old('status', $category->status)) class="rounded border-gray-300">

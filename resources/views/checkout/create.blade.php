@@ -4,10 +4,10 @@
         <h1 class="text-2xl font-bold mb-6">{{ __('Checkout') }}</h1>
 
         @if (session('error'))
-            <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">{{ session('error') }}</div>
+            <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4" role="alert">{{ session('error') }}</div>
         @endif
         @if ($errors->any())
-            <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">
+            <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4" role="alert">
                 <ul class="list-disc ps-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>
         @endif
@@ -26,15 +26,15 @@
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium" for="full_name">{{ __('Full name') }}</label>
-                        <input id="full_name" name="full_name" required value="{{ old('full_name', $last?->shipping_full_name ?? auth()->user()?->name) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="full_name" name="full_name" required minlength="2" maxlength="150" autocomplete="name" value="{{ old('full_name', $last?->shipping_full_name ?? auth()->user()?->name) }}" class="mt-1 w-full border-gray-300 rounded">
                     </div>
                     <div>
                         <label class="block text-sm font-medium" for="phone">{{ __('Phone') }}</label>
-                        <input id="phone" name="phone" required inputmode="tel" dir="ltr" placeholder="5XXXXXXX" value="{{ old('phone', $last?->shipping_phone ?? auth()->user()?->phone) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="phone" name="phone" type="tel" required inputmode="tel" dir="ltr" autocomplete="tel" placeholder="5XXXXXXX" pattern="(\+?965)?[\s\-]?[2569][0-9\s\-]{6,9}" maxlength="20" title="{{ __('8 digits, for example 5551 2345') }}" value="{{ old('phone', $last?->shipping_phone ?? auth()->user()?->phone) }}" class="mt-1 w-full border-gray-300 rounded">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium" for="email">{{ __('Email') }}</label>
-                        <input id="email" name="email" type="email" required dir="ltr" value="{{ old('email', $last?->email ?? auth()->user()?->email) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="email" name="email" type="email" required dir="ltr" autocomplete="email" maxlength="255" value="{{ old('email', $last?->email ?? auth()->user()?->email) }}" class="mt-1 w-full border-gray-300 rounded">
                         <p class="text-xs text-gray-500 mt-1">{{ __('We send your order confirmation and updates here.') }}</p>
                     </div>
                 </div>
@@ -56,23 +56,23 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium" for="block">{{ __('Block') }}</label>
-                        <input id="block" name="block" required value="{{ old('block', $last?->shipping_block) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="block" name="block" required maxlength="50" value="{{ old('block', $last?->shipping_block) }}" class="mt-1 w-full border-gray-300 rounded">
                     </div>
                     <div>
                         <label class="block text-sm font-medium" for="street">{{ __('Street') }}</label>
-                        <input id="street" name="street" required value="{{ old('street', $last?->shipping_address_line_1) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="street" name="street" required maxlength="255" autocomplete="address-line1" value="{{ old('street', $last?->shipping_address_line_1) }}" class="mt-1 w-full border-gray-300 rounded">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium" for="building">{{ __('House / building, floor, flat') }}</label>
-                        <input id="building" name="building" required value="{{ old('building', $last?->shipping_address_line_2) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="building" name="building" required maxlength="255" autocomplete="address-line2" value="{{ old('building', $last?->shipping_address_line_2) }}" class="mt-1 w-full border-gray-300 rounded">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium" for="landmark">{{ __('Nearby landmark (optional)') }}</label>
-                        <input id="landmark" name="landmark" value="{{ old('landmark', $last?->shipping_landmark) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <input id="landmark" name="landmark" maxlength="255" value="{{ old('landmark', $last?->shipping_landmark) }}" class="mt-1 w-full border-gray-300 rounded">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium" for="notes">{{ __('Order notes (optional)') }}</label>
-                        <textarea id="notes" name="notes" rows="2" class="mt-1 w-full border-gray-300 rounded">{{ old('notes') }}</textarea>
+                        <textarea id="notes" name="notes" rows="2" maxlength="1000" class="mt-1 w-full border-gray-300 rounded">{{ old('notes') }}</textarea>
                     </div>
                 </div>
 
@@ -115,7 +115,7 @@
                     <span>{{ __('Total') }}</span>
                     <span x-text="area ? new Intl.NumberFormat('en', {minimumFractionDigits: 3, maximumFractionDigits: 3}).format((subtotal + fees[area]) / 1000) + ' KWD' : ''"></span>
                 </div>
-                <button type="submit" class="w-full bg-gray-900 text-white py-2 rounded disabled:opacity-50" :disabled="submitting">
+                <button type="submit" class="w-full bg-brand hover:bg-brand-dark font-bold text-white py-2 rounded disabled:opacity-50" :disabled="submitting">
                     {{ __('Place order') }}
                 </button>
             </aside>

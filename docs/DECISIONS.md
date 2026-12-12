@@ -67,3 +67,8 @@
 - Built provider-neutral because no gateway has been chosen; cash on delivery stays the only option until `PAYMENT_GATEWAY` is set.
 - Online orders hold stock for 30 minutes; unpaid orders are then cancelled automatically. A payment that arrives after cancellation is never auto-confirmed: staff are emailed to refund or re-create it.
 - Wrong-amount payments are never auto-confirmed.
+
+## Frontend design (approved 2026-12-12, plan accepted by the owner)
+- Brands are left out for now. No mobile-specific designs. Product, cart, checkout and order pages only get the new colours and fonts.
+- "Type" filter means category. Support pages (Delivery, Installation, Warranty, FAQs, About) are a fixed set the Owner edits in English and Arabic; they start as hidden drafts. Quote requests reuse the enquiries inbox.
+- Phone rule at checkout: Kuwait number, 8 digits, starting 2, 5, 6 or 9 (country code optional). No postal code is collected.

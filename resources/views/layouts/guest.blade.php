@@ -9,7 +9,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700&display=swap" rel="stylesheet" />
         @if (in_array(app()->getLocale(), config('sportfit.rtl_locales'), true))
             <link href="https://fonts.bunny.net/css?family=noto-sans-arabic:400,500,600&display=swap" rel="stylesheet" />
         @endif
@@ -25,7 +25,7 @@
 
             <div>
                 <a href="{{ route('home') }}">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
+                    <img src="{{ asset('images/sportfit-logo.svg') }}" alt="{{ config('app.name') }}" class="w-40 bg-ink rounded-lg p-3">
                 </a>
             </div>
 

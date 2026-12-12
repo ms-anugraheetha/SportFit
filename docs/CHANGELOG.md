@@ -71,3 +71,21 @@
 - Renamed Rasova to SportFit in config, compose files and README; order number prefix SPF-.
 - Removed tax / GST support (model, tables, columns, checkout logic).
 - Added project docs and CLAUDE.md.
+
+## 2026-12-12 (frontend design, part 1)
+- New brand look: red/black/sand colours, Montserrat, dark header with search and icons, dark footer with shop contact details, logo SVG, reusable button and heading classes.
+- Homepage redesigned: hero with logo, category cards (image or fallback tile), two promo banners, featured products with category tabs, trust row. `Category::image_url` accessor added.
+- Arabic and English strings added for the new labels (Arabic needs business review).
+
+## 2026-12-12 (frontend design, part 2: remaining storefront work)
+- Product list page: breadcrumb, title and count, category description, Type / Price / Availability filters, sort (newest, price both ways, name both ways), "Show more" (loads the next page as JSON; the link still works without JavaScript), Arabic plural count.
+- New product card: wishlist heart, rating, price, Add to Cart for single-variation products or Choose options, Out of Stock label.
+- Wishlist: heart on cards, My wishlist page, header heart with count, guests are sent to log in and the product is saved afterwards. `WishlistService`, unique constraints on wishlists and wishlist_items.
+- Support pages: Delivery, Installation, Warranty, FAQs, About. English + Arabic text editable by the Owner (Admin > Support pages), seeded as empty drafts, shown in the footer only when published. Arabic columns added to `pages`.
+- Get a quote: `quote` enquiry type with company name; staff inbox and email show it; linked from the header (Commercial), footer and homepage.
+- Category image upload in the admin category form (replace, remove, 2 MB, JPG/PNG/WebP).
+- Validation: new `App\Support\Input` rules (names, address lines, Kuwait phone, tidy/clean helpers) used by checkout, contact/quote, registration and profile; HTML attributes (required, pattern, maxlength, autocomplete, inputmode) on the forms. Checkout phone must be a Kuwait number starting 2, 5, 6 or 9. Emails are lower-cased at checkout.
+- Fixes: order number is checked for clashes before saving; `[x-cloak]` CSS was missing, so hidden panels could flash; guest/auth/admin layouts now load Montserrat and the SportFit logo; language switch readable on light and dark backgrounds.
+- Accessibility: skip link, visible focus ring, aria-labels on icon buttons, aria-live for the product count, role=alert on error boxes.
+- Schema edited in baseline migrations (needs `migrate:fresh --seed`): pages.title_ar/content_ar, enquiries.company, unique wishlist rows.
+- Tests added: ProductListingTest, WishlistTest, SupportPagesTest, QuoteRequestTest, Admin/CategoryImageTest, InputValidationTest. NOT YET RUN (no PHP in the assistant's sandbox); the owner runs the suite.

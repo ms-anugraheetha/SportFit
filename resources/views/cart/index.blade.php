@@ -43,16 +43,16 @@
             </div>
         @empty
             <p class="text-gray-500">{{ __('Your cart is empty.') }}</p>
-            <a href="{{ route('products.index') }}" class="inline-block mt-4 bg-gray-900 text-white px-5 py-2 rounded">{{ __('Continue shopping') }}</a>
+            <a href="{{ route('products.index') }}" class="inline-block mt-4 bg-brand hover:bg-brand-dark font-bold text-white px-5 py-2 rounded">{{ __('Continue shopping') }}</a>
         @endforelse
 
         @if ($items->isNotEmpty())
             <div class="mt-6 flex flex-wrap justify-between items-center gap-4 border-t pt-4">
                 <p class="text-xl font-bold">{{ __('Subtotal') }}: {{ \App\Support\Money::format($subtotal) }}</p>
                 @if ($canCheckout)
-                    <a href="{{ route('checkout.create') }}" class="bg-gray-900 text-white px-6 py-2 rounded">{{ __('Checkout') }}</a>
+                    <a href="{{ route('checkout.create') }}" class="bg-brand hover:bg-brand-dark font-bold text-white px-6 py-2 rounded">{{ __('Checkout') }}</a>
                 @else
-                    <button type="button" disabled class="bg-gray-900 text-white px-6 py-2 rounded opacity-40 cursor-not-allowed"
+                    <button type="button" disabled class="bg-brand hover:bg-brand-dark font-bold text-white px-6 py-2 rounded opacity-40 cursor-not-allowed"
                             title="{{ __('Please fix the items marked above first.') }}">{{ __('Checkout') }}</button>
                 @endif
             </div>

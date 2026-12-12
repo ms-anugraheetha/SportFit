@@ -25,4 +25,11 @@ class Category extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image
+            ? \Illuminate\Support\Facades\Storage::disk(config('sportfit.images.disk'))->url($this->image)
+            : null;
+    }
 }

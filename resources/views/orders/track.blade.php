@@ -15,7 +15,7 @@
                 <input id="email" name="email" type="email" required dir="ltr" value="{{ old('email') }}" class="mt-1 w-full border-gray-300 rounded">
                 @error('email')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
-            <button type="submit" class="bg-gray-900 text-white px-5 py-2 rounded">{{ __('Find my order') }}</button>
+            <button type="submit" class="bg-brand hover:bg-brand-dark font-bold text-white px-5 py-2 rounded">{{ __('Find my order') }}</button>
         </form>
     </div>
 </x-store-layout>

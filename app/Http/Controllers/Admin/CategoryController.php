@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Support\Slug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,6 +29,7 @@ class CategoryController extends Controller
     {
         $data = $this->validated($request);
         $data['slug'] = Slug::unique(Category::class, ($data['slug'] ?? null) ?: $data['name']);
+        $data = $this->withImage($request, $data);
 
         Category::create($data);
 
@@ -43,6 +45,7 @@ class CategoryController extends Controller
     {
         $data = $this->validated($request, $category);
         $data['slug'] = Slug::unique(Category::class, ($data['slug'] ?? null) ?: $data['name'], $category->id);
+        $data = $this->withImage($request, $data, $category);
 
         $category->update($data);
 
@@ -69,10 +72,30 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'description_ar' => ['nullable', 'string', 'max:2000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('sportfit.images.max_kb')],
         ]);
 
         $data['status'] = $request->boolean('status');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+
+        return $data;
+    }
+
+    /** Stores a newly uploaded image (replacing the old one) or removes it when asked. */
+    private function withImage(Request $request, array $data, ?Category $category = null): array
+    {
+        $disk = config('sportfit.images.disk');
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            if ($category?->image) {
+                Storage::disk($disk)->delete($category->image);
+            }
+            $data['image'] = $request->file('image')->store('categories', $disk);
+        } elseif ($category?->image && $request->boolean('remove_image')) {
+            Storage::disk($disk)->delete($category->image);
+            $data['image'] = null;
+        }
 
         return $data;
     }

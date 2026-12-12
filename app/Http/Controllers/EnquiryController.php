@@ -6,10 +6,11 @@ use App\Mail\NewEnquiryStaffMail;
 use App\Models\Enquiry;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Input;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
-/** Contact and callback requests from the public site. */
+/** Contact, callback and quote requests from the public site. */
 class EnquiryController extends Controller
 {
     public function create(Request $request)
@@ -18,29 +19,52 @@ class EnquiryController extends Controller
             ? Product::where('slug', $request->input('product'))->where('is_hidden', false)->first()
             : null;
 
+        $type = $request->input('type');
+
         return view('enquiries.create', [
             'product' => $product,
-            'type' => $request->input('type') === 'callback' ? 'callback' : 'general',
+            'type' => in_array($type, ['callback', 'quote'], true) ? $type : 'general',
         ]);
     }
 
     public function store(Request $request)
     {
+        $request->merge([
+            'name' => Input::tidy($request->input('name')),
+            'company' => Input::tidy($request->input('company')),
+            'phone' => Input::cleanPhone($request->input('phone')),
+            'email' => trim((string) $request->input('email')) ?: null,
+        ]);
+
         $data = $request->validate([
-            'type' => ['required', 'in:general,callback'],
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+\s\-()]{7,20}$/'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'type' => ['required', 'in:general,callback,quote'],
+            'name' => Input::nameRules(),
+            'company' => ['nullable', 'string', 'max:150', 'regex:'.Input::ADDRESS_PATTERN],
+            'phone' => ['required', 'string', 'regex:'.Input::INTERNATIONAL_PHONE_PATTERN],
+            'email' => ['nullable', 'email:rfc', 'max:255'],
             'message' => ['nullable', 'string', 'max:2000'],
             'product_id' => ['nullable', 'integer', 'exists:products,id'],
             'website' => ['nullable', 'max:0'],   // honeypot: real people leave this empty
         ], [
             'phone.regex' => __('Please enter a valid phone number.'),
+            'name.regex' => __('Please enter a valid name.'),
+            'company.regex' => __('Please enter a valid company name.'),
         ]);
 
-        // A general enquiry needs something written; a callback only needs the number.
-        if ($data['type'] === 'general' && blank($data['message'] ?? null)) {
-            return back()->withInput()->withErrors(['message' => __('Please write your message.')]);
+        // A general enquiry or a quote needs something written; a callback only needs the number.
+        if ($data['type'] !== 'callback' && blank($data['message'] ?? null)) {
+            return back()->withInput()->withErrors([
+                'message' => $data['type'] === 'quote' ? __('Please tell us what you need.') : __('Please write your message.'),
+            ]);
+        }
+
+        // A quote is for a business: we need to know which one.
+        if ($data['type'] === 'quote' && blank($data['company'] ?? null)) {
+            return back()->withInput()->withErrors(['company' => __('Please enter your company name.')]);
+        }
+
+        if ($data['type'] !== 'quote') {
+            $data['company'] = null;
         }
 
         unset($data['website']);
@@ -50,6 +74,7 @@ class EnquiryController extends Controller
             Mail::to($staff)->queue(new NewEnquiryStaffMail($enquiry));
         }
 
-        return redirect()->route('enquiries.create')->with('success', __('Thank you! We will get back to you soon.'));
+        return redirect()->route('enquiries.create', $enquiry->type === 'general' ? [] : ['type' => $enquiry->type])
+            ->with('success', __('Thank you! We will get back to you soon.'));
     }
 }

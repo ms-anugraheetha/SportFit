@@ -15,7 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('title')->nullable();
             $table->string('slug')->nullable()->unique('pages_slug_key');
+            $table->string('title_ar')->nullable();
             $table->text('content')->nullable();
+            $table->text('content_ar')->nullable();
             $table->string('status', 20)->nullable()->default('published');
             $table->string('meta_title')->nullable();
             $table->text('meta_description')->nullable();

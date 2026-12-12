@@ -16,6 +16,7 @@ return new class extends Migration
             $table->bigInteger('wishlist_id');
             $table->bigInteger('product_id');
             $table->timestamps();
+            $table->unique(['wishlist_id', 'product_id']);
         });
     }
 

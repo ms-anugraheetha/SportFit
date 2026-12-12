@@ -102,7 +102,7 @@ class CheckoutService
             $fee = $area->fee_minor;
 
             $order = Order::create([
-                'order_number' => 'SPF-'.strtoupper(Str::random(8)),
+                'order_number' => $this->newOrderNumber(),
                 'access_token' => Str::random(40),
                 'idempotency_key' => $idempotencyKey,
                 'user_id' => $user?->id,
@@ -169,6 +169,16 @@ class CheckoutService
 
             return $order;
         });
+    }
+
+    /** SPF-XXXXXXXX, checked against existing orders so a rare clash never fails a checkout. */
+    private function newOrderNumber(): string
+    {
+        do {
+            $number = 'SPF-'.strtoupper(Str::random(8));
+        } while (Order::where('order_number', $number)->exists());
+
+        return $number;
     }
 
     /** Customer confirmation + staff alert, queued so checkout never waits on email. */

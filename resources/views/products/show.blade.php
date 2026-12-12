@@ -74,7 +74,7 @@
                         <input type="hidden" name="product_variant_id" :value="selected">
                         <input type="number" name="quantity" x-model.number="qty" min="1" :max="current ? Math.min(current.stock, 99) : 1"
                                class="w-20 border-gray-300 rounded px-2 py-2">
-                        <button type="submit" class="bg-gray-900 text-white px-6 py-2 rounded disabled:opacity-40"
+                        <button type="submit" class="bg-brand hover:bg-brand-dark font-bold text-white px-6 py-2 rounded disabled:opacity-40"
                                 :disabled="!current || current.stock <= 0">{{ __('Add to Cart') }}</button>
                     </form>
                 @endif
@@ -154,7 +154,7 @@
                     <label class="block text-sm font-medium" for="images">{{ __('Photos (optional, up to 3)') }}</label>
                     <input id="images" name="images[]" type="file" multiple accept="image/jpeg,image/png" class="mt-1 text-sm">
                 </div>
-                <button type="submit" class="bg-gray-900 text-white px-5 py-2 rounded">{{ __('Submit review') }}</button>
+                <button type="submit" class="bg-brand hover:bg-brand-dark font-bold text-white px-5 py-2 rounded">{{ __('Submit review') }}</button>
             </form>
         </div>
 
