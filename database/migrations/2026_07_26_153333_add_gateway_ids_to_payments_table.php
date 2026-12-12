@@ -6,18 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
-        Schema::table('payments', function (Blueprint $table) {
-            $table->string('gateway_order_id')->nullable()->unique()->after('gateway');
+   public function up(): void
+{
+    Schema::table('payments', function (Blueprint $table) {
+        if (! Schema::hasColumn('payments', 'gateway_order_id')) {
+            $table->string('gateway_order_id')->nullable()->after('gateway');
+        }
+        if (! Schema::hasColumn('payments', 'gateway_payment_id')) {
             $table->string('gateway_payment_id')->nullable()->after('gateway_order_id');
-        });
-    }
+        }
+    });
 
-    public function down(): void
-    {
-        Schema::table('payments', function (Blueprint $table) {
-            $table->dropColumn(['gateway_order_id', 'gateway_payment_id']);
-        });
-    }
+    Schema::table('payments', function (Blueprint $table) {
+        $table->unique('gateway_order_id');
+    });
+}
 };
