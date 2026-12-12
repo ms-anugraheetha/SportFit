@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('audit_logs', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->bigInteger('user_id')->nullable();
             $table->string('action', 100)->nullable();
             $table->string('table_name', 100)->nullable();

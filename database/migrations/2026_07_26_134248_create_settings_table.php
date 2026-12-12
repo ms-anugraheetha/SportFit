@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('settings', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->string('setting_key', 150)->nullable()->unique('settings_setting_key_key');
             $table->text('setting_value')->nullable();
             $table->timestamps();

@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class LocaleTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_root_redirects_to_english_by_default(): void
+    {
+        $this->get('/')->assertRedirect('/en');
+    }
+
+    public function test_english_pages_are_left_to_right(): void
+    {
+        $this->get('/en/products')
+            ->assertOk()
+            ->assertSee('lang="en"', false)
+            ->assertSee('dir="ltr"', false);
+    }
+
+    public function test_arabic_pages_are_right_to_left_and_translated(): void
+    {
+        $this->get('/ar/products')
+            ->assertOk()
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false)
+            ->assertSee('منتجاتنا');
+    }
+
+    public function test_unknown_language_is_not_found(): void
+    {
+        $this->get('/fr/products')->assertNotFound();
+    }
+
+    public function test_language_switch_keeps_the_page_and_query_string(): void
+    {
+        $this->get('/en/products?sort=name_asc')
+            ->assertOk()
+            ->assertSee('href="'.url('/ar/products').'?sort=name_asc"', false);
+    }
+
+    public function test_root_remembers_the_last_language_used(): void
+    {
+        $this->get('/ar/products');
+
+        $this->get('/')->assertRedirect('/ar');
+    }
+
+    public function test_guest_is_sent_to_the_login_page_in_the_same_language(): void
+    {
+        $this->get('/ar/dashboard')->assertRedirect('/ar/login');
+    }
+}

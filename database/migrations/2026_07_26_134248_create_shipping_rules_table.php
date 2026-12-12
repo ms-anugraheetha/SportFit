@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('shipping_rules', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->bigInteger('min_order_amount_minor')->nullable()->default(0);
             $table->bigInteger('free_above_amount_minor')->nullable();
             $table->bigInteger('flat_fee_minor');

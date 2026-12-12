@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('order_status_history', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->bigInteger('order_id');
             $table->string('status', 50)->nullable();
             $table->bigInteger('changed_by')->nullable();

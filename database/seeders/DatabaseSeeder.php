@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Local development only: an Owner account to sign in to the admin panel.
+        if (app()->environment('local')) {
+            $owner = User::firstOrNew(['email' => config('sportfit.seed_owner.email')]);
+            $owner->forceFill([
+                'first_name' => 'Owner',
+                'last_name' => 'SportFit',
+                'password' => config('sportfit.seed_owner.password'),
+                'status' => 'active',
+                'role' => Role::Owner,
+                'email_verified_at' => now(),
+            ])->save();
+        }
     }
 }

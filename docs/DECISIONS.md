@@ -1,0 +1,44 @@
+# Decisions (approved decisions are LOCKED; changes need explicit owner approval)
+
+## Product and catalogue
+- Product variations: configurable attributes (size, colour, weight, etc.). Each variation has its own SKU, price and stock. Admins manage attributes and variations.
+- Pricing: line total = unit price x quantity. No bulk discounts.
+- Bulk / gym buyers use the enquiry route: contact customer service, or leave a phone number and details for a callback. Admins manage and respond. No automated quotations or PDFs for now.
+- Product images: admins and Product Managers can upload, edit, delete, reorder and choose the main image. Limit 8 per product (configurable).
+- Out-of-stock products stay visible with an "Out of Stock" label. Purchasing disabled, no backorders.
+- Reviews: anyone can review, all moderated before publishing. Verified purchases get a "Verified Buyer" badge.
+
+## Language, region and money
+- URLs /en and /ar. English is the default, with a manual Arabic switch (flag button in the top corner). Keep the current page on switch when a translation exists. Proper RTL for Arabic.
+- Admin panel is English only (approved 2026-12-12).
+- Price in KWD, stored as whole fils with 3 decimals (approved 2026-12-12).
+
+## Accounts and roles
+- Customers: email + password, guest checkout allowed. Design so phone numbers and SMS login can be added later.
+- Admin roles: Owner (full access, all settings), Product Manager (products, categories, inventory, pricing), Order Staff (orders and customer enquiries, can view customer details). Sensitive settings restricted to Owner.
+- Admin panel: custom-built in Blade (not Filament). Everything customisable from it.
+
+## Checkout, delivery and orders
+- Payments: a gateway handling all payment types, connected later (provider not chosen). Cash on delivery available at launch.
+- Delivery: each area has its own fee that replaces the governorate fee. Admins can edit fees and disable areas. Start from a standard list of Kuwait areas, editable by admins and verified by the business before launch.
+- No tax / VAT. Order invoices wanted; format to be confirmed with the business.
+- Order statuses: Pending Payment -> Confirmed -> Processing -> Shipped -> Delivered. COD orders start as Confirmed. Admin and Order Staff update statuses manually. Customers can see the latest status on the website.
+- Cancellations, returns and refunds are handled manually through customer service, with notes in the admin panel. Online refunds go through the gateway once integrated.
+
+## Stock
+- Reserve stock at checkout. COD reserves immediately; online payments hold for 30 minutes and release if payment fails or expires.
+- Stock is deducted only once, when an order is marked Shipped.
+
+## Notifications
+- Email collected for every order (guests too). Customers get an order confirmation and an email on every status change. Staff are emailed on new orders. Orders and callback requests appear in the admin panel.
+- Email: Gmail SMTP for testing, provider configurable for production. SMS and WhatsApp are future enhancements.
+
+## Reliability
+- Idempotency across order, payment, webhook, stock and refund flows: checkout idempotency keys with DB unique constraints, unique gateway event IDs, stock reserved once per order, refund tracking with provider references, deduplicated status history and emails.
+- Payment confirmation: webhook + return-page verification + scheduled reconcile job.
+- Automated tests for duplicates and concurrency.
+- Infrastructure: "small now, room to grow" (Redis queue/cache with a separate worker).
+
+## Database and git
+- Fresh, clean schema. No Rasova data or legacy structures preserved.
+- Real work on branch sportfit-kw from main. kuwait-adaptation is reference only.

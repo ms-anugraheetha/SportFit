@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Arabic pages use an Arabic-capable font */
+[dir="rtl"] body {
+    font-family: "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+}

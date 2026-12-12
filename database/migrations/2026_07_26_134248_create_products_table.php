@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->bigInteger('category_id');
             $table->string('name')->nullable();
             $table->string('slug')->nullable()->unique('products_slug_key');

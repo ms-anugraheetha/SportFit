@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\Role;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,5 +26,15 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        // Fallback for URLs generated outside a request (emails, queued jobs, console).
+        URL::defaults(['locale' => config('sportfit.default_locale')]);
+
+        // Admin access rules. Owner can do everything.
+        Gate::define('access-admin', fn (User $user) => $user->role !== null);
+        Gate::define('manage-catalogue', fn (User $user) => $user->hasRole(Role::Owner, Role::ProductManager));
+        Gate::define('manage-orders', fn (User $user) => $user->hasRole(Role::Owner, Role::OrderStaff));
+        Gate::define('view-customers', fn (User $user) => $user->hasRole(Role::Owner, Role::OrderStaff));
+        Gate::define('manage-settings', fn (User $user) => $user->hasRole(Role::Owner));
     }
 }

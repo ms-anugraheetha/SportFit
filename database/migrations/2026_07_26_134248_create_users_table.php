@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->string('first_name', 100)->nullable();
             $table->string('last_name', 100)->nullable();
             $table->string('email')->nullable()->unique('users_email_key');
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('avatar')->nullable();
             $table->string('status', 20)->nullable()->default('active');
             $table->rememberToken();
-            $table->boolean('is_admin')->nullable()->default(false);
+            $table->string('role', 30)->nullable()->index();
             $table->timestamps();
             $table->softDeletes();
         });

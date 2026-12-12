@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('homepage_sections', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->string('section_key', 100)->nullable()->unique('homepage_sections_section_key_key');
             $table->string('title')->nullable();
             $table->text('subtitle')->nullable();

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('email_logs', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->string('recipient_email');
             $table->string('email_type', 100)->nullable();
             $table->string('reference_type', 50)->nullable();

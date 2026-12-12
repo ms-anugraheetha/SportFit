@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('testimonials', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->bigInteger('review_id')->nullable();
             $table->string('customer_name')->nullable();
             $table->integer('rating')->nullable();

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('hero_banners', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->string('desktop_image')->nullable();
             $table->string('mobile_image')->nullable();
             $table->string('title')->nullable();

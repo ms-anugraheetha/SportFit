@@ -9,7 +9,7 @@ CREATE TABLE "users" (
   "avatar" varchar(255),
   "status" varchar(20) DEFAULT 'active',
   "remember_token" varchar(100),
-  "is_admin" boolean DEFAULT false,
+  "role" varchar(30),
   "created_at" timestamp,
   "updated_at" timestamp,
   "deleted_at" timestamp

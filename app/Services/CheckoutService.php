@@ -18,7 +18,7 @@ class CheckoutService
      * Creates a pending order from the user's cart. Does NOT touch stock —
      * stock is only decremented once payment is confirmed (see PaymentWebhookService).
      */
-    public function checkout(User $user, Address $address, string $paymentMethod = 'upi'): Order
+    public function checkout(User $user, Address $address, string $paymentMethod = 'cod'): Order
     {
         $cart = Cart::where('user_id', $user->id)->firstOrFail();
         $items = $cart->items()->with('productVariant.product')->get();
@@ -76,14 +76,16 @@ class CheckoutService
                 ]);
             }
 
-            // TODO: replace with real Razorpay order creation via SDK once keys are configured
-            $gatewayOrderId = 'order_stub_' . uniqid();
+            // Cash on delivery has no gateway. Online payments stay a stub until a gateway is chosen.
+            $isCod = $paymentMethod === 'cod';
+            $gatewayOrderId = $isCod ? null : 'order_stub_' . uniqid();
 
             Payment::create([
                 'order_id' => $order->id,
                 'payment_method' => $paymentMethod,
-                'gateway' => 'razorpay',
+                'gateway' => $isCod ? null : 'razorpay',
                 'gateway_order_id' => $gatewayOrderId,
+                'currency' => config('sportfit.currency.code'),
                 'amount_minor' => $total,
                 'status' => 'pending',
             ]);

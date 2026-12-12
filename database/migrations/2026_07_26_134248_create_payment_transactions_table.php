@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('payment_transactions', function (Blueprint $table) {
-            $table->bigInteger('id')->primary();
+            $table->id();
             $table->bigInteger('payment_id');
             $table->string('transaction_type', 50)->nullable();
             $table->string('gateway_transaction_id')->nullable();

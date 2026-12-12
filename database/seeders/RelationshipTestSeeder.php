@@ -43,7 +43,6 @@ class RelationshipTestSeeder extends Seeder
             'password' => 'password',
             'phone' => $uniquePhone,
             'status' => 'active',
-            'is_admin' => false,
         ]);
 
         $address = Address::create([

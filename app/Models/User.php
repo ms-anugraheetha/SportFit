@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -21,7 +23,7 @@ class User extends Authenticatable
         'phone',
         'avatar',
         'status',
-        'is_admin',
+        // 'role' is deliberately not mass-assignable: set it explicitly (seeders, admin code).
     ];
 
     protected $hidden = [
@@ -33,9 +35,22 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'is_admin' => 'boolean',
+            'role' => Role::class,
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Full name from first_name and last_name.
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn () => trim($this->first_name.' '.$this->last_name));
+    }
+
+    public function hasRole(Role ...$roles): bool
+    {
+        return $this->role !== null && in_array($this->role, $roles, true);
     }
 
     public function addresses(): HasMany

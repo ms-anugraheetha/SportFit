@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'webhooks/razorpay',
         ]);
+
+        $middleware->alias(['role' => EnsureUserHasRole::class]);
+
+        // Language must be set before auth redirects build login URLs.
+        $middleware->web(append: [SetLocale::class]);
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: SetLocale::class);
 
         // Railway / reverse-proxy: trust X-Forwarded-* headers for HTTPS detection
         $middleware->trustProxies(
