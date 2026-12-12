@@ -4,7 +4,7 @@
     $tag = $href ? 'a' : 'div';
 @endphp
 <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="adm-card p-4 flex items-start gap-3 {{ $href ? 'transition hover:border-ink/30' : '' }}">
-    <span class="w-10 h-10 shrink-0 rounded-md flex items-center justify-center {{ $iconTone }}"><x-icon :name="$icon" class="w-5 h-5" /></span>
+    <span class="w-9 h-9 shrink-0 rounded-md flex items-center justify-center {{ $iconTone }}"><x-icon :name="$icon" class="w-4 h-4" /></span>
     <span class="min-w-0">
         <span class="block text-2xl font-extrabold leading-none tabular-nums">{{ $value }}</span>
         <span class="mt-1.5 block text-sm text-gray-600">{{ $label }}</span>

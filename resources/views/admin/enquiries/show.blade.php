@@ -1,5 +1,5 @@
 <x-admin-layout :title="$enquiry->type_label.' from '.$enquiry->name">
-    <a href="{{ route('admin.enquiries.index') }}" class="adm-link text-sm inline-flex items-center gap-1"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All enquiries</a>
+    <a href="{{ route('admin.enquiries.index') }}" class="adm-link text-sm inline-flex items-center gap-1"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All enquiries</a>
     <div class="grid md:grid-cols-2 gap-4 mt-4">
         <div class="adm-card p-4 text-sm">
             <div><strong>{{ $enquiry->name }}</strong></div>

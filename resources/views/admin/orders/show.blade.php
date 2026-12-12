@@ -1,6 +1,6 @@
 <x-admin-layout :title="'Order '.$order->order_number">
     <div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
-        <a href="{{ route('admin.orders.index') }}" class="adm-link inline-flex items-center gap-1"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All orders</a>
+        <a href="{{ route('admin.orders.index') }}" class="adm-link inline-flex items-center gap-1"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All orders</a>
         <a href="{{ route('admin.orders.invoice', $order) }}" target="_blank" class="adm-btn adm-btn-secondary adm-btn-sm">Invoice <x-icon name="external" class="w-3.5 h-3.5" /></a>
         <x-admin.order-status :status="$order->order_status" class="ms-auto" />
     </div>

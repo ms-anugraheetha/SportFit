@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 (optional product details)
+
+- New `product_specs` table (migration `2026_12_12_230000`; run `php artisan migrate`, no reset needed): optional name/value rows per product with Arabic versions, up to 30. Admin edits them in a "Details (optional)" block of the product form (add/remove rows, name suggestions from existing names). Saved with the product in one transaction; blank rows are skipped, a half-filled row is rejected.
+- Shown on the product page as a "Specifications" list (Arabic falls back to English). They do not affect price or stock: options the customer picks stay as Variations. Tests: `ProductSpecTest` (written, not run).
+
 ## 2026-12-12 (admin panel and account/profile frontend; not committed)
 
 - Admin design system: `.adm-*` component layer in `resources/css/app.css` (cards, buttons, inputs, badges, tables, alerts, menu items). Admin layout rebuilt: ink sidebar with grouped, permission-aware navigation (built from the existing gates), active state, mobile top bar and drawer, user block with logout, page header with an `actions` slot.

@@ -104,6 +104,19 @@
                     <p class="mt-6 font-medium">{{ $product->localized('short_description') }}</p>
                 @endif
                 <p class="mt-3 text-gray-700 whitespace-pre-line">{{ $product->localized('description') ?: __('No description available.') }}</p>
+                @if ($product->specs->isNotEmpty())
+                    <section class="mt-6" aria-labelledby="specs-title">
+                        <h2 id="specs-title" class="text-sm font-bold uppercase tracking-wide">{{ __('Specifications') }}</h2>
+                        <dl class="mt-2 divide-y divide-ink/10 rounded-lg border border-ink/10 bg-white text-sm">
+                            @foreach ($product->specs as $spec)
+                                <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3 py-2.5">
+                                    <dt class="font-semibold text-ink/80">{{ $spec->localized('name') }}</dt>
+                                    <dd>{{ $spec->localized('value') }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </section>
+                @endif
                 @if ($product->dispatch_time)
                     <p class="mt-4 text-sm text-gray-500">{{ __('Dispatch time') }}: {{ $product->dispatch_time }}</p>
                 @endif

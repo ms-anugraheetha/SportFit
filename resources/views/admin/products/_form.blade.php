@@ -59,6 +59,44 @@
     @endforeach
 </div>
 
+{{-- Optional details: Colour, Weight, Material... any name and value. They are shown on the product page and do not affect price or stock (use Variations for that). --}}
+@php
+    $specRows = old('specs', $product->exists ? $product->specs->map(fn ($s) => $s->only(['name', 'name_ar', 'value', 'value_ar']))->all() : []);
+@endphp
+<fieldset class="mt-8 border-t border-ink/10 pt-6" x-data="{ rows: @js(array_values($specRows)), add() { if (this.rows.length < 30) this.rows.push({ name: '', name_ar: '', value: '', value_ar: '' }) } }">
+    <legend class="text-lg font-semibold">Details <span class="text-sm font-normal text-gray-500">(optional)</span></legend>
+    <p class="text-sm text-gray-500 mt-1 mb-4">Extra facts such as Colour, Weight or Material. Add as many as you need, with any name. Shown on the product page. For options the customer picks (with their own price or stock) use Variations.</p>
+    <datalist id="spec-names">@foreach ($specNames as $n)<option value="{{ $n }}">@endforeach</datalist>
+    @error('specs')<p class="adm-alert mb-3" role="alert">{{ $message }}</p>@enderror
+
+    <div class="space-y-3">
+        <template x-for="(row, i) in rows" :key="i">
+            <div class="rounded-lg border border-ink/10 bg-sand/30 p-3">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="adm-label" :for="'spec-name-' + i">Name</label>
+                        <input :id="'spec-name-' + i" :name="'specs[' + i + '][name]'" x-model="row.name" list="spec-names" maxlength="100" class="mt-1 w-full adm-input" placeholder="e.g. Weight">
+                    </div>
+                    <div>
+                        <label class="adm-label" :for="'spec-value-' + i">Value</label>
+                        <input :id="'spec-value-' + i" :name="'specs[' + i + '][value]'" x-model="row.value" maxlength="255" class="mt-1 w-full adm-input" placeholder="e.g. 20 kg">
+                    </div>
+                    <div>
+                        <label class="adm-label" :for="'spec-name-ar-' + i">Name (Arabic)</label>
+                        <input :id="'spec-name-ar-' + i" :name="'specs[' + i + '][name_ar]'" x-model="row.name_ar" dir="rtl" maxlength="100" class="mt-1 w-full adm-input">
+                    </div>
+                    <div>
+                        <label class="adm-label" :for="'spec-value-ar-' + i">Value (Arabic)</label>
+                        <input :id="'spec-value-ar-' + i" :name="'specs[' + i + '][value_ar]'" x-model="row.value_ar" dir="rtl" maxlength="255" class="mt-1 w-full adm-input">
+                    </div>
+                </div>
+                <button type="button" class="adm-btn adm-btn-danger adm-btn-sm mt-3" @click="rows.splice(i, 1)">Remove</button>
+            </div>
+        </template>
+    </div>
+    <button type="button" class="adm-btn adm-btn-secondary mt-3" @click="add()" :disabled="rows.length >= 30">Add detail</button>
+</fieldset>
+
 <div class="mt-6 flex gap-3">
     <button type="submit" class="adm-btn adm-btn-primary">Save product</button>
     <a href="{{ route('admin.products.index') }}" class="adm-btn text-gray-600 hover:text-ink">Back to products</a>

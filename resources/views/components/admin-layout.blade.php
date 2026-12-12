@@ -19,7 +19,7 @@
              @keydown.escape.window="nav = false">
             {{-- Phone top bar: opens the menu drawer --}}
             <div class="md:hidden sticky top-0 z-30 flex items-center gap-2 bg-ink text-white h-14 ps-2 pe-4 pt-[env(safe-area-inset-top)] box-content">
-                <button type="button" class="touch-target" @click="nav = true" :aria-expanded="nav" aria-controls="admin-nav" aria-label="Open menu"><x-icon name="menu" class="w-6 h-6" /></button>
+                <button type="button" class="touch-target" @click="nav = true" :aria-expanded="nav" aria-controls="admin-nav" aria-label="Open menu"><x-icon name="menu" class="w-5 h-5" /></button>
                 <span class="font-extrabold tracking-tight"><span class="text-brand">SPORT</span>FIT <span class="text-xs font-medium text-gray-400 ms-1">Admin</span></span>
             </div>
             <div class="fixed inset-0 z-40 bg-black/50 md:hidden" x-show="nav" x-cloak @click="nav = false"></div>
@@ -28,7 +28,7 @@
                    :class="nav && 'translate-x-0 rtl:translate-x-0'" :inert="! nav && ! desktop" aria-label="Admin menu">
                 <div class="h-14 md:h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
                     <a href="{{ route('admin.dashboard') }}" class="font-extrabold text-xl tracking-tight text-white"><span class="text-brand">SPORT</span>FIT <span class="text-[11px] font-medium uppercase tracking-widest text-gray-500 ms-1">Admin</span></a>
-                    <button type="button" class="touch-target md:hidden -me-3" @click="nav = false" aria-label="Close menu"><x-icon name="close" class="w-6 h-6" /></button>
+                    <button type="button" class="touch-target md:hidden -me-3" @click="nav = false" aria-label="Close menu"><x-icon name="close" class="w-5 h-5" /></button>
                 </div>
 
                 @php
@@ -70,12 +70,12 @@
                         <ul class="space-y-0.5">
                             @foreach ($links as $l)
                                 <li><a href="{{ $l['href'] }}" class="{{ $l['class'] }}" @if ($l['active']) aria-current="page" @endif>
-                                    <x-icon :name="$l['icon']" class="w-[1.125rem] h-[1.125rem] shrink-0 {{ $l['active'] ? 'text-brand' : '' }}" />{{ $l['label'] }}</a></li>
+                                    <x-icon :name="$l['icon']" class="w-4 h-4 shrink-0 {{ $l['active'] ? 'text-brand' : '' }}" />{{ $l['label'] }}</a></li>
                             @endforeach
                         </ul>
                     @endforeach
                     <div class="mt-5 pt-3 border-t border-white/10">
-                        <a href="{{ route('home') }}" target="_blank" rel="noopener" class="{{ $link(false) }}"><x-icon name="external" class="w-[1.125rem] h-[1.125rem] shrink-0" />View store</a>
+                        <a href="{{ route('home') }}" target="_blank" rel="noopener" class="{{ $link(false) }}"><x-icon name="external" class="w-4 h-4 shrink-0" />View store</a>
                     </div>
                 </nav>
 
@@ -87,7 +87,7 @@
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="touch-target text-gray-400 hover:text-white -me-2" aria-label="Log out" title="Log out"><x-icon name="logout" /></button>
+                        <button type="submit" class="touch-target text-gray-400 hover:text-white -me-2" aria-label="Log out" title="Log out"><x-icon name="logout" class="w-4 h-4" /></button>
                     </form>
                 </div>
             </aside>

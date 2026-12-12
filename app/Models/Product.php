@@ -58,6 +58,11 @@ class Product extends Model
         return $this->variants->contains(fn ($variant) => $variant->is_active && $variant->available_quantity > 0);
     }
 
+    public function specs(): HasMany
+    {
+        return $this->hasMany(ProductSpec::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

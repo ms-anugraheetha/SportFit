@@ -1,5 +1,5 @@
 <x-admin-layout :title="'Edit: '.$product->
-    <x-slot name="actions"><a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All products</a></x-slot>name">
+    <x-slot name="actions"><a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All products</a></x-slot>name">
 
     {{-- Details --}}
     <form method="POST" action="{{ route('admin.products.update', $product) }}" class="adm-card p-5 md:p-6 mb-6">
@@ -62,12 +62,12 @@
                             <form method="POST" action="{{ route('admin.products.images.move', [$product, $image]) }}">
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="direction" value="up">
-                                <button type="submit" @disabled($loop->first) class="touch-target rounded-md hover:bg-sand disabled:opacity-30" title="Move earlier" aria-label="Move earlier"><x-icon name="arrow" class="w-4 h-4 rotate-180" /></button>
+                                <button type="submit" @disabled($loop->first) class="touch-target rounded-md hover:bg-sand disabled:opacity-30" title="Move earlier" aria-label="Move earlier"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /></button>
                             </form>
                             <form method="POST" action="{{ route('admin.products.images.move', [$product, $image]) }}">
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="direction" value="down">
-                                <button type="submit" @disabled($loop->last) class="touch-target rounded-md hover:bg-sand disabled:opacity-30" title="Move later" aria-label="Move later"><x-icon name="arrow" class="w-4 h-4" /></button>
+                                <button type="submit" @disabled($loop->last) class="touch-target rounded-md hover:bg-sand disabled:opacity-30" title="Move later" aria-label="Move later"><x-icon name="arrow" class="w-3.5 h-3.5" /></button>
                             </form>
                             <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" onsubmit="return confirm('Delete this image?')">
                                 @csrf @method('DELETE')

@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
+use App\Models\ProductSpec;
 use App\Models\Setting;
 use App\Support\Slug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -48,6 +50,7 @@ class ProductController extends Controller
         return view('admin.products.create', [
             'product' => new Product(['is_available' => true]),
             'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
+            'specNames' => $this->specNames(),
         ]);
     }
 
@@ -56,7 +59,12 @@ class ProductController extends Controller
         $data = $this->validated($request);
         $data['slug'] = Slug::unique(Product::class, ($data['slug'] ?? null) ?: $data['name']);
 
-        $product = Product::create($data);
+        $product = DB::transaction(function () use ($data, $request) {
+            $product = Product::create($data);
+            $this->syncSpecs($product, $request);
+
+            return $product;
+        });
 
         return redirect()->route('admin.products.edit', $product)
             ->with('success', 'Product created. Add variations and images below.');
@@ -64,11 +72,12 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        $product->load(['variants.attributeValues', 'images']);
+        $product->load(['variants.attributeValues', 'images', 'specs']);
 
         return view('admin.products.edit', [
             'product' => $product,
             'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
+            'specNames' => $this->specNames(),
             'attributes' => ProductAttribute::with('values')->orderBy('sort_order')->orderBy('name')->get(),
             'maxImages' => (int) Setting::get('max_product_images', config('sportfit.images.max_per_product')),
         ]);
@@ -79,7 +88,10 @@ class ProductController extends Controller
         $data = $this->validated($request, $product);
         $data['slug'] = Slug::unique(Product::class, ($data['slug'] ?? null) ?: $data['name'], $product->id);
 
-        $product->update($data);
+        DB::transaction(function () use ($product, $data, $request) {
+            $product->update($data);
+            $this->syncSpecs($product, $request);
+        });
 
         return redirect()->route('admin.products.edit', $product)->with('success', 'Product saved.');
     }
@@ -89,6 +101,50 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('admin.products.index')->with('success', 'Product deleted.');
+    }
+
+    /** Names already used on other products, offered as suggestions so the list stays consistent. */
+    private function specNames(): array
+    {
+        return ProductSpec::query()->select('name')->distinct()->orderBy('name')->limit(100)->pluck('name')
+            ->merge(['Colour', 'Weight', 'Material', 'Dimensions', 'Warranty'])
+            ->unique()->sort()->values()->all();
+    }
+
+    /** Replace the product's details with the submitted rows. Rows left completely empty are skipped. */
+    private function syncSpecs(Product $product, Request $request): void
+    {
+        $rows = $request->validate([
+            'specs' => ['nullable', 'array', 'max:30'],
+            'specs.*.name' => ['nullable', 'string', 'max:100'],
+            'specs.*.name_ar' => ['nullable', 'string', 'max:100'],
+            'specs.*.value' => ['nullable', 'string', 'max:255'],
+            'specs.*.value_ar' => ['nullable', 'string', 'max:255'],
+        ])['specs'] ?? [];
+
+        $clean = [];
+        foreach (array_values($rows) as $row) {
+            $name = trim((string) ($row['name'] ?? ''));
+            $value = trim((string) ($row['value'] ?? ''));
+            if ($name === '' && $value === '') {
+                continue;
+            }
+            if ($name === '' || $value === '') {
+                throw ValidationException::withMessages(['specs' => 'Each detail needs both a name and a value.']);
+            }
+            $clean[] = [
+                'name' => $name,
+                'name_ar' => trim((string) ($row['name_ar'] ?? '')) ?: null,
+                'value' => $value,
+                'value_ar' => trim((string) ($row['value_ar'] ?? '')) ?: null,
+                'sort_order' => count($clean),
+            ];
+        }
+
+        $product->specs()->delete();
+        if ($clean) {
+            $product->specs()->createMany($clean);
+        }
     }
 
     private function validated(Request $request, ?Product $product = null): array

@@ -1,5 +1,5 @@
 <x-admin-layout title="New banner">
-    <x-slot name="actions"><a href="{{ route('admin.banners.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All banners</a></x-slot>
+    <x-slot name="actions"><a href="{{ route('admin.banners.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All banners</a></x-slot>
     <form method="POST" action="{{ route('admin.banners.store') }}" enctype="multipart/form-data" class="adm-card p-5 md:p-6">
         @include('admin.banners._form')
     </form>

@@ -1,5 +1,5 @@
 <x-admin-layout :title="$customer->name">
-    <a href="{{ route('admin.customers.index') }}" class="adm-link text-sm inline-flex items-center gap-1"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All customers</a>
+    <a href="{{ route('admin.customers.index') }}" class="adm-link text-sm inline-flex items-center gap-1"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All customers</a>
     <div class="adm-card p-4 text-sm my-4 space-y-0.5">
         <div>{{ $customer->email }}</div><div>{{ $customer->phone ?: 'No phone saved' }}</div>
         <div class="text-gray-500">Joined {{ $customer->created_at?->format('d M Y') }}</div>

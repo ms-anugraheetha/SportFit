@@ -1,5 +1,5 @@
 <x-admin-layout :title="'Edit page: '.$page->title">
-    <a href="{{ route('admin.pages.index') }}" class="adm-link text-sm inline-flex items-center gap-1"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All pages</a>
+    <a href="{{ route('admin.pages.index') }}" class="adm-link text-sm inline-flex items-center gap-1"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All pages</a>
     <form method="POST" action="{{ route('admin.pages.update', $page) }}" class="mt-4 adm-card p-4 space-y-4">
         @csrf @method('PUT')
         <div class="grid md:grid-cols-2 gap-4">
