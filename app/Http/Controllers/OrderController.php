@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -43,5 +44,12 @@ class OrderController extends Controller
         $orders = Order::where('user_id', $request->user()->id)->latest('id')->paginate(10);
 
         return view('orders.index', compact('orders'));
+    }
+
+    public function invoice(string $token)
+    {
+        $order = Order::where('access_token', $token)->with('items')->firstOrFail();
+
+        return view('invoices.show', ['order' => $order, 'shop' => Setting::shop()]);
     }
 }

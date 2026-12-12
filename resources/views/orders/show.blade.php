@@ -48,6 +48,7 @@
             </ol>
         </div>
 
+        <a href="{{ route('orders.invoice', ['token' => $order->access_token]) }}" target="_blank" class="inline-block mt-8 me-6 underline">{{ __('View invoice') }}</a>
         <a href="{{ route('products.index') }}" class="inline-block mt-8 text-gray-600 underline">{{ __('Continue shopping') }}</a>
     </div>
 </x-store-layout>

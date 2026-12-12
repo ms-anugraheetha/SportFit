@@ -26,6 +26,7 @@
                     <a href="{{ route('home') }}" class="hover:text-gray-600">{{ __('Home') }}</a>
                     <a href="{{ route('products.index') }}" class="hover:text-gray-600">{{ __('Products') }}</a>
                     <a href="{{ route('orders.track') }}" class="hover:text-gray-600">{{ __('Track order') }}</a>
+                    <a href="{{ route('enquiries.create') }}" class="hover:text-gray-600">{{ __('Contact') }}</a>
                 </nav>
 
                 <div class="flex items-center gap-3 text-sm">
@@ -57,6 +58,7 @@
                 <a href="{{ route('home') }}" class="block">{{ __('Home') }}</a>
                 <a href="{{ route('products.index') }}" class="block">{{ __('Products') }}</a>
                 <a href="{{ route('orders.track') }}" class="block">{{ __('Track order') }}</a>
+                <a href="{{ route('enquiries.create') }}" class="block">{{ __('Contact') }}</a>
             </div>
         </header>
 

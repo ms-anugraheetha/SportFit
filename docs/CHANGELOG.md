@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 (step 5: orders admin, reviews, enquiries, invoices)
+- Admin orders (Owner and Order Staff): list with search (order number, name, email, phone), status and date filters; order page with items, totals, customer and address, payment, full status history (who changed it) and a status form that offers only valid next steps. Shipping can carry a tracking number; every change emails the customer. "Mark cash received" works once, after delivery. Cancelling, returns and refunds remain manual.
+- Customers (Owner and Order Staff): read-only list and detail with their orders; staff accounts are not listed.
+- Dashboard: counts for new orders, ready to ship, reviews waiting, new enquiries.
+- Reviews: anyone can submit (name, email, 1-5 stars, text, up to 3 JPG/PNG photos of 2 MB). Every review is held until Owner/Order Staff approve it. "Verified Buyer" = the reviewer's email matches a delivered order containing that product; it is re-checked at approval. Approved reviews and the average rating show on the product page, product cards and homepage shelves (stars hidden when a product has no reviews). Deleting a review removes its photos.
+- Enquiries: public Contact page (general enquiry or callback request, with the product captured from a product page), spam honeypot and throttle; admin inbox with status New/Contacted/Closed and notes; staff are emailed on arrival (same address as new-order emails). No automated quotations.
+- Invoices: printable invoice page (use the browser's Print / Save as PDF) for staff from the order page and for customers from their private order link. Number = order number, no tax, KWD, cash on delivery. Shop name, address, phone and email come from Owner Settings. No logo yet; no PDF library added.
+- Schema (baseline migrations edited / new, needs `migrate:fresh`): `reviews` gained `reviewer_name` and `reviewer_email`; new `enquiries` table.
+- Tests: order admin, status flow and stock, cash received, customers, reviews and moderation, Verified Buyer, ratings, enquiries, invoices, settings.
+
 ## 2026-12-12 (step 4: checkout)
 - Checkout page for guests and logged-in users: name, phone (Kuwait, 8 digits), email (required), delivery area, block, street, house/building, landmark, notes. Cash on delivery only; the payment block is ready for a gateway in Step 6. Logged-in users get their last order's details pre-filled (replaces saved addresses; the `addresses` table stays unused).
 - Delivery areas: new `areas` table seeded with a draft list of Kuwait governorates and areas (fees all 0.000, Arabic names included). Owner-only screens to edit each fee, switch areas on/off, add/delete, and set one fee for a whole governorate. Replaces the old shipping rules. No free-delivery threshold and no minimum order.

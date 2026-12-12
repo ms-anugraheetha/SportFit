@@ -19,6 +19,14 @@
                         $link = fn ($active) => 'block rounded px-3 py-2 '.($active ? 'bg-gray-700 text-white' : 'hover:bg-gray-800');
                     @endphp
                     <a href="{{ route('admin.dashboard') }}" class="{{ $link(request()->routeIs('admin.dashboard')) }}">Dashboard</a>
+                    @can('manage-orders')
+                        <a href="{{ route('admin.orders.index') }}" class="{{ $link(request()->routeIs('admin.orders.*')) }}">Orders</a>
+                        <a href="{{ route('admin.reviews.index') }}" class="{{ $link(request()->routeIs('admin.reviews.*')) }}">Reviews</a>
+                        <a href="{{ route('admin.enquiries.index') }}" class="{{ $link(request()->routeIs('admin.enquiries.*')) }}">Enquiries</a>
+                    @endcan
+                    @can('view-customers')
+                        <a href="{{ route('admin.customers.index') }}" class="{{ $link(request()->routeIs('admin.customers.*')) }}">Customers</a>
+                    @endcan
                     @can('manage-catalogue')
                         <a href="{{ route('admin.products.index') }}" class="{{ $link(request()->routeIs('admin.products.*')) }}">Products</a>
                         <a href="{{ route('admin.categories.index') }}" class="{{ $link(request()->routeIs('admin.categories.*')) }}">Categories</a>

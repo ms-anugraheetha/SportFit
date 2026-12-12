@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Enums\OrderStatus;
 use App\Models\Category;
+use App\Models\Enquiry;
+use App\Models\Order;
+use App\Models\Review;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\View\View;
@@ -26,6 +30,17 @@ class DashboardController extends Controller
             ];
         }
 
-        return view('admin.dashboard', compact('stats'));
+        $orderStats = [];
+
+        if (auth()->user()->can('manage-orders')) {
+            $orderStats = [
+                'to_process' => Order::whereIn('order_status', [OrderStatus::Confirmed->value, OrderStatus::PendingPayment->value])->count(),
+                'to_ship' => Order::where('order_status', OrderStatus::Processing->value)->count(),
+                'pending_reviews' => Review::where('status', 'pending')->count(),
+                'new_enquiries' => Enquiry::where('status', 'new')->count(),
+            ];
+        }
+
+        return view('admin.dashboard', compact('stats', 'orderStats'));
     }
 }

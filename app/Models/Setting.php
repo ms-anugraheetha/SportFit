@@ -21,4 +21,22 @@ class Setting extends Model
     {
         static::updateOrCreate(['setting_key' => $key], ['setting_value' => $value]);
     }
+
+    /** Where staff alerts go: the Owner-set address, otherwise the first Owner's login email. */
+    public static function staffEmail(): ?string
+    {
+        return static::get('staff_order_email')
+            ?: User::where('role', 'owner')->orderBy('id')->value('email');
+    }
+
+    /** Shop details printed on invoices (Owner edits them in Settings). */
+    public static function shop(): array
+    {
+        return [
+            'name' => static::get('shop_name') ?: config('app.name'),
+            'address' => static::get('shop_address'),
+            'phone' => static::get('shop_phone'),
+            'email' => static::get('shop_email'),
+        ];
+    }
 }

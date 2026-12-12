@@ -56,3 +56,9 @@
 - No free-delivery threshold and no minimum order: the fee is always set by area.
 - Logged-in customers get their checkout form pre-filled from their last order instead of a saved-addresses feature.
 - Guests find orders by private link, or by order number + email.
+
+## Step 5 (orders admin, reviews, enquiries, invoices), approved 2026-12-12
+- Tracking number is free text (no courier integration).
+- Reviews: up to 3 photos, JPG/PNG, 2 MB each. Moderation by Owner and Order Staff. Verified Buyer is decided from a delivered order with the reviewer's email, re-checked at approval.
+- Invoice number = order number. Invoice is English; Arabic later if the business wants it. Delivered as a print-friendly page (Print / Save as PDF) so no new package is needed; a real PDF can be added later.
+- Enquiries and callbacks go to the same staff email as new orders.

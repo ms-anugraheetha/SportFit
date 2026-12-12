@@ -62,4 +62,13 @@ class Product extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    /** Adds reviews_avg_rating and reviews_count (approved reviews only) for cards and pages. */
+    public function scopeWithRatings($query)
+    {
+        $approved = fn ($q) => $q->where('status', 'approved');
+
+        return $query->withAvg(['reviews as reviews_avg_rating' => $approved], 'rating')
+            ->withCount(['reviews as reviews_count' => $approved]);
+    }
 }

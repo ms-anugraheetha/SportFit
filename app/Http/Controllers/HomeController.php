@@ -14,7 +14,7 @@ class HomeController extends Controller
 
         $categories = Category::where('status', true)->orderBy('sort_order')->orderBy('name')->get();
 
-        $shelf = fn (string $flag) => Product::query()
+        $shelf = fn (string $flag) => Product::query()->withRatings()
             ->where('is_hidden', false)->where('is_available', true)->where($flag, true)
             ->with(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')])
             ->latest()->limit(8)->get();

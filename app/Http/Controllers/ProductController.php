@@ -11,7 +11,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::query()
+        $query = Product::query()->withRatings()
             ->where('is_hidden', false)
             ->where('is_available', true)
             ->with(['category', 'images', 'variants' => function ($q) {
@@ -56,18 +56,18 @@ class ProductController extends Controller
 
     public function show(string $slug)
     {
-        $product = Product::where('slug', $slug)
+        $product = Product::withRatings()->where('slug', $slug)
             ->where('is_hidden', false)
             ->where('is_available', true)
             ->with([
                 'category',
                 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')->with('attributeValues'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),
-                'reviews' => fn ($q) => $q->where('status', 'approved')->latest(),
+                'reviews' => fn ($q) => $q->where('status', 'approved')->with('images')->latest(),
             ])
             ->firstOrFail();
 
-        $related = Product::where('category_id', $product->category_id)
+        $related = Product::withRatings()->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->where('is_hidden', false)->where('is_available', true)
             ->with(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')])

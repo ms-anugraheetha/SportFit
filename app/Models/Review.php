@@ -13,7 +13,7 @@ class Review extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'product_id', 'order_id', 'rating', 'review',
+        'user_id', 'product_id', 'order_id', 'reviewer_name', 'reviewer_email', 'rating', 'review',
         'verified_purchase', 'legacy_review', 'status', 'approved_by', 'approved_at',
     ];
 

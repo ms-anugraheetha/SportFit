@@ -89,17 +89,74 @@
             </div>
         </div>
 
-        @if ($product->reviews->isNotEmpty())
-            <div class="mt-10">
-                <h2 class="text-xl font-semibold mb-4">{{ __('Reviews') }}</h2>
-                @foreach ($product->reviews as $review)
-                    <div class="border-b py-3">
-                        <p class="font-medium">{{ $review->rating }}/5</p>
-                        <p class="text-gray-600">{{ $review->review }}</p>
-                    </div>
-                @endforeach
+        <div class="mt-12" id="reviews">
+            <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+                <h2 class="text-xl font-semibold">{{ __('Reviews') }}
+                    @if ($product->reviews_count)
+                        <span class="text-base font-normal text-amber-600">★ {{ number_format($product->reviews_avg_rating, 1) }}</span>
+                        <span class="text-base font-normal text-gray-500">({{ $product->reviews_count }})</span>
+                    @endif
+                </h2>
+                <a href="{{ route('enquiries.create', ['type' => 'callback', 'product' => $product->slug]) }}" class="text-sm underline">{{ __('Request a callback') }}</a>
             </div>
-        @endif
+
+            @forelse ($product->reviews as $review)
+                <div class="border-b py-3">
+                    <p class="font-medium">
+                        <span class="text-amber-600">{{ str_repeat('★', (int) $review->rating) }}</span><span class="text-gray-300">{{ str_repeat('★', 5 - (int) $review->rating) }}</span>
+                        <span class="ms-2">{{ $review->reviewer_name ?? $review->user?->first_name ?? __('Customer') }}</span>
+                        @if ($review->verified_purchase)<span class="ms-2 text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded">{{ __('Verified Buyer') }}</span>@endif
+                    </p>
+                    <p class="text-gray-600 whitespace-pre-line">{{ $review->review }}</p>
+                    @if ($review->images->isNotEmpty())
+                        <div class="flex gap-2 mt-2">@foreach ($review->images as $img)<a href="{{ $img->url }}" target="_blank"><img src="{{ $img->url }}" alt="" loading="lazy" class="h-20 w-20 object-cover rounded"></a>@endforeach</div>
+                    @endif
+                </div>
+            @empty
+                <p class="text-gray-500">{{ __('No reviews yet. Be the first to review this product.') }}</p>
+            @endforelse
+
+            @if (session('success'))
+                <div class="bg-green-100 text-green-800 px-4 py-3 rounded mt-4">{{ session('success') }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('reviews.store', $product->slug) }}" enctype="multipart/form-data" class="mt-6 max-w-xl space-y-3" x-data="{ rating: {{ (int) old('rating', 5) }} }">
+                @csrf
+                <h3 class="font-semibold">{{ __('Write a review') }}</h3>
+                @if ($errors->any())
+                    <div class="bg-red-100 text-red-800 px-4 py-2 rounded"><ul class="list-disc ps-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+                @endif
+                <div>
+                    <label class="block text-sm font-medium">{{ __('Your rating') }}</label>
+                    <input type="hidden" name="rating" :value="rating">
+                    <div class="flex gap-1 text-2xl">
+                        @foreach (range(1, 5) as $n)
+                            <button type="button" @click="rating = {{ $n }}" :class="rating >= {{ $n }} ? 'text-amber-500' : 'text-gray-300'" aria-label="{{ $n }}">★</button>
+                        @endforeach
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium" for="reviewer_name">{{ __('Full name') }}</label>
+                        <input id="reviewer_name" name="reviewer_name" required value="{{ old('reviewer_name', auth()->user()?->name) }}" class="mt-1 w-full border-gray-300 rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium" for="reviewer_email">{{ __('Email') }}</label>
+                        <input id="reviewer_email" name="reviewer_email" type="email" required dir="ltr" value="{{ old('reviewer_email', auth()->user()?->email) }}" class="mt-1 w-full border-gray-300 rounded">
+                        <p class="text-xs text-gray-500 mt-1">{{ __('Not shown. Used to confirm you bought this product.') }}</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium" for="review">{{ __('Your review') }}</label>
+                    <textarea id="review" name="review" rows="4" required class="mt-1 w-full border-gray-300 rounded">{{ old('review') }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium" for="images">{{ __('Photos (optional, up to 3)') }}</label>
+                    <input id="images" name="images[]" type="file" multiple accept="image/jpeg,image/png" class="mt-1 text-sm">
+                </div>
+                <button type="submit" class="bg-gray-900 text-white px-5 py-2 rounded">{{ __('Submit review') }}</button>
+            </form>
+        </div>
 
         @if ($related->isNotEmpty())
             <div class="mt-12">

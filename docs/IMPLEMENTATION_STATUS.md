@@ -28,3 +28,8 @@
 - Done: delivery areas + Owner screens, checkout, stock reservation/deduction, order statuses, order pages, tracking lookup, queued emails, Owner settings, Razorpay and shipping-rule removal, tests.
 - Business must: verify the draft area list, set real delivery fees, review Arabic strings, replace footer placeholders.
 - Next: Step 5 (admin order screens, reviews, enquiries, invoices); Step 6 (gateway, 30-minute holds, idempotency across payments/webhooks).
+
+## Step 5: Orders admin, reviews, enquiries, invoices (code written, awaiting first test run)
+- Done: admin order screens and status changes, customers, review submission + moderation + Verified Buyer + ratings, enquiries/callbacks inbox, printable invoices, shop-details settings, tests.
+- Open: invoice layout/format still to be confirmed with the business (logo, wording, Arabic version); a real PDF download would need a PDF library; Arabic strings need business review.
+- Next: Step 6 (online payments once a gateway is chosen, 30-minute stock holds, reconcile job, idempotency tests for payments and webhooks).

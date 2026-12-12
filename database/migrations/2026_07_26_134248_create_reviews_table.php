@@ -16,6 +16,8 @@ return new class extends Migration
             $table->bigInteger('user_id')->nullable();
             $table->bigInteger('product_id');
             $table->bigInteger('order_id')->nullable();
+            $table->string('reviewer_name', 150)->nullable();
+            $table->string('reviewer_email')->nullable();
             $table->integer('rating')->nullable();
             $table->text('review')->nullable();
             $table->boolean('verified_purchase')->nullable()->default(false);

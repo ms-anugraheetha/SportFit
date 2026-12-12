@@ -9,7 +9,13 @@ use App\Http\Controllers\Admin\VariantController as AdminVariantController;
 use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
 use App\Http\Controllers\Admin\AreaController as AdminAreaController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\EnquiryController as AdminEnquiryController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\HomeController;
@@ -34,6 +40,12 @@ Route::prefix('{locale}')
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 
+        Route::post('/products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:5,1')->name('reviews.store');
+
+        // Contact and callback requests
+        Route::get('/contact', [EnquiryController::class, 'create'])->name('enquiries.create');
+        Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
+
         // Cart works for guests and logged-in users.
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
         Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
@@ -46,6 +58,7 @@ Route::prefix('{locale}')
 
         // Order pages: reached through the private link, or the lookup form
         Route::get('/order/{token}', [OrderController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('orders.show');
+        Route::get('/order/{token}/invoice', [OrderController::class, 'invoice'])->where('token', '[A-Za-z0-9]{40}')->name('orders.invoice');
         Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
         Route::post('/track-order', [OrderController::class, 'lookup'])->middleware('throttle:10,1')->name('orders.lookup');
         Route::get('/account/orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
@@ -84,6 +97,29 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff'])
             Route::delete('products/{product}/images/{image}', [AdminImageController::class, 'destroy'])->name('products.images.destroy');
             Route::patch('products/{product}/images/{image}/primary', [AdminImageController::class, 'primary'])->name('products.images.primary');
             Route::patch('products/{product}/images/{image}/move', [AdminImageController::class, 'move'])->name('products.images.move');
+        });
+
+        // Orders, customers, reviews and enquiries: Owner and Order Staff
+        Route::middleware('can:manage-orders')->group(function () {
+            Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+            Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+            Route::post('orders/{order}/status', [AdminOrderController::class, 'status'])->name('orders.status');
+            Route::post('orders/{order}/cash', [AdminOrderController::class, 'cashReceived'])->name('orders.cash');
+
+            Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+            Route::post('reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
+            Route::post('reviews/{review}/reject', [AdminReviewController::class, 'reject'])->name('reviews.reject');
+            Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+
+            Route::get('enquiries', [AdminEnquiryController::class, 'index'])->name('enquiries.index');
+            Route::get('enquiries/{enquiry}', [AdminEnquiryController::class, 'show'])->name('enquiries.show');
+            Route::put('enquiries/{enquiry}', [AdminEnquiryController::class, 'update'])->name('enquiries.update');
+        });
+
+        Route::middleware('can:view-customers')->group(function () {
+            Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+            Route::get('customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
         });
 
         // Homepage banners: Owner only

@@ -20,6 +20,9 @@
                 @if ($min !== $max){{ __('From') }} @endif{{ \App\Support\Money::format($min) }}
             </p>
         @endif
+        @if (($product->reviews_count ?? 0) > 0)
+            <p class="text-sm text-amber-600 mt-1">★ {{ number_format($product->reviews_avg_rating, 1) }} <span class="text-gray-400">({{ $product->reviews_count }})</span></p>
+        @endif
         @unless ($product->in_stock)
             <p class="text-sm text-red-600 mt-1">{{ __('Out of Stock') }}</p>
         @endunless
