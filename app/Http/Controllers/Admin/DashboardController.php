@@ -31,6 +31,8 @@ class DashboardController extends Controller
         }
 
         $orderStats = [];
+        $recentOrders = collect();
+        $recentEnquiries = collect();
 
         if (auth()->user()->can('manage-orders')) {
             $orderStats = [
@@ -38,9 +40,16 @@ class DashboardController extends Controller
                 'to_ship' => Order::where('order_status', OrderStatus::Processing->value)->count(),
                 'pending_reviews' => Review::where('status', 'pending')->count(),
                 'new_enquiries' => Enquiry::where('status', 'new')->count(),
+                // "Today" and "this month" follow the shop's display timezone, not UTC.
+                'today' => Order::where('order_status', '!=', OrderStatus::Cancelled->value)
+                    ->where('created_at', '>=', now(config('sportfit.display_timezone'))->startOfDay()->utc())->count(),
+                'month' => Order::where('order_status', '!=', OrderStatus::Cancelled->value)
+                    ->where('created_at', '>=', now(config('sportfit.display_timezone'))->startOfMonth()->utc())->count(),
             ];
+            $recentOrders = Order::latest('id')->limit(6)->get();
+            $recentEnquiries = Enquiry::latest('id')->limit(4)->get();
         }
 
-        return view('admin.dashboard', compact('stats', 'orderStats'));
+        return view('admin.dashboard', compact('stats', 'orderStats', 'recentOrders', 'recentEnquiries'));
     }
 }

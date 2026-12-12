@@ -44,7 +44,7 @@ class HeroBannerController extends Controller
     public function destroy(HeroBanner $banner): RedirectResponse
     {
         $disk = Storage::disk(config('sportfit.images.disk'));
-        foreach ([$banner->desktop_image, $banner->mobile_image] as $path) {
+        foreach ([$banner->desktop_image, $banner->mobile_image, $banner->video, $banner->video_mobile] as $path) {
             if ($path) {
                 $disk->delete($path);
             }
@@ -67,13 +67,16 @@ class HeroBannerController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'desktop_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('sportfit.images.max_kb')],
             'mobile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('sportfit.images.max_kb')],
+            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:'.config('sportfit.hero_video_max_kb')],
+            'video_mobile' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:'.config('sportfit.hero_video_max_kb')],
+            'remove_video' => ['nullable', 'boolean'],
         ]);
 
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
         $disk = config('sportfit.images.disk');
-        foreach (['desktop_image', 'mobile_image'] as $field) {
+        foreach (['desktop_image', 'mobile_image', 'video', 'video_mobile'] as $field) {
             if ($request->hasFile($field)) {
                 if ($banner?->{$field}) {
                     Storage::disk($disk)->delete($banner->{$field});
@@ -83,6 +86,17 @@ class HeroBannerController extends Controller
                 unset($data[$field]);
             }
         }
+
+        // "Remove video" clears both cuts and their files; a new upload replaces them as above.
+        if ($banner && $request->boolean('remove_video')) {
+            foreach (['video', 'video_mobile'] as $field) {
+                if ($banner->{$field} && ! isset($data[$field])) {
+                    Storage::disk($disk)->delete($banner->{$field});
+                    $data[$field] = null;
+                }
+            }
+        }
+        unset($data['remove_video']);
 
         return $data;
     }

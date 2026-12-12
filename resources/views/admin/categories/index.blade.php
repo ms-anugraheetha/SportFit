@@ -1,38 +1,38 @@
 <x-admin-layout title="Categories">
-    <div class="mb-4">
-        <a href="{{ route('admin.categories.create') }}" class="bg-gray-900 text-white px-4 py-2 rounded inline-block">New category</a>
-    </div>
+    <x-slot name="actions"><a href="{{ route('admin.categories.create') }}" class="adm-btn adm-btn-primary">New category</a></x-slot>
 
-    <div class="bg-white rounded shadow-sm overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="text-left text-gray-500 border-b">
+    <div class="adm-card overflow-x-auto">
+        <table class="adm-table table-stack">
+            <thead>
                 <tr>
-                    <th class="p-3">Name</th>
-                    <th class="p-3">Arabic</th>
-                    <th class="p-3">Products</th>
-                    <th class="p-3">Order</th>
-                    <th class="p-3">Status</th>
-                    <th class="p-3"></th>
+                    <th>Name</th>
+                    <th>Arabic</th>
+                    <th>Products</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($categories as $category)
-                    <tr class="border-b last:border-0">
-                        <td class="p-3 font-medium">{{ $category->name }}</td>
-                        <td class="p-3" dir="rtl">{{ $category->name_ar }}</td>
-                        <td class="p-3">{{ $category->products_count }}</td>
-                        <td class="p-3">{{ $category->sort_order }}</td>
-                        <td class="p-3">
-                            <span class="px-2 py-0.5 rounded text-xs {{ $category->status ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600' }}">
+                    <tr>
+                        <td data-label="Name" class="font-medium">{{ $category->name }}</td>
+                        <td data-label="Arabic" dir="rtl">{{ $category->name_ar }}</td>
+                        <td data-label="Products">{{ $category->products_count }}</td>
+                        <td data-label="Order">{{ $category->sort_order }}</td>
+                        <td data-label="Status">
+                            <span class="adm-badge {{ $category->status ? 'adm-badge-ok' : 'adm-badge-muted' }}">
                                 {{ $category->status ? 'Active' : 'Hidden' }}
                             </span>
                         </td>
-                        <td class="p-3 text-end whitespace-nowrap">
-                            <a href="{{ route('admin.categories.edit', $category) }}" class="text-blue-600">Edit</a>
-                            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" class="inline" onsubmit="return confirm('Delete this category?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="text-red-600 ms-3">Delete</button>
-                            </form>
+                        <td data-label="" class="text-end">
+                            <x-admin.row-actions label="Actions for {{ $category->name }}">
+                                <a href="{{ route('admin.categories.edit', $category) }}" class="adm-menu-item" role="menuitem">Edit</a>
+                                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
+                                </form>
+                            </x-admin.row-actions>
                         </td>
                     </tr>
                 @empty

@@ -10,7 +10,8 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $banner = HeroBanner::where('is_active', true)->orderBy('sort_order')->orderBy('id')->first();
+        $banners = HeroBanner::where('is_active', true)->orderBy('sort_order')->orderBy('id')->limit(1)->get();
+        $banner = $banners->first();
 
         $categories = Category::where('status', true)->orderBy('sort_order')->orderBy('name')->get();
 
@@ -21,6 +22,7 @@ class HomeController extends Controller
 
         return view('home', [
             'banner' => $banner,
+            'banners' => $banners,
             'categories' => $categories,
             'featured' => $shelf('featured'),
             'sections' => [

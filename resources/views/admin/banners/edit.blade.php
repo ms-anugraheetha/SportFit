@@ -1,5 +1,6 @@
 <x-admin-layout title="Edit banner">
-    <form method="POST" action="{{ route('admin.banners.update', $banner) }}" enctype="multipart/form-data" class="bg-white rounded shadow-sm p-6">
+    <x-slot name="actions"><a href="{{ route('admin.banners.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All banners</a></x-slot>
+    <form method="POST" action="{{ route('admin.banners.update', $banner) }}" enctype="multipart/form-data" class="adm-card p-5 md:p-6">
         @method('PUT')
         @include('admin.banners._form')
     </form>

@@ -16,8 +16,13 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'ordersCount' => $user->orders()->count(),
+            'wishlistCount' => $user->wishlists()->count(),
+            'recentOrders' => $user->orders()->latest('id')->limit(3)->get(),
         ]);
     }
 

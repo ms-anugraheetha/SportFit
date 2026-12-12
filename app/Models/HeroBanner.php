@@ -12,13 +12,23 @@ class HeroBanner extends Model
     use HasFactory, HasLocalizedAttributes;
 
     protected $fillable = [
-        'desktop_image', 'mobile_image', 'title', 'title_ar', 'subtitle', 'subtitle_ar',
+        'desktop_image', 'mobile_image', 'video', 'video_mobile', 'title', 'title_ar', 'subtitle', 'subtitle_ar',
         'button_text', 'button_text_ar', 'button_url', 'is_active', 'sort_order',
     ];
 
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+
+    public function getVideoUrlAttribute(): ?string
+    {
+        return $this->video ? Storage::disk(config('sportfit.images.disk'))->url($this->video) : null;
+    }
+
+    public function getVideoMobileUrlAttribute(): ?string
+    {
+        return $this->video_mobile ? Storage::disk(config('sportfit.images.disk'))->url($this->video_mobile) : null;
     }
 
     public function getDesktopUrlAttribute(): ?string

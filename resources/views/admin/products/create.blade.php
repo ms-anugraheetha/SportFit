@@ -1,5 +1,6 @@
 <x-admin-layout title="New product">
-    <form method="POST" action="{{ route('admin.products.store') }}" class="bg-white rounded shadow-sm p-6">
+    <x-slot name="actions"><a href="{{ route('admin.products.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-4 h-4 rotate-180" /> All products</a></x-slot>
+    <form method="POST" action="{{ route('admin.products.store') }}" class="adm-card p-5 md:p-6">
         @include('admin.products._form')
     </form>
     <p class="text-sm text-gray-500 mt-3">You can add variations (price, SKU, stock) and images after saving.</p>

@@ -45,3 +45,15 @@
 - Needs `migrate:fresh --seed` (owner approval; SportFit dev DB only) because baseline migrations changed.
 - Open / blocked on the business: support page text (policies are the owner's to write), real category images, Kuwait area list and fees, Arabic wording review, footer contact details (Owner Settings), invoice layout and Arabic invoice, payment gateway choice and driver, deployment plan (hosting, email provider, scheduler, Cloudflare R2).
 - Known limits: no postal-code field (Kuwait addresses use area, block, street, building); brands strip excluded by decision; product page layout and cart/order pages only received colours and fonts; guest heart uses a GET that adds to the wishlist (harmless, but a state-changing GET); the "Type" filter is the category list; public/build must be rebuilt (`npm run build`) after pulling these changes.
+
+## Admin and account frontend (code written 2026-12-12, awaiting manual verification, not committed)
+- Done: admin design system and layout, permission-aware sidebar, dashboard widgets, all admin modules restyled, row-action menus, pagination view, storefront account area (profile, orders, wishlist navigation, read-only delivery address), `AdminProfileUiTest`.
+- Not built on purpose: saved-address book (locked decision; `addresses` has no Kuwait fields), revenue KPI (no agreed definition).
+- Needs you: `docker compose exec app npm run build`, run the test suite, check at 375 / 768 / 1280 px in English and Arabic.
+- Unused Breeze `layouts/app` and `layouts/navigation` remain in the repo; nothing renders them now.
+
+## Mobile-first pass (code written 2026-12-12, awaiting manual verification, not committed)
+- Done: responsive shell (header, menu, tab bar, safe areas), single hero video/image and its admin fields, filter bottom sheet, product sticky bar and gallery, cart and checkout bars, admin drawer and card tables, Arabic logical-direction audit, `MobileResponsiveTest`.
+- Needs from the owner: rebuild the app image (upload limits), `npm run build`, `migrate:fresh --seed` (new hero video columns; needs the owner's go-ahead on the SportFit dev database), run `php artisan test`, then the manual checklist given with the pass report.
+- Not verified by a machine: real layout at 360/390/430/768/1024/desktop, video playback on iOS Safari and Android Chrome, RTL appearance, safe areas on a notched phone. No PHP was available when this was written, so PHP and tests have not been run.
+- Known limits: product list filters on phones need JavaScript; hero videos should be short, silent and compressed (no server-side transcoding); admin invoices, order detail and product edit forms were checked for overflow only by reading the markup.

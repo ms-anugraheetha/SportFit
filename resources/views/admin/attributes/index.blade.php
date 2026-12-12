@@ -1,29 +1,30 @@
 <x-admin-layout title="Attributes">
-    <p class="text-gray-600 mb-4 text-sm">Attributes such as Size, Colour or Weight are used to define product variations.</p>
-    <div class="mb-4">
-        <a href="{{ route('admin.attributes.create') }}" class="bg-gray-900 text-white px-4 py-2 rounded inline-block">New attribute</a>
-    </div>
+    <x-slot name="actions"><a href="{{ route('admin.attributes.create') }}" class="adm-btn adm-btn-primary">New attribute</a></x-slot>
 
-    <div class="bg-white rounded shadow-sm overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="text-left text-gray-500 border-b">
-                <tr><th class="p-3">Attribute</th><th class="p-3">Values</th><th class="p-3"></th></tr>
+    <p class="text-gray-600 mb-4 text-sm">Attributes such as Size, Colour or Weight are used to define product variations.</p>
+
+    <div class="adm-card overflow-x-auto">
+        <table class="adm-table table-stack">
+            <thead>
+                <tr><th>Attribute</th><th>Values</th><th></th></tr>
             </thead>
             <tbody>
                 @forelse ($attributes as $attribute)
-                    <tr class="border-b last:border-0 align-top">
-                        <td class="p-3 font-medium">{{ $attribute->name }} <span class="text-gray-400" dir="rtl">{{ $attribute->name_ar }}</span></td>
-                        <td class="p-3">
+                    <tr class="align-top">
+                        <td data-label="Attribute" class="font-medium">{{ $attribute->name }} <span class="text-gray-400" dir="rtl">{{ $attribute->name_ar }}</span></td>
+                        <td data-label="Values">
                             @foreach ($attribute->values as $value)
                                 <span class="inline-block bg-gray-100 rounded px-2 py-0.5 me-1 mb-1">{{ $value->value }}@if ($value->value_ar) · <span dir="rtl">{{ $value->value_ar }}</span>@endif</span>
                             @endforeach
                         </td>
-                        <td class="p-3 text-end whitespace-nowrap">
-                            <a href="{{ route('admin.attributes.edit', $attribute) }}" class="text-blue-600">Edit</a>
-                            <form method="POST" action="{{ route('admin.attributes.destroy', $attribute) }}" class="inline" onsubmit="return confirm('Delete this attribute and its values?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="text-red-600 ms-3">Delete</button>
-                            </form>
+                        <td data-label="" class="text-end">
+                            <x-admin.row-actions label="Actions for {{ $attribute->name }}">
+                                <a href="{{ route('admin.attributes.edit', $attribute) }}" class="adm-menu-item" role="menuitem">Edit</a>
+                                <form method="POST" action="{{ route('admin.attributes.destroy', $attribute) }}" onsubmit="return confirm('Delete this attribute and its values?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
+                                </form>
+                            </x-admin.row-actions>
                         </td>
                     </tr>
                 @empty

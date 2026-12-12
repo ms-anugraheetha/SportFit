@@ -30,6 +30,11 @@ return [
         'max_kb' => 2048,
     ],
 
+    // Homepage hero videos (MP4 or WebM). Keep clips short and compressed; PHP and nginx limits must allow this size.
+    'hero_video_max_kb' => 20480,
+    // Off for now: the homepage banner is a picture. Set HERO_VIDEO=true to show the video fields in admin and play videos on the homepage.
+    'hero_video_enabled' => env('HERO_VIDEO', false),
+
     // Timestamps are stored in UTC and shown to customers in this timezone.
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kuwait'),
 

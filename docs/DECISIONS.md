@@ -72,3 +72,10 @@
 - Brands are left out for now. No mobile-specific designs. Product, cart, checkout and order pages only get the new colours and fonts.
 - "Type" filter means category. Support pages (Delivery, Installation, Warranty, FAQs, About) are a fixed set the Owner edits in English and Arabic; they start as hidden drafts. Quote requests reuse the enquiries inbox.
 - Phone rule at checkout: Kuwait number, 8 digits, starting 2, 5, 6 or 9 (country code optional). No postal code is collected.
+
+## Mobile-first pass (2026-12-12, applied by the architect under the owner's brief; owner may change)
+- "The hero should be a video carousel" was first applied as a carousel; the owner then decided one video is enough and no carousel. The hero shows the first active banner (image, or a short muted looping video with a poster), managed on the existing Homepage banners screen.
+- Hero video is stored on the product-image disk (R2 in production). Cap 20 MB per file, MP4 or WebM, no sound, no server-side transcoding.
+- Phones get a fixed tab bar (Home, Shop, Wishlist, Cart, Account); product and checkout pages use their own sticky purchase bar instead.
+- Filters become a bottom sheet on phones; admin lists become labelled cards on phones. Desktop layouts are unchanged in behaviour.
+- Storefront views must use logical direction classes (ms/me/ps/pe/start/end); a test enforces this.

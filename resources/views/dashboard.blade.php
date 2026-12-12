@@ -1,17 +1,16 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
+<x-store-layout :title="__('Dashboard')" :flash="true">
+    <div class="max-w-6xl mx-auto px-4 py-5 md:py-8">
+        <h1 class="heading-display text-2xl md:text-3xl">{{ __('Welcome back, :name', ['name' => Auth::user()->first_name ?: Auth::user()->name]) }}</h1>
+        <p class="mt-1 text-gray-600">{{ __('Your account at a glance.') }}</p>
+        <div class="mt-6 grid md:grid-cols-[13rem_minmax(0,1fr)] gap-5 md:gap-8 items-start">
+            <x-account-nav current="" />
+            <div class="grid sm:grid-cols-3 gap-3">
+                @foreach ([[__('My orders'), route('orders.index'), 'box'], [__('My wishlist'), route('wishlist.index'), 'heart'], [__('Profile'), route('profile.edit'), 'user']] as [$label, $url, $icon])
+                    <a href="{{ $url }}" class="flex items-center gap-3 rounded-lg border border-ink/10 bg-white p-4 min-h-[4rem] hover:bg-sand/60 font-semibold">
+                        <x-icon :name="$icon" class="w-5 h-5 text-brand" /> {{ $label }}
+                    </a>
+                @endforeach
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-store-layout>

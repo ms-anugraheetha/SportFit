@@ -15,7 +15,7 @@
                     <p class="text-sm text-gray-600 mt-1">{{ __('We are holding your items until :time.', ['time' => $order->hold_expires_at->timezone(config('sportfit.display_timezone'))->format('H:i')]) }}</p>
                     <form method="POST" action="{{ route('orders.pay', ['token' => $order->access_token]) }}" class="mt-3">
                         @csrf
-                        <button class="bg-brand hover:bg-brand-dark font-bold text-white px-5 py-2 rounded">{{ __('Pay now') }}</button>
+                        <button class="btn-brand">{{ __('Pay now') }}</button>
                     </form>
                 @endif
             </div>

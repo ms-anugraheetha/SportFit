@@ -28,7 +28,7 @@ class LocaleTest extends TestCase
             ->assertOk()
             ->assertSee('lang="ar"', false)
             ->assertSee('dir="rtl"', false)
-            ->assertSee('منتجاتنا');
+            ->assertSee('جميع المنتجات');
     }
 
     public function test_unknown_language_is_not_found(): void

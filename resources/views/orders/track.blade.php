@@ -1,5 +1,5 @@
 <x-store-layout :title="__('Track your order')">
-    <div class="max-w-md mx-auto px-4 py-10">
+    <div class="max-w-md mx-auto px-4 py-6 md:py-10">
         <h1 class="text-2xl font-bold mb-2">{{ __('Track your order') }}</h1>
         <p class="text-sm text-gray-600 mb-6">{{ __('Enter your order number and the email you used at checkout.') }}</p>
 
@@ -15,7 +15,7 @@
                 <input id="email" name="email" type="email" required dir="ltr" value="{{ old('email') }}" class="mt-1 w-full border-gray-300 rounded">
                 @error('email')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
-            <button type="submit" class="bg-brand hover:bg-brand-dark font-bold text-white px-5 py-2 rounded">{{ __('Find my order') }}</button>
+            <button type="submit" class="btn-brand w-full sm:w-auto">{{ __('Find my order') }}</button>
         </form>
     </div>
 </x-store-layout>

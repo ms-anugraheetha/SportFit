@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('desktop_image')->nullable();
             $table->string('mobile_image')->nullable();
+            $table->string('video')->nullable();          // MP4/WebM; desktop_image is then its poster
+            $table->string('video_mobile')->nullable();   // optional lighter or portrait cut for phones
             $table->string('title')->nullable();
             $table->string('title_ar')->nullable();
             $table->text('subtitle')->nullable();

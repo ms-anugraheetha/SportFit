@@ -1,7 +1,7 @@
 @php $old = fn ($key, $fallback = null) => old($key, $fallback); @endphp
-<x-store-layout :title="__('Checkout')">
-    <div class="max-w-5xl mx-auto px-4 py-8">
-        <h1 class="text-2xl font-bold mb-6">{{ __('Checkout') }}</h1>
+<x-store-layout :title="__('Checkout')" :bottom-nav="false">
+    <div class="max-w-5xl mx-auto px-4 py-5 md:py-8 pb-28 md:pb-8">
+        <h1 class="text-xl md:text-2xl font-bold mb-4 md:mb-6">{{ __('Checkout') }}</h1>
 
         @if (session('error'))
             <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4" role="alert">{{ session('error') }}</div>
@@ -12,7 +12,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('checkout.store') }}" class="grid md:grid-cols-3 gap-8"
+        <form method="POST" action="{{ route('checkout.store') }}" class="grid md:grid-cols-3 gap-6 md:gap-8"
               x-data="{ area: '{{ old('area_id', '') }}', fees: @js($areas->flatten()->mapWithKeys(fn ($a) => [$a->id => $a->fee_minor])),
                         feeText: @js($areas->flatten()->mapWithKeys(fn ($a) => [$a->id => \App\Support\Money::format($a->fee_minor)])),
                         subtotal: {{ $subtotal }}, submitting: false }"
@@ -77,7 +77,7 @@
                 </div>
 
                 <h2 class="font-semibold pt-2">{{ __('Payment') }}</h2>
-                <label class="flex gap-3 border rounded p-4 bg-gray-50 cursor-pointer">
+                <label class="flex gap-3 border rounded-lg p-4 bg-gray-50 cursor-pointer min-h-[3.5rem]">
                     @if ($onlineEnabled)<input type="radio" name="payment_method" value="cod" @checked(old('payment_method', 'cod') === 'cod') class="mt-1">@endif
                     <span>
                         <span class="block font-medium">{{ __('Cash on delivery') }}</span>
@@ -85,7 +85,7 @@
                     </span>
                 </label>
                 @if ($onlineEnabled)
-                    <label class="flex gap-3 border rounded p-4 bg-gray-50 cursor-pointer">
+                    <label class="flex gap-3 border rounded-lg p-4 bg-gray-50 cursor-pointer min-h-[3.5rem]">
                         <input type="radio" name="payment_method" value="online" @checked(old('payment_method') === 'online') class="mt-1">
                         <span>
                             <span class="block font-medium">{{ __('Pay online') }}</span>
@@ -95,11 +95,11 @@
                 @endif
             </div>
 
-            <aside class="border rounded-lg p-4 h-fit space-y-3">
+            <aside class="border rounded-lg p-4 h-fit space-y-3 md:sticky md:top-20" aria-label="{{ __('Order summary') }}">
                 <h2 class="font-semibold">{{ __('Order summary') }}</h2>
                 @foreach ($items as $item)
                     <div class="flex justify-between gap-2 text-sm">
-                        <span>{{ $item->productVariant->product->localized('name') }}
+                        <span class="min-w-0 break-words">{{ $item->productVariant->product->localized('name') }}
                             <span class="text-gray-500">({{ $item->productVariant->label }}) × {{ $item->quantity }}</span></span>
                         <span class="whitespace-nowrap">{{ \App\Support\Money::format($item->productVariant->price_minor * $item->quantity) }}</span>
                     </div>
@@ -115,10 +115,19 @@
                     <span>{{ __('Total') }}</span>
                     <span x-text="area ? new Intl.NumberFormat('en', {minimumFractionDigits: 3, maximumFractionDigits: 3}).format((subtotal + fees[area]) / 1000) + ' KWD' : ''"></span>
                 </div>
-                <button type="submit" class="w-full bg-brand hover:bg-brand-dark font-bold text-white py-2 rounded disabled:opacity-50" :disabled="submitting">
+                <button type="submit" class="btn-brand w-full hidden md:inline-flex disabled:opacity-50" :disabled="submitting">
                     {{ __('Place order') }}
                 </button>
             </aside>
+
+            {{-- Phones: total and Place order stay in reach at the bottom, above the home bar. --}}
+            <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t shadow-[0_-4px_12px_rgba(0,0,0,0.08)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-3">
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs text-gray-500">{{ __('Total') }}</p>
+                    <p class="font-extrabold truncate" x-text="area ? new Intl.NumberFormat('en', {minimumFractionDigits: 3, maximumFractionDigits: 3}).format((subtotal + fees[area]) / 1000) + ' KWD' : '{{ \App\Support\Money::format($subtotal) }}'"></p>
+                </div>
+                <button type="submit" class="btn-brand disabled:opacity-50" :disabled="submitting">{{ __('Place order') }}</button>
+            </div>
         </form>
     </div>
 </x-store-layout>
