@@ -69,7 +69,7 @@ class CheckoutService
                     'product_id' => $variant->product_id,
                     'product_variant_id' => $variant->id,
                     'product_name' => $variant->product->name,
-                    'variant_label' => $variant->label,
+                    'variant_label' => $this->englishLabel($variant),
                     'unit_price_minor' => $variant->price_minor,
                     'quantity' => $cartItem->quantity,
                     'total_price_minor' => $variant->price_minor * $cartItem->quantity,
@@ -96,5 +96,17 @@ class CheckoutService
 
             return $order->fresh(['items', 'payment']);
         });
+    }
+
+    /** Order lines keep an English label so staff always read the same text. */
+    private function englishLabel(\App\Models\ProductVariant $variant): string
+    {
+        $current = app()->getLocale();
+        app()->setLocale('en');
+        try {
+            return $variant->label;
+        } finally {
+            app()->setLocale($current);
+        }
     }
 }

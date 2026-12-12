@@ -6,7 +6,9 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ImageController as AdminImageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\VariantController as AdminVariantController;
+use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RazorpayWebhookController;
@@ -24,10 +26,16 @@ Route::get('/', function (Request $request) {
 Route::prefix('{locale}')
     ->where(['locale' => implode('|', config('sportfit.locales'))])
     ->group(function () {
-        Route::get('/', fn () => view('welcome'))->name('home');
+        Route::get('/', [HomeController::class, 'index'])->name('home');
 
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+
+        // Cart works for guests and logged-in users.
+        Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+        Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
+        Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 
         Route::get('/dashboard', function () {
             return view('dashboard');
@@ -37,11 +45,6 @@ Route::prefix('{locale}')
             Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
             Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
             Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-            Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-            Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
-            Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
-            Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
         });
 
         require __DIR__.'/auth.php';
@@ -68,6 +71,11 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff'])
             Route::delete('products/{product}/images/{image}', [AdminImageController::class, 'destroy'])->name('products.images.destroy');
             Route::patch('products/{product}/images/{image}/primary', [AdminImageController::class, 'primary'])->name('products.images.primary');
             Route::patch('products/{product}/images/{image}/move', [AdminImageController::class, 'move'])->name('products.images.move');
+        });
+
+        // Homepage banners: Owner only
+        Route::middleware('can:manage-settings')->group(function () {
+            Route::resource('banners', AdminHeroBannerController::class)->except('show');
         });
     });
 

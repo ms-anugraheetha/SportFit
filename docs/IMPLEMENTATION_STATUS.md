@@ -4,13 +4,14 @@
 - Project runs locally in Docker; migrations run clean on a fresh SportFit database.
 - Renamed from Rasova; tax removed from code, migrations and schema.
 - Product list (filter, search, sort, pagination), product page with variants, cart, login/register/profile (Laravel Breeze).
+- Step 3 storefront (code written, awaiting local run): homepage + banner admin, guest/user cart with merge, product page picker, store layout. Needs `migrate:fresh --seed`.
 - Step 2 admin panel (code written, awaiting local run and tests): categories, products, variation attributes, variations with SKU/price/stock, image upload with limit, low-stock/out-of-stock markers, English+Arabic fields, trigram search, demo seeder. Needs a local `migrate:fresh --seed` and `storage:link`.
 - Step 1 foundation: KWD in fils with 3 decimals; COD default; roles and gates; /en and /ar with RTL and a language switch; admin area is English-only. Needs a local `migrate:fresh` (baseline migrations changed).
 
 ## Conflicts with decisions (still to fix)
 - Stock is checked, not reserved, at checkout, and is deducted on payment webhook (decision: reserve at checkout, deduct on Shipped).
 - Razorpay webhook and stub still present (decision: gateway later).
-- Cart requires login (decision: guest checkout allowed).
+- Checkout itself is not built; cart no longer requires login (Step 3).
 - Order status default is 'pending' (decision: status list in DECISIONS.md).
 
 ## Not built
@@ -19,7 +20,7 @@
 ## Build order (approved 2026-12-12)
 1. Foundation: KWD and COD, roles, en/ar routes with RTL. DONE
 2. Admin panel: products, variations, images (R2), categories, stock. CODE WRITTEN, pending local test run. Cloudflare R2 is wired later (switch PRODUCT_IMAGE_DISK).
-3. Storefront: homepage, product pages, cart for guests and users.
+3. Storefront: homepage, product pages, cart for guests and users. CODE WRITTEN, pending local test run.
 4. Checkout: delivery areas and fees, stock reservation, COD, order statuses, emails.
 5. Order handling in admin, reviews, enquiries, invoices.
 6. Online payments once a gateway is chosen, with idempotency tests throughout.

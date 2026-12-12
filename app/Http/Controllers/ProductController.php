@@ -67,6 +67,12 @@ class ProductController extends Controller
             ])
             ->firstOrFail();
 
-        return view('products.show', compact('product'));
+        $related = Product::where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->where('is_hidden', false)->where('is_available', true)
+            ->with(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')])
+            ->latest()->limit(4)->get();
+
+        return view('products.show', compact('product', 'related'));
     }
 }

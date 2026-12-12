@@ -16,6 +16,14 @@ class DemoCatalogueSeeder extends Seeder
 {
     public function run(): void
     {
+        \App\Models\HeroBanner::firstOrCreate(['title' => 'Train at home like a pro'], [
+            'title_ar' => 'تمرن في المنزل كالمحترفين',
+            'subtitle' => 'Premium fitness equipment, delivered across Kuwait.',
+            'subtitle_ar' => 'معدات لياقة بدنية فاخرة تصلك في جميع أنحاء الكويت.',
+            'button_text' => 'Shop now', 'button_text_ar' => 'تسوق الآن', 'button_url' => '/products',
+            'is_active' => true, 'sort_order' => 0,
+        ]);
+
         $weight = ProductAttribute::firstOrCreate(['name' => 'Weight'], ['name_ar' => 'الوزن', 'sort_order' => 1]);
         $colour = ProductAttribute::firstOrCreate(['name' => 'Colour'], ['name_ar' => 'اللون', 'sort_order' => 2]);
 
@@ -52,7 +60,7 @@ class DemoCatalogueSeeder extends Seeder
         foreach ($products as [$name, $categorySlug, $variants]) {
             $product = Product::firstOrCreate(
                 ['slug' => \Illuminate\Support\Str::slug($name)],
-                ['name' => $name, 'category_id' => $categories[$categorySlug]->id, 'is_available' => true, 'dispatch_time' => '2-3 days']
+                ['name' => $name, 'category_id' => $categories[$categorySlug]->id, 'is_available' => true, 'dispatch_time' => '2-3 days', 'featured' => in_array($name, ['Folding Treadmill', 'Rubber Dumbbell']), 'new_arrival' => in_array($name, ['Spin Bike Pro', 'Yoga Mat']), 'best_seller' => in_array($name, ['Adjustable Bench', 'Resistance Band Set'])]
             );
 
             foreach ($variants as $row) {

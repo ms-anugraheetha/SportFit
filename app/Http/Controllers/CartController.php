@@ -2,91 +2,81 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\ProductVariant;
+use App\Services\CartService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function index(Request $request)
+    public function __construct(private CartService $carts)
     {
-        $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
-        $items = $cart->items()->with('productVariant.product')->get();
+    }
 
-        $subtotal = $items->sum(fn ($item) => $item->productVariant->price_minor * $item->quantity);
+    public function index()
+    {
+        $cart = $this->carts->current();
 
-        return view('cart.index', compact('items', 'subtotal'));
+        $items = $cart
+            ? $cart->items()->with(['productVariant.product', 'productVariant.attributeValues'])->get()
+            : collect();
+
+        // Anything that can no longer be bought (hidden, inactive, out of stock) is flagged.
+        $items->each(function ($item) {
+            $variant = $item->productVariant;
+            $item->purchasable = $variant && $this->carts->isPurchasable($variant);
+            $item->exceeds_stock = $variant && $item->quantity > $variant->stock_quantity;
+        });
+
+        $subtotal = $items->where('purchasable', true)
+            ->sum(fn ($item) => $item->productVariant->price_minor * min($item->quantity, $item->productVariant->stock_quantity));
+
+        $canCheckout = $items->isNotEmpty() && $items->every(fn ($item) => $item->purchasable && ! $item->exceeds_stock);
+
+        return view('cart.index', compact('items', 'subtotal', 'canCheckout'));
     }
 
     public function add(Request $request)
     {
         $validated = $request->validate([
-            'product_variant_id' => 'required|exists:product_variants,id',
-            'quantity' => 'required|integer|min:1',
+            'product_variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $variant = ProductVariant::findOrFail($validated['product_variant_id']);
+        $error = $this->carts->add(ProductVariant::findOrFail($validated['product_variant_id']), (int) $validated['quantity']);
 
-        if ($variant->stock_quantity < $validated['quantity']) {
-            return back()->with('error', 'Not enough stock available for that quantity.');
-        }
-
-        $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
-
-        $existingItem = $cart->items()->where('product_variant_id', $variant->id)->first();
-
-        if ($existingItem) {
-            $newQuantity = $existingItem->quantity + $validated['quantity'];
-            if ($variant->stock_quantity < $newQuantity) {
-                return back()->with('error', 'Not enough stock to add that many.');
-            }
-            $existingItem->update(['quantity' => $newQuantity]);
-        } else {
-            CartItem::create([
-                'cart_id' => $cart->id,
-                'product_variant_id' => $variant->id,
-                'quantity' => $validated['quantity'],
-            ]);
-        }
-
-        return back()->with('success', 'Added to cart.');
+        return $error ? back()->with('error', $error) : back()->with('success', __('Added to cart.'));
     }
 
     public function update(Request $request, CartItem $cartItem)
     {
-        $this->authorizeCartItem($request, $cartItem);
+        $this->authorizeCartItem($cartItem);
 
-        $validated = $request->validate([
-            'quantity' => 'required|integer|min:1',
-        ]);
+        $validated = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:99']]);
 
         if ($cartItem->productVariant->stock_quantity < $validated['quantity']) {
-            return back()->with('error', 'Not enough stock available.');
+            return back()->with('error', __('Not enough stock available for that quantity.'));
         }
 
         $cartItem->update(['quantity' => $validated['quantity']]);
 
-        return back()->with('success', 'Cart updated.');
+        return back()->with('success', __('Cart updated.'));
     }
 
-    public function remove(Request $request, CartItem $cartItem)
+    public function remove(CartItem $cartItem)
     {
-        $this->authorizeCartItem($request, $cartItem);
+        $this->authorizeCartItem($cartItem);
 
         $cartItem->delete();
 
-        return back()->with('success', 'Item removed.');
+        return back()->with('success', __('Item removed.'));
     }
 
-    /**
-     * Make sure the cart item actually belongs to the logged-in user's cart —
-     * otherwise anyone could edit/delete another user's cart items by guessing IDs.
-     */
-    protected function authorizeCartItem(Request $request, CartItem $cartItem): void
+    /** A cart item may only be changed through the cart it belongs to (guest or user). */
+    private function authorizeCartItem(CartItem $cartItem): void
     {
-        if ($cartItem->cart->user_id !== $request->user()->id) {
-            abort(403);
-        }
+        $cart = $this->carts->current();
+
+        abort_unless($cart && $cartItem->cart_id === $cart->id, 403);
     }
 }

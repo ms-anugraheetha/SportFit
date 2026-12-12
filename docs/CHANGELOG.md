@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 (step 3: storefront)
+- Cart works for guests (30-day cookie token) and users; guest cart merges into the account cart on login/register, capped at stock. Cart never reserves stock (reservation is Step 4). Items that become unavailable are flagged; header shows an item count.
+- Homepage: hero banner, category grid and Featured / New Arrivals / Best Sellers shelves (empty shelves hidden).
+- Owner-only admin screen for homepage banners (English + Arabic text, desktop and mobile image, link, order, on/off). Banner table gained Arabic columns and sort order (baseline migration edited, needs `migrate:fresh`).
+- Product page: image gallery, variation picker with live price and stock, quantity, related products. Listing and homepage share one product card.
+- New storefront layout with header (language switch, cart, account) and footer (contact details are a placeholder).
+- Order lines now always store an English variation label.
+- Checkout button is disabled until Step 4.
+- Tests: guest cart, merge, stock limits, ownership, homepage and banners.
+
 ## 2026-12-12 (step 2: admin panel)
 - Admin layout (English, role-aware menu) and dashboard with catalogue counts, low-stock and out-of-stock numbers.
 - Categories: English + Arabic name/description, sort order, active/hidden; cannot delete a category that has products.

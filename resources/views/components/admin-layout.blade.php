@@ -24,6 +24,9 @@
                         <a href="{{ route('admin.categories.index') }}" class="{{ $link(request()->routeIs('admin.categories.*')) }}">Categories</a>
                         <a href="{{ route('admin.attributes.index') }}" class="{{ $link(request()->routeIs('admin.attributes.*')) }}">Attributes</a>
                     @endcan
+                    @can('manage-settings')
+                        <a href="{{ route('admin.banners.index') }}" class="{{ $link(request()->routeIs('admin.banners.*')) }}">Homepage banners</a>
+                    @endcan
                     <a href="{{ route('home') }}" class="{{ $link(false) }}" target="_blank">View store ↗</a>
                 </nav>
                 <div class="px-4 py-3 border-t border-gray-800 text-xs text-gray-400">

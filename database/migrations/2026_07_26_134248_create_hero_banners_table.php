@@ -16,10 +16,14 @@ return new class extends Migration
             $table->string('desktop_image')->nullable();
             $table->string('mobile_image')->nullable();
             $table->string('title')->nullable();
+            $table->string('title_ar')->nullable();
             $table->text('subtitle')->nullable();
+            $table->text('subtitle_ar')->nullable();
             $table->string('button_text', 100)->nullable();
+            $table->string('button_text_ar', 100)->nullable();
             $table->string('button_url')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
+            $table->integer('sort_order')->default(0);
             $table->timestamps();
         });
     }
