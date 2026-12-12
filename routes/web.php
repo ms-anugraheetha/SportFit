@@ -52,7 +52,7 @@ Route::prefix('{locale}')
 
         // Cart works for guests and logged-in users.
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-        Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
+        Route::post('/cart', [CartController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
         Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
         Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 

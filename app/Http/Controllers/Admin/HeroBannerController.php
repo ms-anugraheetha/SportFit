@@ -63,7 +63,7 @@ class HeroBannerController extends Controller
             'subtitle_ar' => ['nullable', 'string', 'max:1000'],
             'button_text' => ['nullable', 'string', 'max:100'],
             'button_text_ar' => ['nullable', 'string', 'max:100'],
-            'button_url' => ['nullable', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)/'],
+            'button_url' => ['nullable', 'string', 'max:255', 'regex:/^(\/(?!\/)|https?:\/\/)/'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'desktop_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('sportfit.images.max_kb')],
             'mobile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('sportfit.images.max_kb')],

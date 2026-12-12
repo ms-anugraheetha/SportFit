@@ -8,13 +8,9 @@
 - Step 2 admin panel (code written, awaiting local run and tests): categories, products, variation attributes, variations with SKU/price/stock, image upload with limit, low-stock/out-of-stock markers, English+Arabic fields, trigram search, demo seeder. Needs a local `migrate:fresh --seed` and `storage:link`.
 - Step 1 foundation: KWD in fils with 3 decimals; COD default; roles and gates; /en and /ar with RTL and a language switch; admin area is English-only. Needs a local `migrate:fresh` (baseline migrations changed).
 
-## Conflicts with decisions (still to fix)
-- Stock is checked, not reserved, at checkout, and is deducted on payment webhook (decision: reserve at checkout, deduct on Shipped).
-- Checkout itself is not built; cart no longer requires login (Step 3).
-- Order status default is 'pending' (decision: status list in DECISIONS.md).
-
-## Not built
-- Order admin screens; remaining Arabic translations (business to review the Arabic UI strings); invoices; enquiries; review moderation and Verified Buyer; idempotency keys and tests; storefront homepage; Redis queue/cache.
+## Resolved since (Steps 4 to 6)
+- Stock is reserved at checkout (COD immediately, online for 30 minutes) and deducted once on Shipped; COD orders start Confirmed; checkout, order admin, invoices, enquiries, reviews, idempotency keys and payment idempotency are built (see the step sections below).
+- Still not built: real payment-gateway driver (no provider chosen), refunds (manual by decision), Redis queue/cache (database drivers are used), Arabic invoice.
 
 ## Build order (approved 2026-12-12)
 1. Foundation: KWD and COD, roles, en/ar routes with RTL. DONE
