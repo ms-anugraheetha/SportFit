@@ -21,8 +21,6 @@ return new class extends Migration
             $table->bigInteger('unit_price_minor');
             $table->integer('quantity')->nullable();
             $table->bigInteger('total_price_minor');
-            $table->decimal('gst_rate_applied', 5)->nullable();
-            $table->bigInteger('gst_amount_minor')->nullable()->default(0);
             $table->timestamps();
         });
     }

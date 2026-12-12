@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('guest_phone', 20)->nullable();
             $table->bigInteger('subtotal_minor');
             $table->bigInteger('shipping_fee_minor')->default(0);
-            $table->bigInteger('gst_amount_minor')->default(0);
             $table->bigInteger('total_minor');
             $table->string('shipping_full_name', 150)->nullable();
             $table->string('shipping_phone', 20)->nullable();

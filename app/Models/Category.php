@@ -24,9 +24,4 @@ class Category extends Model
     {
         return $this->hasMany(Product::class);
     }
-
-    public function taxRates(): HasMany
-    {
-        return $this->hasMany(TaxRate::class);
-    }
 }

@@ -13,7 +13,6 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id', 'product_id', 'product_variant_id', 'product_name', 'weight',
         'unit_price_minor', 'quantity', 'total_price_minor',
-        'gst_rate_applied', 'gst_amount_minor',
     ];
 
     protected function casts(): array
@@ -21,8 +20,6 @@ class OrderItem extends Model
         return [
             'unit_price_minor' => 'integer',
             'total_price_minor' => 'integer',
-            'gst_rate_applied' => 'decimal:2',
-            'gst_amount_minor' => 'integer',
         ];
     }
 

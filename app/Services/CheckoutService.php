@@ -39,17 +39,15 @@ class CheckoutService
 
         $subtotal = $items->sum(fn ($i) => $i->productVariant->price_minor * $i->quantity);
         $shippingFee = 0; // TODO: plug in ShippingRule lookup here later
-        $gstAmount = 0;   // TODO: plug in TaxRate lookup here later
-        $total = $subtotal + $shippingFee + $gstAmount;
+        $total = $subtotal + $shippingFee;
 
-        return \DB::transaction(function () use ($user, $address, $items, $subtotal, $shippingFee, $gstAmount, $total, $paymentMethod, $cart) {
+        return \DB::transaction(function () use ($user, $address, $items, $subtotal, $shippingFee, $total, $paymentMethod, $cart) {
             $order = Order::create([
-                'order_number' => 'RSV-' . strtoupper(Str::random(10)),
+                'order_number' => 'SPF-' . strtoupper(Str::random(10)),
                 'user_id' => $user->id,
                 'address_id' => $address->id,
                 'subtotal_minor' => $subtotal,
                 'shipping_fee_minor' => $shippingFee,
-                'gst_amount_minor' => $gstAmount,
                 'total_minor' => $total,
                 'shipping_full_name' => $address->full_name,
                 'shipping_phone' => $address->phone,

@@ -15,7 +15,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_number', 'user_id', 'address_id', 'guest_email', 'guest_phone',
-        'subtotal_minor', 'shipping_fee_minor', 'gst_amount_minor', 'total_minor',
+        'subtotal_minor', 'shipping_fee_minor', 'total_minor',
         'currency', 'shipping_full_name', 'shipping_phone', 'shipping_address_line_1',
         'shipping_address_line_2', 'shipping_landmark', 'shipping_city', 'shipping_state',
         'shipping_country', 'shipping_postal_code', 'payment_status', 'order_status',
@@ -28,7 +28,6 @@ class Order extends Model
         return [
             'subtotal_minor' => 'integer',
             'shipping_fee_minor' => 'integer',
-            'gst_amount_minor' => 'integer',
             'total_minor' => 'integer',
             'gift_order' => 'boolean',
             'shipped_at' => 'datetime',
