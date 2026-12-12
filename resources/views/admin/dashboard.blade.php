@@ -1,14 +1,26 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Admin</h2>
-    </x-slot>
+<x-admin-layout title="Dashboard">
+    <p class="text-gray-600 mb-6">Signed in as {{ Auth::user()->name }} ({{ Auth::user()->role->label() }}).</p>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900">
-                <p>Signed in as {{ Auth::user()->name }} ({{ Auth::user()->role->label() }}).</p>
-                <p class="mt-2 text-gray-500">The admin screens are built in the next step.</p>
-            </div>
+    @can('manage-catalogue')
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="{{ route('admin.products.index') }}" class="bg-white rounded shadow-sm p-4 block hover:shadow">
+                <div class="text-3xl font-semibold">{{ $stats['products'] }}</div>
+                <div class="text-sm text-gray-500">Products</div>
+            </a>
+            <a href="{{ route('admin.categories.index') }}" class="bg-white rounded shadow-sm p-4 block hover:shadow">
+                <div class="text-3xl font-semibold">{{ $stats['categories'] }}</div>
+                <div class="text-sm text-gray-500">Categories</div>
+            </a>
+            <a href="{{ route('admin.products.index', ['stock' => 'low']) }}" class="bg-white rounded shadow-sm p-4 block hover:shadow">
+                <div class="text-3xl font-semibold text-amber-600">{{ $stats['low_stock'] }}</div>
+                <div class="text-sm text-gray-500">Low-stock variations</div>
+            </a>
+            <a href="{{ route('admin.products.index', ['stock' => 'out']) }}" class="bg-white rounded shadow-sm p-4 block hover:shadow">
+                <div class="text-3xl font-semibold text-red-600">{{ $stats['out_of_stock'] }}</div>
+                <div class="text-sm text-gray-500">Out-of-stock variations</div>
+            </a>
         </div>
-    </div>
-</x-app-layout>
+    @else
+        <p class="text-gray-500">Order screens arrive in a later step.</p>
+    @endcan
+</x-admin-layout>

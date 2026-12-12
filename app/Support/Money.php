@@ -29,6 +29,19 @@ class Money
     }
 
     /**
+     * Plain number for form fields, without thousands separators: 12500 -> "12.500".
+     */
+    public static function toInput(?int $minor): string
+    {
+        return number_format(
+            ($minor ?? 0) / config('sportfit.currency.minor_units'),
+            config('sportfit.currency.decimals'),
+            '.',
+            ''
+        );
+    }
+
+    /**
      * Convert a decimal amount typed by an admin (12.5) into minor units (12500).
      */
     public static function toMinor(string|int|float $amount): int

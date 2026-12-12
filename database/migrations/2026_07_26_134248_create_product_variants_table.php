@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('product_variants', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('product_id');
-            $table->string('weight', 50)->nullable();
             $table->bigInteger('price_minor');
             $table->integer('stock_quantity')->default(0);
             $table->integer('low_stock_threshold')->nullable()->default(5);

@@ -19,6 +19,17 @@ return [
     'default_locale' => 'en',
     'rtl_locales' => ['ar'],
 
+    /*
+    | Product images. Local development uses the "public" disk; production uses
+    | Cloudflare R2 by setting PRODUCT_IMAGE_DISK=r2. The per-product limit can be
+    | changed with the "max_product_images" row in the settings table.
+    */
+    'images' => [
+        'disk' => env('PRODUCT_IMAGE_DISK', 'public'),
+        'max_per_product' => 8,
+        'max_kb' => 2048,
+    ],
+
     // Timestamps are stored in UTC and shown to customers in this timezone.
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kuwait'),
 

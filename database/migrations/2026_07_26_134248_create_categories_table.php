@@ -15,7 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('name', 150)->nullable();
             $table->string('slug', 200)->nullable()->unique('categories_slug_key');
+            $table->string('name_ar', 150)->nullable();
             $table->text('description')->nullable();
+            $table->text('description_ar')->nullable();
             $table->string('image')->nullable();
             $table->boolean('status')->nullable()->default(true);
             $table->integer('sort_order')->nullable()->default(0);

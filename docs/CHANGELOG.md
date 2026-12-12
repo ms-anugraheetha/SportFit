@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 (step 2: admin panel)
+- Admin layout (English, role-aware menu) and dashboard with catalogue counts, low-stock and out-of-stock numbers.
+- Categories: English + Arabic name/description, sort order, active/hidden; cannot delete a category that has products.
+- Products: searchable, filterable (category, low/out of stock), paginated list; add/edit with English + Arabic text, slug, flags (available, hidden, featured, best seller, new arrival).
+- Variations: admin-managed attributes (Weight, Colour, Size...) with Arabic values; each variation has its own SKU, price (typed in KWD, saved as fils), stock and low-stock level; one value per attribute.
+- Images: upload (JPG/PNG/WebP, 2 MB each), delete, reorder, choose main; limit 8 per product (setting `max_product_images`); stored on the local `public` disk, switchable to Cloudflare R2 through `PRODUCT_IMAGE_DISK`.
+- Storefront: hidden products are not shown; Arabic text with English fallback; product images; "Out of Stock" labels; variation labels in cart and orders.
+- Schema (baseline migrations edited, needs `migrate:fresh`): `name_ar`/`description_ar` columns; removed pickle-shop fields (ingredients, shelf life, storage, seasonal) and variant `weight`; `order_items.weight` is now `variant_label`; new attribute tables; trigram search indexes on PostgreSQL.
+- Removed the pickle demo seeders; added a local-only demo catalogue seeder.
+- Access: Owner and Product Manager manage the catalogue; Order Staff get 403.
+- Tests: category, product, variation, attribute, image and storefront tests added.
+
 ## 2026-12-12 (step 1: foundation)
 - Currency: prices are whole fils (1 KWD = 1,000 fils), shown with 3 decimals through App\Support\Money; rupee symbol removed; payments currency defaults to KWD.
 - Cash on delivery is the default payment method (no gateway fields).

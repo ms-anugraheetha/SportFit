@@ -10,23 +10,36 @@
         @endif
 
         <div class="grid md:grid-cols-2 gap-8 mt-4">
-            <div class="h-80 bg-gray-100 rounded flex items-center justify-center text-gray-400">
-                {{ __('No Image') }}
+            <div>
+                <div class="h-80 bg-gray-100 rounded flex items-center justify-center text-gray-400 overflow-hidden">
+                    @if ($product->primary_image)
+                        <img src="{{ $product->primary_image->url }}" alt="{{ $product->localized('name') }}" class="w-full h-full object-cover">
+                    @else
+                        {{ __('No Image') }}
+                    @endif
+                </div>
+                @if ($product->images->count() > 1)
+                    <div class="flex gap-2 mt-2 flex-wrap">
+                        @foreach ($product->images as $image)
+                            <img src="{{ $image->url }}" alt="" class="w-16 h-16 object-cover rounded border">
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div>
-                <h1 class="text-2xl font-bold">{{ $product->name }}</h1>
-                <p class="text-gray-500">{{ $product->category->name }}</p>
+                <h1 class="text-2xl font-bold">{{ $product->localized('name') }}</h1>
+                <p class="text-gray-500">{{ $product->category->localized('name') }}</p>
 
-                <p class="mt-4">{{ $product->description ?? __('No description available.') }}</p>
+                <p class="mt-4">{{ $product->localized('description') ?: __('No description available.') }}</p>
 
                 <div class="mt-6 space-y-2">
                     @foreach ($product->variants as $variant)
                         <div class="border rounded p-3 flex justify-between items-center">
                             <div>
-                                <span class="font-medium">{{ $variant->weight }}</span>
+                                <span class="font-medium">{{ $variant->label }}</span>
                                 <span class="text-sm text-gray-500 ms-2">
-                                    ({{ $variant->stock_quantity > 0 ? __('In stock') : __('Out of stock') }})
+                                    ({{ $variant->stock_quantity > 0 ? __('In stock') : __('Out of Stock') }})
                                 </span>
                             </div>
                             <div class="flex items-center gap-4">

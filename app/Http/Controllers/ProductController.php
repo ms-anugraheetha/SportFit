@@ -5,14 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
         $query = Product::query()
+            ->where('is_hidden', false)
             ->where('is_available', true)
-            ->with(['category', 'variants' => function ($q) {
+            ->with(['category', 'images', 'variants' => function ($q) {
                 $q->where('is_active', true)->orderBy('price_minor');
             }]);
 
@@ -25,7 +27,11 @@ class ProductController extends Controller
 
         // Search by name
         if ($request->filled('search')) {
-            $query->where('name', 'ilike', '%' . $request->input('search') . '%');
+            $like = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $term = '%' . $request->input('search') . '%';
+            $query->where(function ($q) use ($like, $term) {
+                $q->where('name', $like, $term)->orWhere('name_ar', $like, $term);
+            });
         }
 
         // Sorting
@@ -51,10 +57,11 @@ class ProductController extends Controller
     public function show(string $slug)
     {
         $product = Product::where('slug', $slug)
+            ->where('is_hidden', false)
             ->where('is_available', true)
             ->with([
                 'category',
-                'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor'),
+                'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')->with('attributeValues'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),
                 'reviews' => fn ($q) => $q->where('status', 'approved')->latest(),
             ])

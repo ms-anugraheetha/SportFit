@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
                 'role' => Role::Owner,
                 'email_verified_at' => now(),
             ])->save();
+
+            $this->call(DemoCatalogueSeeder::class);
         }
     }
 }

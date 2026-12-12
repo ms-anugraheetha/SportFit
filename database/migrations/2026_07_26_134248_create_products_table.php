@@ -15,13 +15,12 @@ return new class extends Migration
             $table->id();
             $table->bigInteger('category_id');
             $table->string('name')->nullable();
+            $table->string('name_ar')->nullable();
             $table->string('slug')->nullable()->unique('products_slug_key');
             $table->text('short_description')->nullable();
+            $table->text('short_description_ar')->nullable();
             $table->text('description')->nullable();
-            $table->string('main_ingredient')->nullable();
-            $table->text('ingredients')->nullable();
-            $table->string('shelf_life', 100)->nullable();
-            $table->text('storage_instructions')->nullable();
+            $table->text('description_ar')->nullable();
             $table->string('dispatch_time', 100)->nullable();
             $table->string('image_alt')->nullable();
             $table->decimal('average_rating', 3)->nullable()->default(0);
@@ -31,7 +30,6 @@ return new class extends Migration
             $table->boolean('featured')->nullable()->default(false);
             $table->boolean('best_seller')->nullable()->default(false);
             $table->boolean('new_arrival')->nullable()->default(false);
-            $table->boolean('seasonal')->nullable()->default(false);
             $table->string('meta_title')->nullable();
             $table->text('meta_description')->nullable();
             $table->timestamps();

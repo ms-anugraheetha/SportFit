@@ -10,7 +10,7 @@
                 <option value="">{{ __('All Categories') }}</option>
                 @foreach ($categories as $cat)
                     <option value="{{ $cat->slug }}" @selected(request('category') == $cat->slug)>
-                        {{ $cat->name }}
+                        {{ $cat->localized('name') }}
                     </option>
                 @endforeach
             </select>
@@ -28,11 +28,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             @forelse ($products as $product)
                 <a href="{{ route('products.show', $product->slug) }}" class="border rounded-lg p-4 hover:shadow-lg transition">
-                    <div class="h-40 bg-gray-100 rounded mb-3 flex items-center justify-center text-gray-400">
-                        {{ __('No Image') }}
+                    <div class="h-40 bg-gray-100 rounded mb-3 flex items-center justify-center text-gray-400 overflow-hidden">
+                        @if ($product->primary_image)
+                            <img src="{{ $product->primary_image->url }}" alt="{{ $product->localized('name') }}" class="w-full h-full object-cover">
+                        @else
+                            {{ __('No Image') }}
+                        @endif
                     </div>
-                    <h2 class="font-semibold">{{ $product->name }}</h2>
-                    <p class="text-sm text-gray-500">{{ $product->category->name }}</p>
+                    <h2 class="font-semibold">{{ $product->localized('name') }}</h2>
+                    <p class="text-sm text-gray-500">{{ $product->category->localized('name') }}</p>
+                    @unless ($product->in_stock)
+                        <p class="text-sm text-red-600">{{ __('Out of Stock') }}</p>
+                    @endunless
                     @if ($product->variants->isNotEmpty())
                         <p class="mt-2 font-bold">
                             {{ \App\Support\Money::format($product->variants->first()->price_minor) }}

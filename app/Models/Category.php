@@ -3,16 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, HasLocalizedAttributes;
 
     protected $fillable = [
-        'name', 'slug', 'description', 'image', 'status', 'sort_order',
+        'name', 'name_ar', 'slug', 'description', 'description_ar', 'image', 'status', 'sort_order',
     ];
 
     protected function casts(): array

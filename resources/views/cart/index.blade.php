@@ -12,8 +12,8 @@
         @forelse ($items as $item)
             <div class="border rounded p-4 flex justify-between items-center mb-3">
                 <div>
-                    <p class="font-semibold">{{ $item->productVariant->product->name }}</p>
-                    <p class="text-sm text-gray-500">{{ $item->productVariant->weight }}</p>
+                    <p class="font-semibold">{{ $item->productVariant->product->localized('name') }}</p>
+                    <p class="text-sm text-gray-500">{{ $item->productVariant->label }}</p>
                 </div>
 
                 <form method="POST" action="{{ route('cart.update', $item->id) }}" class="flex items-center gap-2">

@@ -11,7 +11,7 @@ class OrderItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'order_id', 'product_id', 'product_variant_id', 'product_name', 'weight',
+        'order_id', 'product_id', 'product_variant_id', 'product_name', 'variant_label',
         'unit_price_minor', 'quantity', 'total_price_minor',
     ];
 

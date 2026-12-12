@@ -69,7 +69,7 @@ class CheckoutService
                     'product_id' => $variant->product_id,
                     'product_variant_id' => $variant->id,
                     'product_name' => $variant->product->name,
-                    'weight' => $variant->weight,
+                    'variant_label' => $variant->label,
                     'unit_price_minor' => $variant->price_minor,
                     'quantity' => $cartItem->quantity,
                     'total_price_minor' => $variant->price_minor * $cartItem->quantity,

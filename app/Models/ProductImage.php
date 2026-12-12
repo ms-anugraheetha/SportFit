@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductImage extends Model
@@ -17,6 +18,11 @@ class ProductImage extends Model
     protected function casts(): array
     {
         return ['is_primary' => 'boolean'];
+    }
+
+    public function getUrlAttribute(): string
+    {
+        return Storage::disk(config('sportfit.images.disk'))->url($this->image);
     }
 
     public function product(): BelongsTo

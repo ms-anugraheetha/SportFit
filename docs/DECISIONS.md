@@ -42,3 +42,10 @@
 ## Database and git
 - Fresh, clean schema. No Rasova data or legacy structures preserved.
 - Real work on branch sportfit-kw from main. kuwait-adaptation is reference only.
+
+## Step 2: admin panel (approved 2026-12-12)
+- Arabic content lives in separate `name_ar` / `description_ar` columns; Arabic pages fall back to English when the Arabic is empty.
+- The old variant `weight` column is removed; Weight, Colour, Size etc. are admin-managed attributes with values per variation.
+- Search for 1,000+ products uses PostgreSQL trigram indexes (name, name_ar, SKU).
+- Product images are built against the local `public` disk first; Cloudflare R2 is wired later by changing `PRODUCT_IMAGE_DISK`. Limit 8 per product.
+- Owner and Product Manager manage the catalogue; Order Staff cannot.

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->bigInteger('product_id');
             $table->bigInteger('product_variant_id');
             $table->string('product_name')->nullable();
-            $table->string('weight', 50)->nullable();
+            $table->string('variant_label', 150)->nullable();
             $table->bigInteger('unit_price_minor');
             $table->integer('quantity')->nullable();
             $table->bigInteger('total_price_minor');

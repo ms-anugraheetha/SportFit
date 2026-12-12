@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,13 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, HasLocalizedAttributes;
 
     protected $fillable = [
-        'category_id', 'name', 'slug', 'short_description', 'description',
-        'main_ingredient', 'ingredients', 'shelf_life', 'storage_instructions',
-        'dispatch_time', 'image_alt', 'is_available', 'is_hidden', 'featured',
-        'best_seller', 'new_arrival', 'seasonal', 'meta_title', 'meta_description',
+        'category_id', 'name', 'name_ar', 'slug', 'short_description', 'short_description_ar',
+        'description', 'description_ar', 'dispatch_time', 'image_alt', 'is_available',
+        'is_hidden', 'featured', 'best_seller', 'new_arrival', 'meta_title', 'meta_description',
     ];
 
     protected function casts(): array
@@ -28,7 +28,6 @@ class Product extends Model
             'featured' => 'boolean',
             'best_seller' => 'boolean',
             'new_arrival' => 'boolean',
-            'seasonal' => 'boolean',
         ];
     }
 
@@ -44,7 +43,19 @@ class Product extends Model
 
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class);
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** The main image: the one marked primary, otherwise the first. */
+    public function getPrimaryImageAttribute(): ?ProductImage
+    {
+        return $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+    }
+
+    /** True when at least one active variation has stock. */
+    public function getInStockAttribute(): bool
+    {
+        return $this->variants->contains(fn ($variant) => $variant->is_active && $variant->stock_quantity > 0);
     }
 
     public function reviews(): HasMany
