@@ -80,6 +80,15 @@ class DashboardController extends Controller
         }
         if ($canMoney || $canOrders) {
             $data['trend'] = $guard('trend', fn () => $sales->trend($trendRange), []);
+            // The previous-period overlay lines up bucket by bucket, so it is only drawn for hourly and daily views.
+            $data['trendPrev'] = [];
+            if (in_array($trendRange->bucket, ['hour', 'day'], true)) {
+                try {
+                    $data['trendPrev'] = $sales->trend($trendRange->previous());
+                } catch (\Throwable $e) {
+                    report($e);   // the overlay is optional: the main chart still draws without it
+                }
+            }
             $data['periodTotals'] = $sales->compare($period);
         }
         if ($canCatalogue) {

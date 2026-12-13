@@ -5,8 +5,8 @@
     $periodAgainst = ['today' => 'vs yesterday so far', '7d' => 'vs previous 7 days', '30d' => 'vs previous 30 days', '12m' => 'vs previous 12 months'][$period->key];
     $section = 'text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3';
     $statusHex = ['pending_payment' => '#F59E0B', 'confirmed' => '#0B0B0C', 'processing' => '#5B5B5F', 'shipped' => '#A3A3A8', 'delivered' => '#16A34A', 'cancelled' => '#E31E3F'];
+    $accent = '#E31E3F';   // SportFit brand red: the single chart accent
     $isWeek = $trendRange->bucket === 'week';
-    $trendPoints = fn (string $field) => collect($trend)->map(fn ($t) => ['label' => $t['label'], 'tip' => ($isWeek ? 'Week of ' : '').$t['label'], 'value' => $t[$field]])->values()->all();
 @endphp
 <x-admin-layout title="Dashboard" :subtitle="'Signed in as '.Auth::user()->name.' · '.Auth::user()->role->label()">
     @if ($canMoney || $canOrders)
@@ -46,7 +46,125 @@
                 <x-admin.metric label="Orders in progress" :value="number_format($queues['to_process'] + $queues['to_ship'])" :compare="false" hint="Confirmed + Processing" :href="route('admin.orders.index')" />
             </div>
         </section>
+    @endif
 
+    @if ($canMoney || $canOrders || $canCatalogue)
+        {{-- Charts reload with the period/grouping links; this wrapper shows a loading state until the new page arrives. --}}
+        <div class="relative" x-data="{ loading: false }" :aria-busy="loading"
+             @click.window="if ($event.target.closest('[data-dash-nav]') && !($event.ctrlKey || $event.metaKey || $event.shiftKey || $event.altKey) && $event.button === 0) loading = true"
+             @pageshow.window="loading = false">
+            <div x-show="loading" style="display: none" role="status" class="absolute inset-0 z-20 grid place-items-center rounded-2xl bg-white/70">
+                <span class="adm-badge adm-badge-ink">Loading charts…</span>
+            </div>
+
+            @if ($canMoney || $canOrders)
+                @php
+                    $labels = collect($trend)->pluck('label')->values()->all();
+                    $tips = collect($labels)->map(fn ($l) => ($isWeek ? 'Week of ' : '').$l)->all();
+                    $prev = array_values($trendPrev);
+                    $showPrev = count($prev) > 0 && count($prev) === count($trend);
+                    $prevLabels = collect($prev)->pluck('label')->all();
+                    $groupNote = [
+                        'week' => 'Weeks start on '.[0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday'][(int) config('sportfit.week_starts_on', 0)].'; the first week may be partial. The previous-period line is shown for hourly and daily views.',
+                        'month' => 'The first and last months may be partial. The previous-period line is shown for hourly and daily views.',
+                    ][$trendRange->bucket] ?? null;
+                    $series = [];
+                    if ($canMoney) {
+                        if ($showPrev) { $series[] = ['name' => 'Previous period', 'color' => $accent, 'kind' => 'money', 'axis' => 'left', 'previous' => true, 'values' => array_column($prev, 'revenue'), 'tips' => $prevLabels]; }
+                        $series[] = ['name' => 'Revenue', 'color' => $accent, 'kind' => 'money', 'axis' => 'left', 'area' => true, 'values' => array_column($trend, 'revenue')];
+                        $series[] = ['name' => 'Orders', 'color' => '#0B0B0C', 'kind' => 'count', 'axis' => 'right', 'values' => array_column($trend, 'orders')];
+                    } else {
+                        if ($showPrev) { $series[] = ['name' => 'Previous period', 'color' => $accent, 'kind' => 'count', 'axis' => 'left', 'previous' => true, 'values' => array_column($prev, 'orders'), 'tips' => $prevLabels]; }
+                        $series[] = ['name' => 'Orders', 'color' => $accent, 'kind' => 'count', 'axis' => 'left', 'area' => true, 'values' => array_column($trend, 'orders')];
+                    }
+                @endphp
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                    <h2 id="analytics" class="text-sm font-semibold uppercase tracking-wide text-gray-500">Trends · {{ $period->title() }}</h2>
+                    <p class="text-xs text-gray-500">{{ $period->from->format('j M Y') }} to {{ $period->to->format('j M Y, H:i') }} ({{ $timezone }})</p>
+                </div>
+                <section aria-labelledby="analytics" class="mb-6 grid gap-4 lg:grid-cols-3">
+                    <div class="adm-card p-4 shadow-sm {{ $canOrders ? 'lg:col-span-2' : 'lg:col-span-3' }}">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="flex flex-wrap gap-x-8 gap-y-2">
+                                @if ($canMoney)
+                                    <div>
+                                        <h3 class="text-sm text-gray-600">Revenue</h3>
+                                        <p class="text-xl font-extrabold tabular-nums">{{ Money::format($periodTotals['now']['revenue']) }}</p>
+                                        <x-admin.change :value="$periodTotals['revenue_change']" :against="$periodAgainst" align="start" />
+                                    </div>
+                                @endif
+                                <div>
+                                    <h3 class="text-sm text-gray-600">Orders</h3>
+                                    <p class="text-xl font-extrabold tabular-nums">{{ number_format($periodTotals['now']['orders']) }}</p>
+                                    <x-admin.change :value="$periodTotals['orders_change']" :against="$periodAgainst" align="start" />
+                                </div>
+                            </div>
+                            @if (count($period->allowedGroups()) > 1)
+                                <nav aria-label="Chart grouping" class="flex gap-1">
+                                    @foreach ($period->allowedGroups() as $g)
+                                        <a href="{{ route('admin.dashboard', ['period' => $period->key, 'group' => $g]) }}" data-dash-nav @if ($trendRange->bucket === $g) aria-current="true" @endif
+                                           class="adm-btn adm-btn-sm {{ $trendRange->bucket === $g ? 'adm-btn-primary' : 'adm-btn-secondary' }}">{{ \App\Support\Dashboard\DateRange::GROUP_LABELS[$g] }}</a>
+                                    @endforeach
+                                </nav>
+                            @endif
+                        </div>
+                        <div class="mt-4">
+                            @isset($chartErrors['trend'])
+                                <x-admin.chart-error what="The trend chart" />
+                            @else
+                                <x-admin.line-chart :labels="$labels" :tips="$tips" :series="$series" :note="$groupNote" :title="($canMoney ? 'Revenue and orders, ' : 'Orders, ').$period->title().', '.strtolower(\App\Support\Dashboard\DateRange::GROUP_LABELS[$trendRange->bucket])" />
+                            @endisset
+                        </div>
+                        @if ($canMoney)
+                            <p class="mt-3 border-t border-ink/5 pt-3 text-xs text-gray-500">Average order value in this period: <strong>{{ $periodTotals['now']['aov'] === null ? 'not available (no orders)' : Money::format($periodTotals['now']['aov']) }}</strong>. Revenue counts confirmed, processing, shipped and delivered orders, delivery included.</p>
+                        @endif
+                    </div>
+
+                    @if ($canOrders)
+                        <div class="adm-card p-4 shadow-sm">
+                            <h2 id="mix" class="font-semibold">Order status · {{ $period->title() }}</h2>
+                            <p class="text-xs text-gray-500 mb-3">All orders placed in the period, including cancelled and unpaid.</p>
+                            @isset($chartErrors['status'])
+                                <x-admin.chart-error what="The status chart" />
+                            @else
+                                <x-admin.donut-chart title="Orders by status" empty="No orders placed in this period." :items="collect($statusMix)->map(fn ($n, $s) => ['label' => OrderStatus::from($s)->label(), 'value' => $n, 'color' => $statusHex[$s]])->values()->all()" />
+                            @endisset
+                        </div>
+                    @endif
+                </section>
+            @endif
+
+            @if ($canCatalogue || $canMoney)
+                <section aria-labelledby="products" class="mb-8 grid gap-4 {{ $canCatalogue && $canMoney ? 'lg:grid-cols-2' : '' }}">
+                    @if ($canCatalogue)
+                        <div class="adm-card p-4 shadow-sm">
+                            <h2 id="products" class="font-semibold">Top-selling products</h2>
+                            <p class="text-xs text-gray-500 mb-2">Top 5 by units sold, {{ strtolower($period->title()) }}.</p>
+                            @isset($chartErrors['best'])
+                                <x-admin.chart-error what="The top-sellers list" />
+                            @else
+                                <x-admin.product-rank :show-revenue="$canMoney" :rows="collect($bestSellers)->map(fn ($r) => ['name' => $r->name.($r->deleted ? ' (removed)' : ''), 'href' => $r->deleted ? null : route('admin.products.edit', $r->product_id), 'image' => $r->image, 'units' => $r->units, 'revenue' => $r->revenue])->all()" />
+                            @endisset
+                        </div>
+                    @endif
+                    @if ($canMoney)
+                        <div class="adm-card p-4 shadow-sm">
+                            <h2 class="font-semibold">Revenue by category · {{ $period->title() }}</h2>
+                            <p class="text-xs text-gray-500 mb-3">Item totals without delivery, top 8 categories. Categories are a single level.</p>
+                            @isset($chartErrors['category'])
+                                <x-admin.chart-error what="The category chart" />
+                            @else
+                                @php $catTotal = array_sum(array_column($categorySales, 'revenue')); @endphp
+                                <x-admin.bar-list kind="money" empty="No sales in this period." :items="collect($categorySales)->map(fn ($c) => ['label' => $c['name'], 'value' => $c['revenue'], 'note' => $c['units'].' units · '.($catTotal > 0 ? round($c['revenue'] / $catTotal * 100) : 0).'%', 'color' => 'bg-brand'])->all()" />
+                            @endisset
+                        </div>
+                    @endif
+                </section>
+            @endif
+        </div>
+    @endif
+
+    @if ($canOrders)
         <section aria-labelledby="actions-title" class="mb-8">
             <h2 id="actions-title" class="{{ $section }}">Needs attention</h2>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
@@ -92,102 +210,10 @@
         </section>
     @endif
 
-    @if ($canMoney || $canOrders)
-        {{-- Charts reload with the period/grouping links; this wrapper shows a loading state until the new page arrives. --}}
-        <div class="relative" x-data="{ loading: false }" :aria-busy="loading"
-             @click.window="if ($event.target.closest('[data-dash-nav]') && !($event.ctrlKey || $event.metaKey || $event.shiftKey || $event.altKey) && $event.button === 0) loading = true"
-             @pageshow.window="loading = false">
-            <div x-show="loading" style="display: none" role="status" class="absolute inset-0 z-20 grid place-items-center rounded-2xl bg-white/70">
-                <span class="adm-badge adm-badge-ink">Loading charts…</span>
-            </div>
-
-        <section aria-labelledby="analytics" class="mb-8">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-                <h2 id="analytics" class="text-sm font-semibold uppercase tracking-wide text-gray-500">Trends · {{ $period->title() }}</h2>
-                <p class="text-xs text-gray-500">{{ $period->from->format('j M Y') }} to {{ $period->to->format('j M Y, H:i') }} ({{ $timezone }})</p>
-            </div>
-            <div class="grid lg:grid-cols-2 gap-4">
-                @if ($canMoney)
-                    <div class="adm-card p-4">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                                <h3 class="font-semibold">Revenue</h3>
-                                <p class="font-bold tabular-nums">{{ Money::format($periodTotals['now']['revenue']) }}</p>
-                                <x-admin.change :value="$periodTotals['revenue_change']" :against="$periodAgainst" />
-                            </div>
-                            @if (count($period->allowedGroups()) > 1)
-                                <nav aria-label="Revenue grouping" class="flex gap-1">
-                                    @foreach ($period->allowedGroups() as $g)
-                                        <a href="{{ route('admin.dashboard', ['period' => $period->key, 'group' => $g]) }}" data-dash-nav @if ($trendRange->bucket === $g) aria-current="true" @endif
-                                           class="adm-btn adm-btn-sm {{ $trendRange->bucket === $g ? 'adm-btn-primary' : 'adm-btn-secondary' }}">{{ \App\Support\Dashboard\DateRange::GROUP_LABELS[$g] }}</a>
-                                    @endforeach
-                                </nav>
-                            @endif
-                        </div>
-                        <div class="mt-3">
-                            @isset($chartErrors['trend'])
-                                <x-admin.chart-error what="The revenue chart" />
-                            @else
-                                <x-admin.line-chart :series="$trendPoints('revenue')" kind="money" color="#E31E3F" :title="'Revenue, '.$period->title().', '.strtolower(\App\Support\Dashboard\DateRange::GROUP_LABELS[$trendRange->bucket])" :note="$isWeek ? 'Weeks start on '.[0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday'][(int) config('sportfit.week_starts_on', 0)].'; the first week may be partial.' : ($trendRange->bucket === 'month' ? 'The first and last months may be partial.' : null)" />
-                            @endisset
-                        </div>
-                    </div>
-                @endif
-                <div class="adm-card p-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h3 class="font-semibold">Orders</h3>
-                            <p class="font-bold tabular-nums">{{ number_format($periodTotals['now']['orders']) }}</p>
-                            <x-admin.change :value="$periodTotals['orders_change']" :against="$periodAgainst" />
-                        </div>
-                        <span class="text-xs text-gray-500">{{ \App\Support\Dashboard\DateRange::GROUP_LABELS[$trendRange->bucket] }}</span>
-                    </div>
-                    <div class="mt-3">
-                        @isset($chartErrors['trend'])
-                            <x-admin.chart-error what="The orders chart" />
-                        @else
-                            <x-admin.line-chart :series="$trendPoints('orders')" kind="count" color="#0B0B0C" :title="'Orders, '.$period->title().', '.strtolower(\App\Support\Dashboard\DateRange::GROUP_LABELS[$trendRange->bucket])" />
-                        @endisset
-                    </div>
-                </div>
-            </div>
-            @if ($canMoney)
-                <p class="mt-2 text-xs text-gray-500">Average order value in this period: <strong>{{ $periodTotals['now']['aov'] === null ? 'not available (no orders)' : Money::format($periodTotals['now']['aov']) }}</strong>. Revenue counts confirmed, processing, shipped and delivered orders, delivery included.</p>
-            @endif
-        </section>
-
-        <section aria-labelledby="mix" class="mb-8 grid lg:grid-cols-2 gap-4">
-            @if ($canOrders)
-                <div class="adm-card p-4">
-                    <h2 id="mix" class="font-semibold">Order status · {{ $period->title() }}</h2>
-                    <p class="text-xs text-gray-500 mb-3">All orders placed in the period, including cancelled and unpaid.</p>
-                    @isset($chartErrors['status'])
-                        <x-admin.chart-error what="The status chart" />
-                    @else
-                        <x-admin.donut-chart title="Orders by status" empty="No orders placed in this period." :items="collect($statusMix)->map(fn ($n, $s) => ['label' => OrderStatus::from($s)->label(), 'value' => $n, 'color' => $statusHex[$s]])->values()->all()" />
-                    @endisset
-                </div>
-            @endif
-            @if ($canMoney)
-                <div class="adm-card p-4">
-                    <h2 class="font-semibold">Revenue by category · {{ $period->title() }}</h2>
-                    <p class="text-xs text-gray-500 mb-3">Item totals without delivery, top 8 categories.</p>
-                    @isset($chartErrors['category'])
-                        <x-admin.chart-error what="The category chart" />
-                    @else
-                        @php $catTotal = array_sum(array_column($categorySales, 'revenue')); @endphp
-                        <x-admin.bar-list kind="money" empty="No sales in this period." :items="collect($categorySales)->map(fn ($c) => ['label' => $c['name'], 'value' => $c['revenue'], 'note' => $c['units'].' units · '.($catTotal > 0 ? round($c['revenue'] / $catTotal * 100) : 0).'%', 'color' => 'bg-brand'])->all()" />
-                    @endisset
-                </div>
-            @endif
-        </section>
-        </div>
-    @endif
-
     @if ($canCatalogue)
         <section aria-labelledby="inventory" class="mb-8">
             <h2 id="inventory" class="{{ $section }}">Inventory · {{ $period->title() }}</h2>
-            <div class="grid lg:grid-cols-3 gap-4">
+            <div class="grid lg:grid-cols-2 gap-4">
                 <div class="adm-card p-4">
                     <h3 class="font-semibold">Stock alerts</h3>
                     <p class="text-xs text-gray-500 mb-2">Available = stock minus reserved.</p>
@@ -207,16 +233,6 @@
                         </ul>
                     @endif
                     <p class="mt-3 text-xs text-gray-400">Stock value is not shown: products have no cost price recorded.</p>
-                </div>
-
-                <div class="adm-card p-4">
-                    <h3 class="font-semibold">Best sellers</h3>
-                    <p class="text-xs text-gray-500 mb-3">Top 5 by units sold, {{ strtolower($period->title()) }}.</p>
-                    @isset($chartErrors['best'])
-                        <x-admin.chart-error what="The best-sellers chart" />
-                    @else
-                        <x-admin.bar-list kind="count" empty="No sales in this period." :items="collect($bestSellers)->map(fn ($row) => ['label' => $row->name.($row->deleted ? ' (removed)' : ''), 'href' => $row->deleted ? null : route('admin.products.edit', $row->product_id), 'value' => $row->units, 'note' => $canMoney ? Money::format($row->revenue, false).' KWD' : null, 'color' => 'bg-ink'])->all()" />
-                    @endisset
                 </div>
 
                 <div class="adm-card p-4">

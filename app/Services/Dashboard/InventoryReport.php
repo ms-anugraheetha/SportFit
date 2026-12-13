@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Support\Dashboard\DateRange;
 
 /**
@@ -42,7 +43,12 @@ class InventoryReport
 
         $products = Product::withTrashed()->whereIn('id', $rows->pluck('product_id'))->get(['id', 'name', 'deleted_at'])->keyBy('id');
 
+        // One query for all thumbnails: the primary image first, otherwise the first by sort order.
+        $images = ProductImage::query()->whereIn('product_id', $rows->pluck('product_id'))
+            ->orderByDesc('is_primary')->orderBy('sort_order')->get()->unique('product_id')->keyBy('product_id');
+
         return $rows->map(fn ($r) => (object) [
+            'image' => isset($images[$r->product_id]) ? $images[$r->product_id]->url : null,
             'product_id' => (int) $r->product_id,
             'name' => $products[$r->product_id]->name ?? $r->name,
             'units' => (int) $r->units,

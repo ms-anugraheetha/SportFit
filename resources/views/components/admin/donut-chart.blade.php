@@ -13,7 +13,7 @@
     @if ($total <= 0)
         <p class="py-8 text-center text-sm text-gray-500">{{ $empty }}</p>
     @else
-        <div class="flex flex-col items-center gap-5 sm:flex-row">
+        <div class="flex flex-col items-center gap-4">
             <svg viewBox="0 0 42 42" role="img" aria-label="{{ $title }}. Total {{ number_format($total) }} {{ $centreLabel }}." class="size-44 shrink-0">
                 <circle cx="21" cy="21" r="{{ $r }}" fill="none" stroke="#F2F0EE" stroke-width="6" />
                 @foreach ($items as $it)

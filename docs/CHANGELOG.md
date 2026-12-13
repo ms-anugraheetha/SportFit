@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 (dashboard visual pass, not committed)
+
+- Layout now follows the agreed hierarchy: KPI cards, then the revenue-and-orders chart beside order status, then top-selling products beside revenue by category, then Needs attention, inventory, customers, activity. Needs attention moved below the charts; nothing was removed.
+- `x-admin.line-chart` is now a multi-series chart: revenue as an area line on the left axis, orders as a second line on its own right axis, an optional dashed previous-period revenue line, a legend, and a tooltip that lists every series. Previous period is drawn for hourly and daily views only (it lines up bucket by bucket); weekly and monthly views say so.
+- Top sellers are a ranked list with the product's primary thumbnail (one extra query for all thumbnails), units sold, revenue (Owner only) and a bar relative to the best seller. New `x-admin.product-rank`. Revenue by category keeps the bar list with each category's share.
+- KPI cards have a fixed minimum height and a soft shadow; the donut stacks its legend below so it fits a one-third column.
+- Accent colour is the existing SportFit brand red, not a new orange; categories are single-level (no parent column), so there is no nesting to aggregate; admin stays English-only (locked decision). No schema change.
+- Tests added to `DashboardTest` (previous window, overlay by grouping, thumbnails, section order). Not run by me.
+
 ## 2026-12-13 (dashboard charts, not committed)
 
 - Charts are server-rendered inline SVG plus a little Alpine; no chart library or other dependency was added. Data comes from the existing `SalesReport` / `InventoryReport` query classes, so every chart follows the same revenue rules and the same period filter as the figures above it.

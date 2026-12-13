@@ -101,6 +101,12 @@ final class DateRange
         return new self($this->from, $this->to, $this->prevFrom, $this->prevTo, $group, $this->key);
     }
 
+    /** The equivalent earlier window as a range of its own (same grouping), for overlaying previous-period charts. */
+    public function previous(): self
+    {
+        return new self($this->prevFrom, $this->prevTo, $this->prevFrom, $this->prevTo, $this->bucket, $this->key);
+    }
+
     private static function weekStart(): int
     {
         return (int) config('sportfit.week_starts_on', 0);

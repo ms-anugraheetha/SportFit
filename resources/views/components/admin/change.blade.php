@@ -1,7 +1,7 @@
-@props(['value' => null, 'against' => ''])
+@props(['value' => null, 'against' => '', 'align' => 'end'])
 @php($up = $value !== null && $value > 0)
 @php($down = $value !== null && $value < 0)
-<span class="flex items-center justify-end gap-1 text-xs {{ $up ? 'text-green-700' : ($down ? 'text-brand-dark' : 'text-gray-500') }}">
+<span class="flex items-center {{ $align === 'start' ? 'justify-start' : 'justify-end' }} gap-1 text-xs {{ $up ? 'text-green-700' : ($down ? 'text-brand-dark' : 'text-gray-500') }}">
     @if ($value === null)
         <span>No earlier figure to compare</span>
     @else

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
 use App\Services\Dashboard\ActionCenter;
 use App\Services\Dashboard\CustomerReport;
@@ -399,7 +400,7 @@ class DashboardTest extends AdminTestCase
 
         $page->assertSee('Weekly');
         $page->assertSee('Weeks start on Sunday', false);
-        $page->assertSee('Revenue, 30 days, weekly', false);
+        $page->assertSee('Revenue and orders, 30 days, weekly', false);
         $page->assertSee('Orders by status', false);
         $page->assertSee('Revenue by category');
         $page->assertSee('Spin bike');
@@ -430,8 +431,7 @@ class DashboardTest extends AdminTestCase
 
         $this->actingAs($this->staff(Role::Owner))->get('/admin')
             ->assertOk()
-            ->assertSee('The revenue chart could not be loaded')
-            ->assertSee('The orders chart could not be loaded')
+            ->assertSee('The trend chart could not be loaded')
             ->assertSee('Try again')
             ->assertSee('Revenue today')
             ->assertSee('Order status');
@@ -444,12 +444,78 @@ class DashboardTest extends AdminTestCase
         $this->actingAs($this->staff(Role::OrderStaff))->get('/admin')->assertOk()
             ->assertSee('Order status')
             ->assertDontSee('Revenue by category')
-            ->assertDontSee('Weekly')
-            ->assertDontSee('Axis in KWD');
+            ->assertDontSee('Revenue and orders')   // order staff get an orders-only chart
+            ->assertDontSee('Money axis in KWD');
 
         $this->actingAs($this->staff(Role::ProductManager))->get('/admin')->assertOk()
-            ->assertSee('Best sellers')
+            ->assertSee('Top-selling products')
             ->assertDontSee('Order status')
             ->assertDontSee('Revenue by category');
+    }
+
+    // ---- Premium layout: previous-period overlay, thumbnails, section order -------------------------------------
+
+    public function test_previous_window_is_a_range_of_its_own_and_adds_up_to_the_previous_totals(): void
+    {
+        $this->order('confirmed', 1000, '2026-12-15 10:00');
+        $this->order('delivered', 2500, '2026-11-20 10:00');   // 25 days ago: inside the current 30 days
+        $this->order('shipped', 4000, '2026-11-10 10:00');     // 35 days ago: inside the previous 30 days
+        $this->order('cancelled', 9000, '2026-11-12 10:00');   // never counted
+
+        foreach (['today', '7d', '30d'] as $key) {
+            $range = DateRange::forPeriod($key);
+            $prev = $range->previous();
+
+            $this->assertEquals($range->prevFrom, $prev->from);
+            $this->assertEquals($range->prevTo, $prev->to);
+            $this->assertCount(count($range->bucketKeys()), $prev->bucketKeys(), "$key overlay lines up bucket for bucket");
+            $this->assertSame(
+                $this->sales()->totals($range, true)['revenue'],
+                array_sum(array_column($this->sales()->trend($prev), 'revenue')),
+                "$key previous trend equals previous totals"
+            );
+        }
+
+        $this->assertSame(4000, $this->sales()->totals(DateRange::forPeriod('30d'), true)['revenue']);
+    }
+
+    public function test_previous_period_line_is_drawn_for_daily_views_only(): void
+    {
+        $owner = $this->staff(Role::Owner);
+        $this->order('confirmed', 1000, '2026-12-15 10:00');
+
+        $this->actingAs($owner)->get('/admin?period=30d&group=day')->assertOk()->assertSee('Previous period');
+        $this->actingAs($owner)->get('/admin?period=today')->assertOk()->assertSee('Previous period');
+        $this->actingAs($owner)->get('/admin?period=30d&group=week')->assertOk()->assertDontSee('Previous period');
+        $this->actingAs($owner)->get('/admin?period=12m&group=month')->assertOk()->assertDontSee('Previous period');
+    }
+
+    public function test_top_sellers_show_the_primary_thumbnail_without_extra_queries_per_product(): void
+    {
+        $category = $this->category('Cardio');
+        $bike = $this->product('Spin bike', $category);
+        $rower = $this->product('Rower', $category);
+        $this->order('confirmed', 9000, '2026-12-15 10:00', [[$bike, 2, 9000]]);
+        $this->order('confirmed', 4000, '2026-12-15 11:00', [[$rower, 1, 4000]]);
+
+        ProductImage::create(['product_id' => $bike->id, 'image' => 'products/second.jpg', 'is_primary' => false, 'sort_order' => 0]);
+        ProductImage::create(['product_id' => $bike->id, 'image' => 'products/bike-main.jpg', 'is_primary' => true, 'sort_order' => 5]);
+
+        $best = app(InventoryReport::class)->bestSellers(DateRange::forPeriod('30d'));
+        $this->assertStringContainsString('products/bike-main.jpg', (string) $best[0]->image);
+        $this->assertNull($best[1]->image, 'no image: the page shows a placeholder');
+
+        $this->actingAs($this->staff(Role::Owner))->get('/admin')->assertOk()
+            ->assertSee('products/bike-main.jpg', false)
+            ->assertSee('Spin bike')
+            ->assertSee('KWD 9.000');
+    }
+
+    public function test_sections_follow_the_agreed_hierarchy(): void
+    {
+        $this->order('confirmed', 1000);
+
+        $this->actingAs($this->staff(Role::Owner))->get('/admin')->assertOk()
+            ->assertSeeInOrder(['Revenue today', 'Orders today', 'Order status', 'Top-selling products', 'Revenue by category', 'Needs attention', 'Stock alerts']);
     }
 }
