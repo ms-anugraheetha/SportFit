@@ -5,7 +5,8 @@
 - Renamed from Rasova; tax removed from code, migrations and schema.
 - Product list (filter, search, sort, pagination), product page with variants, cart, login/register/profile (Laravel Breeze).
 - Step 3 storefront (code written, awaiting local run): homepage + banner admin, guest/user cart with merge, product page picker, store layout. Needs `migrate:fresh --seed`.
-- Implemented, automated tests pending your run, manual check pending: variations can be entered on the New product form; temporary category pictures on the homepage (until real photos are uploaded).
+- Production boot fixes (branch sportfit-prod-boot): written, NOT built or run. The boot blockers (secrets in image, healthcheck, scheduler, first Owner, migrations) now have code; the first staging deploy is the test. See docs/DEPLOYMENT.md. `CreateOwnerCommandTest` not run yet.
+- Verified by tests (2026-12-13 run passed): variations can be entered on the New product form; temporary category pictures on the homepage (until real photos are uploaded).
 - Step 2 admin panel (code written, awaiting local run and tests): categories, products, variation attributes, variations with SKU/price/stock, image upload with limit, low-stock/out-of-stock markers, English+Arabic fields, trigram search, demo seeder. Needs a local `migrate:fresh --seed` and `storage:link`.
 - Step 1 foundation: KWD in fils with 3 decimals; COD default; roles and gates; /en and /ar with RTL and a language switch; admin area is English-only. Needs a local `migrate:fresh` (baseline migrations changed).
 

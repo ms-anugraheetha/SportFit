@@ -1,10 +1,27 @@
 #!/bin/sh
+# Container start.
+#   web                      nginx + php-fpm (what customers hit)
+#   anything else            run as given, e.g. "php artisan queue:work" or "php artisan schedule:work"
+# RUN_MIGRATIONS=true runs "migrate --force" once at start; set it on the web service ONLY.
 set -e
+cd /var/www
 
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+# Run PHP as www-data when started as root, so logs and caches are not root-owned.
+if [ "$(id -u)" = "0" ]; then AS="su-exec www-data"; else AS=""; fi
 
-php artisan migrate --force
+$AS php artisan config:cache
+$AS php artisan view:cache
+# Route caching is an optimisation; if it ever fails, start uncached rather than not at all.
+$AS php artisan route:cache || echo "WARNING: route:cache failed; continuing without the route cache"
 
-exec "$@"
+if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+    $AS php artisan migrate --force
+fi
+
+if [ "$1" = "web" ]; then
+    export PORT="${PORT:-80}"
+    envsubst '${PORT}' < /etc/nginx/web.conf.template > /etc/nginx/http.d/default.conf
+    exec supervisord -c /etc/supervisord.conf
+fi
+
+exec $AS "$@"

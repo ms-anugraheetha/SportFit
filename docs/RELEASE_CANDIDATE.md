@@ -40,6 +40,8 @@ Why "NOT run": the assistant's sandbox has no PHP or Docker. Only the Vite build
 - Query counts (N+1) were not measured with a profiler; the product-card wishlist lookup is scoped once per request.
 
 ## Deployment blockers
+(Update 2026-12-13: the boot path was rewritten on branch sportfit-prod-boot: single web image, scheduler service, first-Owner command, migrations once per deploy, healthcheck fixed. Written but not built or run; see docs/DEPLOYMENT.md.)
+
 1. Payment provider chosen, driver written, sandbox-tested; webhook URL registered.
 2. Hosting decided; scheduler (`schedule:run`) and queue worker running; production `.env` set (APP_DEBUG=false, APP_KEY, DB, mail provider, R2 keys, `PRODUCT_IMAGE_DISK`).
 3. Business content: Kuwait area fees, support pages, footer contact details, invoice layout, Arabic review, real photos.

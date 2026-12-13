@@ -14,12 +14,18 @@ RUN npm run build
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+# No artisan file exists in this stage, so skip composer's post-install scripts (package discovery runs at boot);
+# the PHP extensions live in the final image, so platform checks are skipped here.
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
-# ---- Production image ----
+# ---- Production image: nginx + php-fpm in one container (role "web"), or any artisan command ----
 FROM php:8.4-fpm-alpine
 
 RUN apk add --no-cache \
+    nginx \
+    supervisor \
+    gettext \
+    su-exec \
     postgresql-dev \
     libzip-dev \
     libpng-dev \
@@ -34,16 +40,21 @@ COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
 WORKDIR /var/www
 
+# App code first, then the freshly built vendor/ and public/build, so a stale local copy can never win.
+COPY . .
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
-COPY . .
 
-RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && rm -f /etc/nginx/http.d/default.conf
 
+COPY docker/nginx/web.conf.template /etc/nginx/web.conf.template
+COPY docker/supervisord.conf /etc/supervisord.conf
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-EXPOSE 9000
+# The web role listens on $PORT (Railway sets it; default 80).
+EXPOSE 80
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["php-fpm"]
+CMD ["web"]

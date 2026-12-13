@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-13 (production boot fixes, branch sportfit-prod-boot; nothing built or run yet)
+
+- `.dockerignore` now excludes `.env`, `.env.*`, tests and local caches, so a local build can no longer copy dev secrets into the image.
+- `Dockerfile.prod`: one image runs nginx + php-fpm (role `web`) or any artisan command; the vendor stage no longer runs composer scripts that need `artisan` (`--no-scripts --ignore-platform-reqs`); the freshly built `vendor/` and `public/build` are copied after the app code so stale local copies cannot win.
+- `docker/entrypoint.sh`: runs as `www-data`; migrates only when `RUN_MIGRATIONS=true` (web service only, no longer on every container including the worker); route caching falls back to uncached instead of crashing the container.
+- Removed the broken `php artisan health:check` (the command never existed); the web container is checked on `/up`.
+- `docker-compose.prod.yml`: services web, worker, scheduler (new; nothing ran `schedule:run` in production before) and postgres; uploads volume until R2; separate nginx service and `app_public` volume removed.
+- `railway.toml`: no `startCommand` (php-fpm alone cannot answer Railway's HTTP health check); worker and scheduler start commands documented.
+- New `php artisan sportfit:create-owner` (prompt-only, refuses when an Owner exists) so production has a way to create the first Owner. Test: `CreateOwnerCommandTest`, not run yet.
+- New `docs/DEPLOYMENT.md`.
+
 ## 2026-12-13 (footer logo, not committed)
 
 - The storefront footer shows the SportFit logo image instead of the SPORTFIT text.
