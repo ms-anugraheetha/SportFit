@@ -10,6 +10,7 @@
 - `railway.toml`: no `startCommand` (php-fpm alone cannot answer Railway's HTTP health check); worker and scheduler start commands documented.
 - New `php artisan sportfit:create-owner` (prompt-only, refuses when an Owner exists) so production has a way to create the first Owner. Test: `CreateOwnerCommandTest`, not run yet.
 - New `docs/DEPLOYMENT.md`.
+- Smoke test found and fixed: nginx failed to start with a duplicate `gzip_vary` (Alpine's default config already sets it); the gzip settings now live inside the `server` block.
 
 ## 2026-12-13 (footer logo, not committed)
 
