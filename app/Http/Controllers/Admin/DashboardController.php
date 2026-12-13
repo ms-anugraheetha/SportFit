@@ -67,7 +67,6 @@ class DashboardController extends Controller
             }
         }
         if ($canMoney) {
-            $data['collectedMonth'] = $sales->collected(DateRange::toDate('month'));
             $data['categorySales'] = $guard('category', fn () => $sales->categorySales($period), []);
         }
         if ($canOrders) {

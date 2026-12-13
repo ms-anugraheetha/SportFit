@@ -29,10 +29,6 @@
                 @endforeach
                 <x-admin.metric label="Average order value (month)" :value="$toDate['month']['now']['aov'] === null ? '—' : Money::format($toDate['month']['now']['aov'])" :change="$toDate['month']['aov_change']" against="vs last month so far" />
             </div>
-            <p class="mt-2 text-xs text-gray-500">
-                Revenue = order totals including delivery, for Confirmed, Processing, Shipped and Delivered orders, by the day the order was placed ({{ $timezone }}). Cancelled and unpaid online orders are excluded. Refunds are not recorded in the system, so they are not subtracted.
-                Cash and online payments received this month: <strong>{{ Money::format($collectedMonth) }}</strong>.
-            </p>
         </section>
     @endif
 
@@ -115,9 +111,6 @@
                                 <x-admin.line-chart :labels="$labels" :tips="$tips" :series="$series" :note="$groupNote" :title="($canMoney ? 'Revenue and orders, ' : 'Orders, ').$period->title().', '.strtolower(\App\Support\Dashboard\DateRange::GROUP_LABELS[$trendRange->bucket])" />
                             @endisset
                         </div>
-                        @if ($canMoney)
-                            <p class="mt-3 border-t border-ink/5 pt-3 text-xs text-gray-500">Average order value in this period: <strong>{{ $periodTotals['now']['aov'] === null ? 'not available (no orders)' : Money::format($periodTotals['now']['aov']) }}</strong>. Revenue counts confirmed, processing, shipped and delivered orders, delivery included.</p>
-                        @endif
                     </div>
 
                     @if ($canOrders)
@@ -232,7 +225,6 @@
                             @foreach ($stock['low_products'] as $p)<li class="flex items-center justify-between gap-3 py-1.5"><a class="adm-link truncate" href="{{ route('admin.products.edit', $p->id) }}">{{ $p->name }}</a><span class="text-gray-500 whitespace-nowrap">{{ $p->lowest_available }} left</span></li>@endforeach
                         </ul>
                     @endif
-                    <p class="mt-3 text-xs text-gray-400">Stock value is not shown: products have no cost price recorded.</p>
                 </div>
 
                 <div class="adm-card p-4">
