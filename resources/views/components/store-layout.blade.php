@@ -137,7 +137,7 @@
         <footer class="bg-ink text-gray-300 mt-12 md:mt-16">
             <div class="max-w-7xl mx-auto px-4 py-10 md:py-12 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 text-sm">
                 <div class="col-span-2 lg:col-span-1">
-                    <div class="text-2xl font-black tracking-tight"><span class="text-brand">SPORT</span><span class="text-white">FIT</span></div>
+                    <img src="{{ asset('images/sportfit-logo.svg') }}" alt="{{ config('app.name') }}" class="h-14 md:h-16 w-auto -ms-1">
                     <p class="mt-3 text-gray-400 leading-relaxed">{{ __('Premium fitness equipment') }}</p>
                 </div>
                 <div>

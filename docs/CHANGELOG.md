@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-13 (footer logo, not committed)
+
+- The storefront footer shows the SportFit logo image instead of the SPORTFIT text.
+
+## 2026-12-13 (temporary category pictures, not committed)
+
+- Homepage category cards show a bundled temporary picture in the style of the approved design (illustrated equipment on warm grey: treadmill, rack, dumbbells, mat, kettlebell, bench, machines) at `public/images/categories/<slug>.svg` (`default.svg` for any other category) until a photo is uploaded in admin; uploaded photos keep the white-text overlay. An uploaded photo always wins. No upload flow change. Test: `CategoryPlaceholderImageTest`. Not run by me.
+
+## 2026-12-13 (variations on the New product form, not committed)
+
+- The New product page now has a Variations section: one or more rows, each with a value per attribute (Weight, Colour, ...), SKU, price (KWD), stock, low-stock alert and Active. "Add another variation" adds rows; a completely blank row is ignored. Everything is validated first and saved in one transaction with the product, so a bad row saves nothing. Editing a saved product is unchanged.
+- The shared rules live in `App\Support\VariantFields`, used by both this form and the existing variation form on the edit page. `_variant_fields` takes a `$base`/`$row` so the same fields serve both.
+- Tests: `ProductCreateVariationsTest`. Not run by me.
+
 ## 2026-12-13 (dashboard visual pass, not committed)
 
 - Layout now follows the agreed hierarchy: KPI cards, then the revenue-and-orders chart beside order status, then top-selling products beside revenue by category, then Needs attention, inventory, customers, activity. Needs attention moved below the charts; nothing was removed.

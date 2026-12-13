@@ -26,7 +26,7 @@
     </div>
 </div>
 <div class="mt-4">
-    <label class="adm-label" for="image">Image <span class="text-gray-400">(shown on the homepage category cards; JPG, PNG or WebP, up to 2 MB)</span></label>
+    <label class="adm-label" for="image">Image <span class="text-gray-400">(shown on the homepage category cards; JPG, PNG or WebP, up to 2 MB). Until you upload one, a temporary picture is shown.</span></label>
     @if ($category->image_url)
         <img src="{{ $category->image_url }}" alt="" class="mt-2 h-24 rounded border">
         <label class="mt-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="remove_image" value="1" class="adm-check"> Remove the current image</label>

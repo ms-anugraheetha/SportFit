@@ -68,11 +68,10 @@
                 @foreach ($categories->take(6) as $category)
                     <a href="{{ route('products.index', ['category' => $category->slug]) }}"
                        class="group relative shrink-0 snap-start w-[68%] sm:w-[45%] md:w-auto aspect-[4/3] rounded-lg bg-sand overflow-hidden flex items-end p-4 md:p-5 hover:shadow-lg transition">
-                        @if ($category->image_url)
-                            <img src="{{ $category->image_url }}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition">
-                            <span class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></span>
-                        @endif
-                        <span class="relative heading-display text-lg {{ $category->image_url ? 'text-white' : 'text-ink' }}">{{ $category->localized('name') }}</span>
+                        @php $photo = (bool) $category->image_url; @endphp
+                        <img src="{{ $category->display_image_url }}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition">
+                        @if ($photo)<span class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></span>@endif
+                        <span class="relative heading-display text-lg {{ $photo ? 'text-white' : 'text-ink' }}">{{ $category->localized('name') }}</span>
                         <span class="relative ms-auto text-brand" aria-hidden="true"><x-icon name="arrow" class="w-5 h-5 rtl:rotate-180" /></span>
                     </a>
                 @endforeach

@@ -32,4 +32,19 @@ class Category extends Model
             ? \Illuminate\Support\Facades\Storage::disk(config('sportfit.images.disk'))->url($this->image)
             : null;
     }
+
+    /**
+     * Image for the storefront cards: the uploaded photo, or a bundled temporary picture
+     * (public/images/categories/<slug>.svg, else default.svg) until one is uploaded.
+     */
+    public function getDisplayImageUrlAttribute(): string
+    {
+        if ($this->image_url) {
+            return $this->image_url;
+        }
+
+        $name = $this->slug && is_file(public_path("images/categories/{$this->slug}.svg")) ? $this->slug : 'default';
+
+        return asset("images/categories/{$name}.svg");
+    }
 }
