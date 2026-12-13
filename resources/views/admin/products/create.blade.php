@@ -3,5 +3,5 @@
     <form method="POST" action="{{ route('admin.products.store') }}" class="adm-card p-5 md:p-6">
         @include('admin.products._form')
     </form>
-    <p class="text-sm text-gray-500 mt-3">You can add variations (price, SKU, stock) and images after saving.</p>
+    <p class="text-sm text-gray-500 mt-3">You can add images after saving the product.</p>
 </x-admin-layout>

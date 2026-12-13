@@ -4,12 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Models\ProductAttributeValue;
 use App\Models\ProductVariant;
-use App\Support\Money;
+use App\Support\VariantFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -51,14 +49,7 @@ class VariantController extends Controller
 
     private function validated(Request $request, ?ProductVariant $variant = null): array
     {
-        $validated = $request->validate([
-            'sku' => ['nullable', 'string', 'max:120', Rule::unique('product_variants', 'sku')->ignore($variant?->id)],
-            'price' => ['required', 'numeric', 'min:0', 'max:999999.999', 'regex:/^\d+(\.\d{1,3})?$/'],
-            'stock_quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-            'values' => ['nullable', 'array'],
-            'values.*' => ['nullable', 'integer', Rule::exists('product_attribute_values', 'id')],
-        ]);
+        $validated = $request->validate(VariantFields::rules('', $variant?->id));
 
         if ($variant && (int) $validated['stock_quantity'] < $variant->reserved_quantity) {
             throw ValidationException::withMessages([
@@ -66,19 +57,9 @@ class VariantController extends Controller
             ]);
         }
 
-        $valueIds = array_values(array_filter($validated['values'] ?? []));
-
-        $attributeIds = ProductAttributeValue::whereIn('id', $valueIds)->pluck('product_attribute_id');
-        if ($attributeIds->count() !== $attributeIds->unique()->count()) {
-            throw ValidationException::withMessages(['values' => 'Choose only one value per attribute.']);
-        }
-
-        return [[
-            'sku' => $validated['sku'] ?? null,
-            'price_minor' => Money::toMinor($validated['price']),
-            'stock_quantity' => (int) $validated['stock_quantity'],
-            'low_stock_threshold' => $validated['low_stock_threshold'] ?? 5,
-            'is_active' => $request->boolean('is_active'),
-        ], $valueIds];
+        return [
+            VariantFields::columns($validated, $request->boolean('is_active')),
+            VariantFields::valueIds($validated['values'] ?? []),
+        ];
     }
 }

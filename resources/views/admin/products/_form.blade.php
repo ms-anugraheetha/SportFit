@@ -97,6 +97,10 @@
     <button type="button" class="adm-btn adm-btn-secondary mt-3" @click="add()" :disabled="rows.length >= 30">Add detail</button>
 </fieldset>
 
+@unless ($product->exists)
+    @include('admin.products._new_variants')
+@endunless
+
 <div class="mt-6 flex gap-3">
     <button type="submit" class="adm-btn adm-btn-primary">Save product</button>
     <a href="{{ route('admin.products.index') }}" class="adm-btn text-gray-600 hover:text-ink">Back to products</a>

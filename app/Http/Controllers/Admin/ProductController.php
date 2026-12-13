@@ -9,6 +9,7 @@ use App\Models\ProductAttribute;
 use App\Models\ProductSpec;
 use App\Models\Setting;
 use App\Support\Slug;
+use App\Support\VariantFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,7 @@ class ProductController extends Controller
             'product' => new Product(['is_available' => true]),
             'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
             'specNames' => $this->specNames(),
+            'attributes' => $this->attributes(),
         ]);
     }
 
@@ -58,16 +60,21 @@ class ProductController extends Controller
     {
         $data = $this->validated($request);
         $data['slug'] = Slug::unique(Product::class, ($data['slug'] ?? null) ?: $data['name']);
+        $variants = $this->variantRows($request);   // validated before anything is saved
 
-        $product = DB::transaction(function () use ($data, $request) {
+        $product = DB::transaction(function () use ($data, $request, $variants) {
             $product = Product::create($data);
             $this->syncSpecs($product, $request);
+
+            foreach ($variants as ['columns' => $columns, 'values' => $valueIds]) {
+                $product->variants()->create($columns)->attributeValues()->sync($valueIds);
+            }
 
             return $product;
         });
 
         return redirect()->route('admin.products.edit', $product)
-            ->with('success', 'Product created. Add variations and images below.');
+            ->with('success', $variants ? 'Product created. Add images below.' : 'Product created. Add variations and images below.');
     }
 
     public function edit(Product $product): View
@@ -78,7 +85,7 @@ class ProductController extends Controller
             'product' => $product,
             'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
             'specNames' => $this->specNames(),
-            'attributes' => ProductAttribute::with('values')->orderBy('sort_order')->orderBy('name')->get(),
+            'attributes' => $this->attributes(),
             'maxImages' => (int) Setting::get('max_product_images', config('sportfit.images.max_per_product')),
         ]);
     }
@@ -101,6 +108,45 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('admin.products.index')->with('success', 'Product deleted.');
+    }
+
+    private function attributes()
+    {
+        return ProductAttribute::with('values')->orderBy('sort_order')->orderBy('name')->get();
+    }
+
+    /**
+     * Variation rows from the New product form: [['columns' => db columns, 'values' => attribute value ids], ...].
+     * A row left completely blank is skipped; a half-filled one is a validation error. Nothing is saved here.
+     */
+    private function variantRows(Request $request): array
+    {
+        $raw = $request->input('variants', []);
+        $rows = collect(is_array($raw) ? $raw : [])
+            ->filter(fn ($row) => is_array($row))
+            ->reject(fn ($row) => trim((string) ($row['price'] ?? '')) === ''
+                && trim((string) ($row['sku'] ?? '')) === ''
+                && in_array(trim((string) ($row['stock_quantity'] ?? '')), ['', '0'], true)
+                && array_filter((array) ($row['values'] ?? [])) === [])
+            ->values()->all();
+
+        $request->merge(['variants' => $rows]);   // re-indexed, so error keys match the rows shown again
+        $validated = $request->validate(['variants' => ['array', 'max:50']] + VariantFields::rules('variants.*.'))['variants'] ?? [];
+
+        $skus = array_filter(array_column($validated, 'sku'));
+        if (count($skus) !== count(array_unique($skus))) {
+            throw ValidationException::withMessages(['variants' => 'Each variation needs its own SKU.']);
+        }
+
+        $result = [];
+        foreach ($validated as $i => $row) {
+            $result[] = [
+                'columns' => VariantFields::columns($row, filter_var($rows[$i]['is_active'] ?? '1', FILTER_VALIDATE_BOOLEAN)),
+                'values' => VariantFields::valueIds($row['values'] ?? [], "variants.$i.values"),
+            ];
+        }
+
+        return $result;
     }
 
     /** Names already used on other products, offered as suggestions so the list stays consistent. */
