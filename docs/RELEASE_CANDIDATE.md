@@ -29,7 +29,7 @@ Why "NOT run": the assistant's sandbox has no PHP or Docker. Only the Vite build
 
 ## Security findings (open)
 - `npm audit`: 0 vulnerabilities in production dependencies; 6 in dev tooling (vite, nanoid, postcss-selector-parser, shell-quote, source-map-js, launch-editor), all fixable by `npm audit fix`. They affect the dev server and build only, not the running site. Not applied here because the lockfile change needs a build check on your side.
-- `composer audit` could not be run (no PHP). Run `docker compose exec app composer audit`.
+- `composer audit`: clean as of 2026-12-17 after the package update (it had 90+ advisories before).
 - Wishlist `save` is a state-changing GET (CSRF-able, low impact: adds one product to the visitor's own wishlist).
 - Checkout idempotency keys are client-supplied UUIDs; an attacker would need another person's key to read their order page. Low risk.
 - No CSP (see matrix). Webhook endpoint has no CSRF by design and relies on the HMAC signature (`hash_equals`); the fake gateway is refused in production.

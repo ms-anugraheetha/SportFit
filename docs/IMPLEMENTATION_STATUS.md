@@ -1,4 +1,10 @@
-# Implementation status (2026-12-12)
+# Implementation status (2026-12-17)
+
+## Verification (2026-12-17)
+- All 249 automated tests ran and passed on SQLite and on PostgreSQL 17, including the suites that had never been run (mobile, admin/account, security headers, dashboard and charts, variations on the New product form, category placeholders). `migrate:fresh --seed` is clean on PostgreSQL 17. Vite build passes.
+- PHP packages updated to clear `composer audit` (lockfile only); tests re-run after the update and pass.
+- Still manual: browser checks at phone/tablet/desktop sizes in English and Arabic, and the owner's own `migrate:fresh --seed` on the SportFit dev database.
+- Dashboard business rules in DECISIONS.md still need the owner's approval.
 
 ## Done
 - Project runs locally in Docker; migrations run clean on a fresh SportFit database.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 (verification run and security package update)
+
+- First full verification run by machine: PHP 8.4 in Docker with GD and pdo_pgsql. All 249 tests pass on SQLite (the phpunit default) and on PostgreSQL 17; `migrate:fresh --seed` runs cleanly on a scratch PostgreSQL 17 database (not the owner's dev database). Vite production build passes; `npm audit --omit=dev` finds 0 vulnerabilities.
+- `composer update` within the existing `composer.json` limits (no constraint changed): Laravel 13.21.1 to 13.48.0, Symfony 8.1 to 8.2, Guzzle 7 to 8 (pulled in by the framework), CommonMark 2.10, Carbon 3.15, phpdotenv 5.8, PHPUnit 12.5.50 and others. `composer audit` went from 90+ advisories (including SQL injection in Laravel's PostgreSQL grammar) to none. All 249 tests pass on SQLite and PostgreSQL after the update.
+- Only `composer.lock` changed. Run `docker compose exec app composer install` after pulling (or rebuild the app image).
+
 ## 2026-12-13 (footer logo, not committed)
 
 - The storefront footer shows the SportFit logo image instead of the SPORTFIT text.
