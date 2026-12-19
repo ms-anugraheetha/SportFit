@@ -131,6 +131,16 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Only the storefront cache (App\Support\StorefrontCache) stores objects: these models in an Eloquent
+    // collection. Everything else is plain data. Keep this list to our own models, never vendor classes.
+    'serializable_classes' => [
+        Illuminate\Database\Eloquent\Collection::class,
+        App\Models\Category::class,
+        App\Models\HeroBanner::class,
+        App\Models\Page::class,
+        App\Models\Product::class,
+        App\Models\ProductImage::class,
+        App\Models\ProductVariant::class,
+    ],
 
 ];

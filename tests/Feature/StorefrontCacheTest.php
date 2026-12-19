@@ -24,6 +24,23 @@ class StorefrontCacheTest extends AdminTestCase
         $this->assertFalse($queries->contains(fn ($q) => str_contains($q, 'from "products"')), 'homepage shelves were read again');
     }
 
+    public function test_cached_pages_work_with_a_serializing_cache_store(): void
+    {
+        // Redis (production) serializes values and only allows the classes in cache.serializable_classes;
+        // the in-memory test store does not. The file store behaves like Redis here.
+        config(['cache.default' => 'file']);
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->variant($this->product('Bench'));
+        \App\Models\Product::where('slug', 'bench')->update(['featured' => true]);
+
+        foreach (['/en', '/en/products', '/ar'] as $uri) {
+            $this->get($uri)->assertOk();   // first visit fills the cache
+            $this->get($uri)->assertOk()->assertSee('Bench');   // second visit reads it back
+        }
+
+        \Illuminate\Support\Facades\Cache::flush();
+    }
+
     public function test_shop_details_saved_in_admin_show_on_the_next_page(): void
     {
         $this->get('/en')->assertOk()->assertDontSee('2222 3333');
