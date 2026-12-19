@@ -2,12 +2,13 @@
 // Preview with `railway config plan`, apply with `railway config apply`, from the repo folder.
 // Full steps: docs/DEPLOYMENT.md.
 //
-// One image (Dockerfile.prod) runs three services: web (nginx + php-fpm), worker (queue) and scheduler.
+// One image (Dockerfile.prod) runs three services: web (nginx + php-fpm), worker (queue) and scheduler,
+// with Railway PostgreSQL (data) and Redis (sessions, cache, queue).
 // Secrets are NOT in this file. They are Railway *shared variables* you type into each environment once:
 //   APP_KEY            output of `php artisan key:generate --show` (keep it; changing it logs everyone out)
 //   MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS   (Gmail address + app password on staging)
 //   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET, AWS_ENDPOINT, AWS_URL     (Cloudflare R2)
-import { defineRailway, github, postgres, project, service } from "railway/iac";
+import { defineRailway, github, postgres, project, redis, service } from "railway/iac";
 
 // EU West (Amsterdam): the closest Railway region to Kuwait.
 const REGION = "europe-west4-drams3a";
@@ -22,6 +23,9 @@ export default defineRailway((ctx) => {
     volume: { backupSchedules: ["DAILY", "WEEKLY"] },
   });
 
+  // Sessions, cache and the queue. Disposable data: orders and stock live in Postgres.
+  const cache = redis("redis", { region: REGION });
+
   // Variables every app service needs. APP_URL is set per service below.
   const shared = {
     APP_NAME: "SportFit",
@@ -34,9 +38,11 @@ export default defineRailway((ctx) => {
     DB_CONNECTION: "pgsql",
     DB_URL: db.env.DATABASE_URL,
 
-    SESSION_DRIVER: "database",
-    QUEUE_CONNECTION: "database",
-    CACHE_STORE: "database",
+    SESSION_DRIVER: "redis",
+    QUEUE_CONNECTION: "redis",
+    CACHE_STORE: "redis",
+    REDIS_CLIENT: "phpredis",
+    REDIS_URL: cache.env.REDIS_URL,
 
     MAIL_MAILER: "smtp",
     MAIL_HOST: "smtp.gmail.com",
@@ -97,6 +103,6 @@ export default defineRailway((ctx) => {
 
   return project("SportFit", {
     environments: ["staging", "production"],
-    resources: [db, web, worker, scheduler],
+    resources: [db, cache, web, worker, scheduler],
   });
 });

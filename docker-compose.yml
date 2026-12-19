@@ -10,6 +10,7 @@ services:
       - ./:/var/www
     depends_on:
       - postgres
+      - redis
 
   nginx:
     image: nginx:latest
@@ -33,6 +34,7 @@ services:
       - ./:/var/www
     depends_on:
       - postgres
+      - redis
     restart: unless-stopped
 
   scheduler:
@@ -46,6 +48,7 @@ services:
       - ./:/var/www
     depends_on:
       - postgres
+      - redis
     restart: unless-stopped
 
   postgres:
@@ -61,5 +64,16 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # Sessions, cache and the queue (peak-hours readiness). Data is disposable: losing it logs people out
+  # and empties carts' sessions, but orders and stock live in PostgreSQL.
+  redis:
+    image: redis:8-alpine
+    container_name: sportfit_redis
+    restart: always
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
 volumes:
   postgres_data:
+  redis_data:
