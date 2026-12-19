@@ -41,6 +41,8 @@ RUN apk add --no-cache \
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY docker/php/production.ini /usr/local/etc/php/conf.d/production.ini
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+# Loaded after the image's www.conf, so these pool settings win.
+COPY docker/php/fpm-pool.conf /usr/local/etc/php-fpm.d/zz-sportfit.conf
 
 WORKDIR /var/www
 

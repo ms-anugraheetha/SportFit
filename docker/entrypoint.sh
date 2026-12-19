@@ -20,6 +20,11 @@ fi
 
 if [ "$1" = "web" ]; then
     export PORT="${PORT:-80}"
+    # php-fpm worker pool (docker/php/fpm-pool.conf). Set PHP_FPM_MAX_CHILDREN to fit the container's memory.
+    export PHP_FPM_MAX_CHILDREN="${PHP_FPM_MAX_CHILDREN:-20}"
+    MAX_SPARE=$(( PHP_FPM_MAX_CHILDREN / 2 )); [ "$MAX_SPARE" -lt 1 ] && MAX_SPARE=1
+    MIN_SPARE=$(( MAX_SPARE / 2 )); [ "$MIN_SPARE" -lt 1 ] && MIN_SPARE=1
+    export PHP_FPM_MAX_SPARE="$MAX_SPARE" PHP_FPM_MIN_SPARE="$MIN_SPARE" PHP_FPM_START_SERVERS="$MIN_SPARE"
     envsubst '${PORT}' < /etc/nginx/web.conf.template > /etc/nginx/http.d/default.conf
     exec supervisord -c /etc/supervisord.conf
 fi

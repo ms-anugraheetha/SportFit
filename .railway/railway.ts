@@ -78,7 +78,12 @@ export default defineRailway((ctx) => {
     healthcheck: "/up",
     healthcheckTimeout: 60,
     regions,
-    env: { ...shared, APP_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}" },
+    env: {
+      ...shared,
+      APP_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+      // PHP workers serving requests at once; ~40-60 MB each, so size it to the service's memory.
+      PHP_FPM_MAX_CHILDREN: production ? "20" : "10",
+    },
   });
 
   // Emails are built by the worker, so their links must point at the web service's address.
