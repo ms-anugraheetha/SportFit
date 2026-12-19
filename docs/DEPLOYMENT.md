@@ -18,9 +18,10 @@ Railway is configured as code in `.railway/railway.ts` (Railway Infrastructure a
 
 What the file defines, for both the `staging` and `production` environments, in EU West (Amsterdam):
 - `postgres`: Railway PostgreSQL with daily and weekly backups.
+- `redis`: Railway Redis for sessions, cache and the queue (`REDIS_URL`). Disposable: orders and stock live in Postgres.
 - `web`: `Dockerfile.prod` from branch `sportfit-kw`, default start (nginx + php-fpm on `$PORT`), health check `/up`, pre-deploy `php artisan migrate --force` (runs once per deploy; a failure stops the deploy before traffic moves).
 - `worker` and `scheduler`: the same image with the start commands from the table above, no health check.
-- Variables: `APP_ENV=production` in both environments, `DB_URL` from Postgres, database drivers for session/queue/cache, Gmail SMTP, `PRODUCT_IMAGE_DISK=r2`, empty `PAYMENT_GATEWAY`, and `SEARCH_INDEXING=false` on staging (every response gets `X-Robots-Tag: noindex, nofollow`). `RUN_MIGRATIONS` is not used on Railway.
+- Variables: `APP_ENV=production` in both environments, `DB_URL` from Postgres, Redis for session/queue/cache, `PHP_FPM_MAX_CHILDREN` on web (10 staging, 20 production; ~40-60 MB per worker), Gmail SMTP, `PRODUCT_IMAGE_DISK=r2`, empty `PAYMENT_GATEWAY`, and `SEARCH_INDEXING=false` on staging (every response gets `X-Robots-Tag: noindex, nofollow`). `RUN_MIGRATIONS` is not used on Railway.
 
 Secrets are never in the file. Set these once per environment as **shared variables** in the Railway dashboard (Project settings > Shared variables) before the first apply:
 `APP_KEY` (from `php artisan key:generate --show`; keep it), `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail app password), `MAIL_FROM_ADDRESS`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `AWS_URL` (the bucket's public URL).
@@ -33,6 +34,9 @@ Steps:
 5. First Owner, once, from a shell in the web service: `php artisan sportfit:create-owner you@yourdomain.com`. It asks for the password (12+ characters) and refuses if an Owner already exists. The local seed account (`owner@sportfit.test`) is never created outside `APP_ENV=local`.
 
 Railway's Infrastructure as Code is marked beta. If `railway config plan` rejects the file, the fallback is the dashboard: the same services, commands, health check (web only) and variables as above.
+
+## Load test
+Run `loadtest/evening.js` against staging before launch and after big changes (command at the top of the file). Never against production.
 
 ## VPS
 `docker compose -f docker-compose.prod.yml up -d --build` runs web, worker, scheduler and PostgreSQL. The worker and scheduler wait for the web container to be healthy, which is after it has migrated. Create the first Owner with `... exec web php artisan sportfit:create-owner you@example.com`.

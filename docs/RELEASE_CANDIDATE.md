@@ -16,7 +16,7 @@ Legend: IMPL = implemented, AUTO = automated tests actually ran and passed, MAN 
 | Security headers, new throttles, banner URL fix | yes | `SecurityHeadersTest` written, NOT run | pending | |
 | Saved-address book | NONE | n/a | n/a | Locked decision: checkout pre-fills from last order |
 | Real gateway driver, refunds via gateway | NONE | n/a | n/a | Needs provider |
-| Redis queue/cache | NONE | n/a | n/a | Database drivers in use |
+| Redis queue/cache, storefront cache, indexes, php-fpm pool | yes | passed 2026-12-19 (sandbox) | pending | Load test on staging still to run |
 | Content-Security-Policy | NONE | n/a | n/a | Alpine needs a CSP-compatible build or `unsafe-eval`; decide before launch |
 
 Why "NOT run": the assistant's sandbox has no PHP or Docker. Only the Vite build, JSON validity, Blade directive and div balance, and `npm audit` were run by machine.
@@ -36,7 +36,7 @@ Why "NOT run": the assistant's sandbox has no PHP or Docker. Only the Vite build
 - Seeded Owner `owner@sportfit.test` / `password` is local only: make sure it is never seeded in production.
 
 ## Performance notes
-- Search uses PostgreSQL trigram indexes. Database queue and cache are fine for launch volume; move to Redis as traffic grows. Not load-tested.
+- Search uses PostgreSQL trigram indexes; storefront lookups indexed (2026-12-19). Redis holds sessions, cache and queue. k6 load test in `loadtest/`; not yet run on staging.
 - Query counts (N+1) were not measured with a profiler; the product-card wishlist lookup is scoped once per request.
 
 ## Deployment blockers

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 (peak-hours readiness, approved plan; not yet run on the owner's machine)
+
+- **Indexes** (migration `2026_12_19_100000`, run `php artisan migrate`, no reset): storefront lookups (variations by product/active/price, images, reviews, products by category and listing order, carts by user and guest session, cart items, orders by user, order items by variation). Duplicate foreign keys from the original baseline (`x_fkey` + `x_fkey1`) dropped on PostgreSQL, one of each kept. Measured with 1,206 products: price sorting ~177 ms to ~26 ms per request. Test: `StorefrontIndexesTest`.
+- **Redis** for sessions, cache and the queue (the approved "Redis queue/cache" decision): `redis` service in `docker-compose.yml`, `docker-compose.prod.yml` and `.railway/railway.ts`; phpredis in both Dockerfiles; `.env.example` defaults to Redis. Tests keep in-memory drivers.
+- **Storefront cache** (`App\Support\StorefrontCache`): shop settings, footer support pages and categories (1 hour backstop), homepage banner and shelves (5 minutes, as cards carry stock labels). Keys are versioned; any successful admin change flushes them (`FlushStorefrontCache` on the admin routes), so edits show at once. Product page, cart and checkout stock are never cached. `cache.serializable_classes` now allows our storefront models only (Laravel 13 refuses objects by default; found when testing against Redis). Tests: `StorefrontCacheTest`.
+- **PHP workers** (production image): php-fpm pool `docker/php/fpm-pool.conf`, `PHP_FPM_MAX_CHILDREN` default 20 (was php-fpm's 5), spare servers derived in the entrypoint, worker recycling every 500 requests, 5-second slow log. Railway: 10 on staging, 20 on production.
+- **Load test** `loadtest/evening.js` (k6 in Docker): ramps to 50 shoppers over 10 minutes; pass mark p95 under 500 ms and under 1% failures.
+
 ## 2026-12-19 (Railway staging setup)
 
 - Railway is configured as code in `.railway/railway.ts` (Railway Infrastructure as Code) with its own `package.json`, kept out of the app build and the Docker image. It defines Postgres (daily and weekly backups), web, worker and scheduler in EU West (Amsterdam) for the `staging` and `production` environments. Health check `/up` on web only; migrations run as web's pre-deploy command; `DB_URL` comes from Postgres; secrets are Railway shared variables, never in the repo.

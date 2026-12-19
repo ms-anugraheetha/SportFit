@@ -1,5 +1,10 @@
 # Implementation status (2026-12-19)
 
+## Peak-hours readiness (2026-12-19, plan approved by the owner)
+- Done and tested in the assistant's sandbox (PHP 8.4, PostgreSQL 17, Redis 8): indexes and duplicate-FK cleanup, Redis sessions/cache/queue, storefront cache with admin flush, php-fpm pool, k6 script (a short 5-shopper run passed with p95 47 ms on `php artisan serve`). Full suite passes on SQLite and PostgreSQL.
+- Needs the owner: `docker compose build` and `up -d` (Redis, phpredis), switch `.env` to Redis, `php artisan migrate`, then the load test before and after. Local numbers on Windows bind mounts are a before/after comparison only; staging gives the real ones.
+- Open finding (not changed, needs a decision): add-to-cart, checkout and other throttles count per IP address. Kuwaiti mobile networks put many customers behind shared IPs, so at peak several real shoppers could share one limit. Option: key guest limits by session as well as IP.
+
 ## Railway staging (2026-12-19)
 - Written and tested locally: `.railway/railway.ts` (type-checked and evaluated for both environments), noindex setting with tests, deployment guide. Full test suite passes on SQLite and PostgreSQL.
 - Not yet run on Railway: the first `railway config apply` and deploy is the test. Railway's Infrastructure as Code is beta; the dashboard is the fallback.
@@ -23,7 +28,7 @@
 
 ## Resolved since (Steps 4 to 6)
 - Stock is reserved at checkout (COD immediately, online for 30 minutes) and deducted once on Shipped; COD orders start Confirmed; checkout, order admin, invoices, enquiries, reviews, idempotency keys and payment idempotency are built (see the step sections below).
-- Still not built: real payment-gateway driver (no provider chosen), refunds (manual by decision), Redis queue/cache (database drivers are used), Arabic invoice.
+- Still not built: real payment-gateway driver (no provider chosen), refunds (manual by decision), Arabic invoice. Redis queue/cache: built 2026-12-19.
 
 ## Build order (approved 2026-12-12)
 1. Foundation: KWD and COD, roles, en/ar routes with RTL. DONE
