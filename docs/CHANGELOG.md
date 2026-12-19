@@ -1,5 +1,6 @@
 # Changelog
 
+<<<<<<< HEAD
 ## 2026-12-13 (production boot fixes, branch sportfit-prod-boot; nothing built or run yet)
 
 - `.dockerignore` now excludes `.env`, `.env.*`, tests and local caches, so a local build can no longer copy dev secrets into the image.
@@ -11,6 +12,13 @@
 - New `php artisan sportfit:create-owner` (prompt-only, refuses when an Owner exists) so production has a way to create the first Owner. Test: `CreateOwnerCommandTest`, not run yet.
 - New `docs/DEPLOYMENT.md`.
 - Smoke test found and fixed: nginx failed to start with a duplicate `gzip_vary` (Alpine's default config already sets it); the gzip settings now live inside the `server` block.
+=======
+## 2026-12-17 (verification run and security package update)
+
+- First full verification run by machine: PHP 8.4 in Docker with GD and pdo_pgsql. All 249 tests pass on SQLite (the phpunit default) and on PostgreSQL 17; `migrate:fresh --seed` runs cleanly on a scratch PostgreSQL 17 database (not the owner's dev database). Vite production build passes; `npm audit --omit=dev` finds 0 vulnerabilities.
+- `composer update` within the existing `composer.json` limits (no constraint changed): Laravel 13.21.1 to 13.48.0, Symfony 8.1 to 8.2, Guzzle 7 to 8 (pulled in by the framework), CommonMark 2.10, Carbon 3.15, phpdotenv 5.8, PHPUnit 12.5.50 and others. `composer audit` went from 90+ advisories (including SQL injection in Laravel's PostgreSQL grammar) to none. All 249 tests pass on SQLite and PostgreSQL after the update.
+- Only `composer.lock` changed. Run `docker compose exec app composer install` after pulling (or rebuild the app image).
+>>>>>>> 8961869d9b4a06c2ee907a92a5ee889de404cb8f
 
 ## 2026-12-13 (footer logo, not committed)
 
