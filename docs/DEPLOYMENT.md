@@ -1,4 +1,4 @@
-# Deployment (written 2026-12-13, NOT yet run end to end)
+# Deployment (written 2026-12-13, Railway section rewritten 2026-12-19; NOT yet run end to end)
 
 Status: the files below are written and reviewed by reading only. No image has been built from them and no staging deploy has been done (no Docker or PHP in the assistant's sandbox). Treat the first staging deploy as the test.
 
@@ -13,21 +13,35 @@ Status: the files below are written and reviewed by reading only. No image has b
 
 The entrypoint caches config, views and routes at start (route caching falls back to uncached with a warning), runs the command as `www-data`, and migrates only when `RUN_MIGRATIONS=true`.
 
-## Railway
-1. Create three services from this repo, all built with `Dockerfile.prod` (`railway.toml` already says so). Add the PostgreSQL plugin and map its variables to `DB_*` (see the comments removed from the old file: `DB_CONNECTION=pgsql`, `DB_HOST=${{PGHOST}}`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
-2. **web**: keep the default start. Variables: everything below plus `RUN_MIGRATIONS=true`.
-3. **worker** and **scheduler**: set the start commands from the table above in each service's Settings. Same variables as web, but no `RUN_MIGRATIONS`.
-4. Variables (all services): `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` (generate once, keep it), `APP_URL`, `LOG_CHANNEL=stderr`, `DB_*`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, mail settings, `PRODUCT_IMAGE_DISK`, and leave `PAYMENT_GATEWAY` empty until a provider is wired. `.env.example` lists the names.
-5. First Owner (once, from a shell in the web service): `php artisan sportfit:create-owner you@yourdomain.com`. It asks for the password (12+ characters) and refuses to run if an Owner already exists. The local seed account (`owner@sportfit.test`) is never created outside `APP_ENV=local`.
+## Railway (staging first, then production)
+Railway is configured as code in `.railway/railway.ts` (Railway Infrastructure as Code, TypeScript). The old `railway.toml` was removed on 2026-12-19: Railway deprecated it, new services do not read it, and existing ones stop reading it on 2027-01-01. A shared file would also have put the `/up` health check on the worker and scheduler, which serve no HTTP.
+
+What the file defines, for both the `staging` and `production` environments, in EU West (Amsterdam):
+- `postgres`: Railway PostgreSQL with daily and weekly backups.
+- `web`: `Dockerfile.prod` from branch `sportfit-kw`, default start (nginx + php-fpm on `$PORT`), health check `/up`, pre-deploy `php artisan migrate --force` (runs once per deploy; a failure stops the deploy before traffic moves).
+- `worker` and `scheduler`: the same image with the start commands from the table above, no health check.
+- Variables: `APP_ENV=production` in both environments, `DB_URL` from Postgres, database drivers for session/queue/cache, Gmail SMTP, `PRODUCT_IMAGE_DISK=r2`, empty `PAYMENT_GATEWAY`, and `SEARCH_INDEXING=false` on staging (every response gets `X-Robots-Tag: noindex, nofollow`). `RUN_MIGRATIONS` is not used on Railway.
+
+Secrets are never in the file. Set these once per environment as **shared variables** in the Railway dashboard (Project settings > Shared variables) before the first apply:
+`APP_KEY` (from `php artisan key:generate --show`; keep it), `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail app password), `MAIL_FROM_ADDRESS`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `AWS_URL` (the bucket's public URL).
+
+Steps:
+1. Install the Railway CLI (5.42.1 or newer) and run `railway login`. Create an empty project named SportFit with a `staging` environment, connect GitHub so Railway can read the repo, and run `railway link` in the repo folder.
+2. Add the shared variables above in the staging environment.
+3. `cd .railway && npm install && npm run check` (type-checks the file), then from the repo folder: `railway config plan` and, if it shows the four resources, `railway config apply`.
+4. On the web service, generate a public Railway domain (Settings > Networking). `APP_URL` follows it automatically.
+5. First Owner, once, from a shell in the web service: `php artisan sportfit:create-owner you@yourdomain.com`. It asks for the password (12+ characters) and refuses if an Owner already exists. The local seed account (`owner@sportfit.test`) is never created outside `APP_ENV=local`.
+
+Railway's Infrastructure as Code is marked beta. If `railway config plan` rejects the file, the fallback is the dashboard: the same services, commands, health check (web only) and variables as above.
 
 ## VPS
 `docker compose -f docker-compose.prod.yml up -d --build` runs web, worker, scheduler and PostgreSQL. The worker and scheduler wait for the web container to be healthy, which is after it has migrated. Create the first Owner with `... exec web php artisan sportfit:create-owner you@example.com`.
 
 ## Before the first real order
-- **Uploaded images:** the container disk is wiped on every deploy. On a VPS the compose file keeps them in an `uploads` volume. On Railway, either attach a volume at `/var/www/storage/app/public` or (preferred) configure Cloudflare R2 and set `PRODUCT_IMAGE_DISK=r2`. Hero videos use the same disk.
-- A real mail provider (the default is `MAIL_MAILER=log`, which sends nothing).
+- **Uploaded images:** the container disk is wiped on every deploy. On a VPS the compose file keeps them in an `uploads` volume. On Railway, Cloudflare R2 is configured (`PRODUCT_IMAGE_DISK=r2` in `.railway/railway.ts`). Hero videos use the same disk.
+- A real mail provider for production (staging uses Gmail SMTP; the app default `MAIL_MAILER=log` sends nothing).
 - A database backup schedule and one restore test.
 - The remaining business content listed in `RELEASE_CANDIDATE.md`.
 
 ## What to check on the first staging deploy
-1. The image builds. 2. `/up` returns 200 and the Railway health check goes green. 3. The home page loads at `/en` and `/ar` with CSS (the `/build/` files). 4. `sportfit:create-owner` works and you can sign in at `/admin`. 5. The worker log shows jobs being processed after a COD test order, and the confirmation email arrives. 6. The scheduler log shows `payments:expire-holds` running every minute. 7. Upload a product image, redeploy, and confirm the image is still there.
+1. The image builds. 2. `/up` returns 200 and the Railway health check goes green. 3. The home page loads at `/en` and `/ar` with CSS (the `/build/` files); staging responses carry `X-Robots-Tag: noindex, nofollow`. 4. `sportfit:create-owner` works and you can sign in at `/admin`. 5. The worker log shows jobs being processed after a COD test order, and the confirmation email arrives. 6. The scheduler log shows `payments:expire-holds` running every minute. 7. Upload a product image, redeploy, and confirm the image is still there.

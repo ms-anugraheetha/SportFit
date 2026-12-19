@@ -1,4 +1,9 @@
-# Implementation status (2026-12-17)
+# Implementation status (2026-12-19)
+
+## Railway staging (2026-12-19)
+- Written and tested locally: `.railway/railway.ts` (type-checked and evaluated for both environments), noindex setting with tests, deployment guide. Full test suite passes on SQLite and PostgreSQL.
+- Not yet run on Railway: the first `railway config apply` and deploy is the test. Railway's Infrastructure as Code is beta; the dashboard is the fallback.
+- Needs the owner: Railway account and project, CLI login, R2 bucket and token, Gmail app password, shared variables, first Owner account.
 
 ## Verification (2026-12-17)
 - All 249 automated tests ran and passed on SQLite and on PostgreSQL 17, including the suites that had never been run (mobile, admin/account, security headers, dashboard and charts, variations on the New product form, category placeholders). `migrate:fresh --seed` is clean on PostgreSQL 17. Vite build passes.

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "description": "Railway Infrastructure as Code for SportFit. Not part of the app build.",
+  "type": "module",
+  "devDependencies": {
+    "railway": "3.26.0",
+    "typescript": "^5.9.0"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  }
+}

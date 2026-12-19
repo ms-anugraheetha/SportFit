@@ -22,6 +22,11 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
 
+        // Staging and other non-public copies must never appear in search results.
+        if (! config('sportfit.search_indexing')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         // Private order pages and the account area must never be stored by shared caches.
         if ($request->is('*/order/*', '*/account/*', '*/profile', 'admin', 'admin/*')) {
             $response->headers->set('Cache-Control', 'no-store, private');

@@ -44,6 +44,10 @@ return [
 
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kuwait'),
 
+    // Search engines may list the site. Staging sets SEARCH_INDEXING=false, which adds
+    // "X-Robots-Tag: noindex, nofollow" to every response so a staging copy is never indexed.
+    'search_indexing' => filter_var(env('SEARCH_INDEXING', true), FILTER_VALIDATE_BOOL),
+
     // Local development Owner account, created by DatabaseSeeder (local environment only).
     'seed_owner' => [
         'email' => env('SEED_OWNER_EMAIL', 'owner@sportfit.test'),

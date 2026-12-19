@@ -19,6 +19,19 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('Permissions-Policy');
     }
 
+    public function test_search_indexing_is_allowed_by_default(): void
+    {
+        $this->get('/en')->assertOk()->assertHeaderMissing('X-Robots-Tag');
+    }
+
+    public function test_staging_asks_search_engines_not_to_index(): void
+    {
+        config(['sportfit.search_indexing' => false]);
+
+        $this->get('/en')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/admin')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     public function test_admin_pages_are_not_cacheable(): void
     {
         $this->get('/admin')->assertRedirect();   // guests are sent to log in

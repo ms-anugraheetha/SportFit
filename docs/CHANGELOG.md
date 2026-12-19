@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-19 (Railway staging setup)
+
+- Railway is configured as code in `.railway/railway.ts` (Railway Infrastructure as Code) with its own `package.json`, kept out of the app build and the Docker image. It defines Postgres (daily and weekly backups), web, worker and scheduler in EU West (Amsterdam) for the `staging` and `production` environments. Health check `/up` on web only; migrations run as web's pre-deploy command; `DB_URL` comes from Postgres; secrets are Railway shared variables, never in the repo.
+- `railway.toml` removed: Railway deprecated it (new services ignore it; existing ones stop reading it on 2027-01-01), and as one shared file it would have put the web health check on the worker and scheduler.
+- New `SEARCH_INDEXING` setting (default true). When false (staging) every response carries `X-Robots-Tag: noindex, nofollow`. Tests in `SecurityHeadersTest`.
+- `docs/DEPLOYMENT.md` Railway section rewritten to match. Owner approved the plan on 2026-12-19 (R2 for images, Gmail SMTP for staging email).
+
 <<<<<<< HEAD
 ## 2026-12-13 (production boot fixes, branch sportfit-prod-boot; nothing built or run yet)
 

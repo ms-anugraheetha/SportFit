@@ -19,3 +19,4 @@ yarn-error.log
 /.nova
 .env.*
 !.env.example
+/.railway/node_modules
