@@ -4,7 +4,7 @@
     $cartCount = app(\App\Services\CartService::class)->count();
     $shop = \App\Models\Setting::shop();
     $wishlistCount = auth()->check() ? app(\App\Services\WishlistService::class)->count(auth()->user()) : 0;
-    $footerPages = \App\Models\Page::published()->whereIn('slug', array_keys(\App\Models\Page::SLUGS))->orderBy('id')->get();
+    $footerPages = \App\Models\Page::footerLinks();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">

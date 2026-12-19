@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\StorefrontCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\HasLocalizedAttributes;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,13 @@ class Category extends Model
     protected function casts(): array
     {
         return ['status' => 'boolean'];
+    }
+
+    /** Active categories in storefront order (homepage, filters). Cached; admin saves flush it. */
+    public static function storefrontList()
+    {
+        return StorefrontCache::remember('categories', StorefrontCache::LONG_SECONDS,
+            fn () => static::where('status', true)->orderBy('sort_order')->orderBy('name')->get());
     }
 
     public function products(): HasMany

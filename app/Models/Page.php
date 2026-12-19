@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasLocalizedAttributes;
+use App\Support\StorefrontCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
@@ -22,6 +23,13 @@ class Page extends Model
     ];
 
     protected $fillable = ['title', 'title_ar', 'slug', 'content', 'content_ar', 'status', 'meta_title', 'meta_description'];
+
+    /** Published support pages for the footer, on every storefront page (cached; admin saves flush it). */
+    public static function footerLinks()
+    {
+        return StorefrontCache::remember('footer-pages', StorefrontCache::LONG_SECONDS,
+            fn () => static::published()->whereIn('slug', array_keys(self::SLUGS))->orderBy('id')->get());
+    }
 
     public function scopePublished($query)
     {

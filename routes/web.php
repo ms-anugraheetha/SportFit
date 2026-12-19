@@ -95,7 +95,7 @@ Route::prefix('{locale}')
 Route::post('/webhooks/payments', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
 
 // Admin panel: English only, no language prefix.
-Route::middleware(['auth', 'role:owner,product_manager,order_staff'])
+Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\Middleware\FlushStorefrontCache::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

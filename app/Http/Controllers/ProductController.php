@@ -27,7 +27,7 @@ class ProductController extends Controller
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
-        $categories = Category::where('status', true)->orderBy('sort_order')->orderBy('name')->get();
+        $categories = Category::storefrontList();
         $activeCategory = filled($filters['category'] ?? null)
             ? $categories->firstWhere('slug', $filters['category'])
             : null;
