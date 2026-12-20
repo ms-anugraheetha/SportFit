@@ -3,7 +3,8 @@
 ## Peak-hours readiness (2026-12-19, plan approved by the owner)
 - Done and tested in the assistant's sandbox (PHP 8.4, PostgreSQL 17, Redis 8): indexes and duplicate-FK cleanup, Redis sessions/cache/queue, storefront cache with admin flush, php-fpm pool, k6 script (a short 5-shopper run passed with p95 47 ms on `php artisan serve`). Full suite passes on SQLite and PostgreSQL.
 - Needs the owner: `docker compose build` and `up -d` (Redis, phpredis), switch `.env` to Redis, `php artisan migrate`, then the load test before and after. Local numbers on Windows bind mounts are a before/after comparison only; staging gives the real ones.
-- Open finding (not changed, needs a decision): add-to-cart, checkout and other throttles count per IP address. Kuwaiti mobile networks put many customers behind shared IPs, so at peak several real shoppers could share one limit. Option: key guest limits by session as well as IP.
+- Owner verified on 2026-12-20 on their machine: 262 tests pass; k6 evening test before/after: page p95 69.7 to 58.0 ms, median 49.2 to 37.0 ms, 0% failures (about 8,400 requests each). Local numbers; staging gives the real ones.
+- Resolved 2026-12-20: add-to-cart and checkout limits count per shopper, not per IP (see CHANGELOG).
 
 ## Railway staging (2026-12-19)
 - Written and tested locally: `.railway/railway.ts` (type-checked and evaluated for both environments), noindex setting with tests, deployment guide. Full test suite passes on SQLite and PostgreSQL.

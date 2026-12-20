@@ -44,6 +44,13 @@ return [
 
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kuwait'),
 
+    // Requests per minute. Counted per shopper (logged-in customer, else browser session) so customers sharing a
+    // mobile network's IP never block each other; the per-IP ceiling only stops bots that drop their cookies.
+    'rate_limits' => [
+        'add-to-cart' => ['per_shopper' => 60, 'per_ip' => 600],
+        'checkout' => ['per_shopper' => 10, 'per_ip' => 100],
+    ],
+
     // Search engines may list the site. Staging sets SEARCH_INDEXING=false, which adds
     // "X-Robots-Tag: noindex, nofollow" to every response so a staging copy is never indexed.
     'search_indexing' => filter_var(env('SEARCH_INDEXING', true), FILTER_VALIDATE_BOOL),

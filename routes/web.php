@@ -52,13 +52,13 @@ Route::prefix('{locale}')
 
         // Cart works for guests and logged-in users.
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-        Route::post('/cart', [CartController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
+        Route::post('/cart', [CartController::class, 'add'])->middleware('throttle:add-to-cart')->name('cart.add');
         Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
         Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 
         // Checkout: guests and users
         Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-        Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
 
         // Order pages: reached through the private link, or the lookup form
         Route::get('/order/{token}', [OrderController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('orders.show');

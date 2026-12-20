@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (shopper rate limits, approved by the owner)
+
+- Add-to-cart and checkout limits now count per shopper (logged-in customer, else browser session) instead of per IP address: Kuwaiti mobile networks put many customers behind one shared IP. Same per-shopper numbers as before (60 adds and 10 checkouts a minute); a per-IP ceiling (600 and 100) stays as a backstop against bots that drop cookies. Named limiters `add-to-cart` and `checkout` in `AppServiceProvider`; numbers in `config/sportfit.php` (`rate_limits`). Tests: `ShopperRateLimitTest`.
+
 ## 2026-12-19 (peak-hours readiness, approved plan; not yet run on the owner's machine)
 
 - **Indexes** (migration `2026_12_19_100000`, run `php artisan migrate`, no reset): storefront lookups (variations by product/active/price, images, reviews, products by category and listing order, carts by user and guest session, cart items, orders by user, order items by variation). Duplicate foreign keys from the original baseline (`x_fkey` + `x_fkey1`) dropped on PostgreSQL, one of each kept. Measured with 1,206 products: price sorting ~177 ms to ~26 ms per request. Test: `StorefrontIndexesTest`.
