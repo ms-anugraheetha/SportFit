@@ -47,6 +47,10 @@
     .btn-outline {
         @apply inline-flex min-h-[2.75rem] items-center justify-center rounded-md border border-current px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition hover:bg-black/5;
     }
+    /* Page width used by the header, footer, homepage and listings: one edge for everything. */
+    .container-page {
+        @apply mx-auto w-full max-w-[90rem] px-4 md:px-8;
+    }
     .heading-display {
         @apply font-extrabold uppercase tracking-tight;
     }

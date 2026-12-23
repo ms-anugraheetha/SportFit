@@ -1,5 +1,159 @@
 # Changelog
 
+## 2026-12-23 (work since 20 December committed)
+
+- Committed the local work since 2026-12-20 (product management and bulk import, subcategories, starter products, category and promo photos, hero stock video, favicons, invoice, order, checkout, cart and wishlist changes). Owner's full run on 2026-12-23: all tests pass.
+- `MobileResponsiveTest`: the two hero picture tests now switch video off themselves, since hero video is on by default. Page code unchanged.
+- Cleared an old merge conflict in this changelog; both entries (2026-12-17 and 2026-12-13) kept.
+
+## 2026-12-21 (invoice in the SportFit look)
+
+- Invoice page (`invoices/show`, used by the customer and admin invoice links) restyled in the brand look: black header band with the SportFit logo (`images/sportfit-logo.svg`) and "INVOICE" with the order number, thin brand-red line, Montserrat font, sand page background with a white rounded sheet. Shop name, address, phone and email under the header with the date on the right; "Bill / deliver to" and "Payment" as sand cards with red labels; cleaner item table with bold item names; grand total in brand red; Print / Save as PDF is a rounded red button (full width on phones). Print and PDF: button hidden, colours printed, rows not split across pages, 12 mm page margins. Wording and amounts unchanged. Inline styles only, so no `npm run build` needed. Invoice, checkout and order tests pass; checked at desktop, phone width and as a saved PDF.
+
+## 2026-12-21 (wishlist hearts without reloading)
+
+- Saving or removing a product from the wishlist (hearts on product cards and the product page link) no longer reloads the page. Forms marked `data-wishlist-toggle` post in the background (`resources/js/app.js`); every heart for that product on the page switches, the product page link text switches (Add to wishlist / Remove from wishlist), the wishlist badges in the header and phone tab bar (`data-wishlist-count`, now always in the page and hidden at 0) update, and the bottom pop-up says "Saved to your wishlist." or "Removed from your wishlist." (the same messages as before). On the My wishlist page a removed product leaves the list; removing the last one reloads to show the empty message. `WishlistController@toggle` answers JSON when asked and still redirects back for a normal post (works without JavaScript). Guests still go to log in first.
+- Test: `WishlistTest` covers the JSON answer and the marked forms. Checked in a headless browser: product page, listing card and My wishlist page, no reload, badge 0 to 1 and back. Needs `npm run build`.
+
+## 2026-12-21 (order page redesign)
+
+- Order page (`orders/show`) made calmer and cleaner, mobile first. The just-placed message is centred, normal-case black text under a round check mark (no banner, no capitals). Order number with a coloured status pill. Items as a card (name, then option and quantity on a grey line), totals on a sand panel. Delivery address and payment in two rounded cards; the address is grouped (name, phone, then one street line, area and country) instead of one value per line. Order history as a small timeline. "Continue shopping" and "View invoice" are now two rounded buttons (no underline). Waiting-for-payment box and Pay now button restyled to match. Checked in a headless browser at 375 px, English and Arabic; checkout and payment tests pass. Needs `npm run build`.
+
+## 2026-12-21 (order page: links without underline)
+
+- Order page: removed the underline from "View invoice" and "Continue shopping" (owner request). Nothing else changed. Needs `npm run build`.
+
+## 2026-12-21 (order page: thank-you as text)
+
+- Order page: the success message (e.g. "Thank you! Your order has been placed.") is now large black heading-style text instead of a green box (owner request). Nothing else changed. Needs `npm run build`.
+
+## 2026-12-21 (checkout: no tick or clear button in the area box)
+
+- Area box: removed the green tick and the clear (x) button shown after choosing an area; choosing a suggestion just fills the box (owner request). The space kept for them on the right is back to normal. Nothing else changed. Needs `npm run build`.
+
+## 2026-12-21 (checkout: no phone example text)
+
+- Removed the "5XXXXXXX" placeholder from the checkout phone box (owner request). Nothing else changed.
+
+## 2026-12-21 (checkout: phone limited to 8 digits)
+
+- Checkout phone box accepts digits only and at most 8 (Kuwait numbers are 8 digits; "+965" is already shown beside the box). Extra digits are not taken while typing or pasting; a pasted "+965 5551 2345" becomes 55512345 and spaces or dashes are dropped. `phoneDigits()` in the `checkout` component; the box's pattern is now `[2569][0-9]{7}` and the phone keyboard is numeric. The server rule is unchanged. Checked in a headless browser (typing, typing with a space, three pastes). Needs `npm run build`.
+
+## 2026-12-21 (checkout: plain area box)
+
+- Area search box: removed the search icon and the "Start typing your area" placeholder (owner asked for an empty box with just the cursor). Input padding goes back to normal now there is no icon. Nothing else changed. Needs `npm run build`.
+
+## 2026-12-21 (checkout: area search and inline messages)
+
+- **Area is a search box, not a drop-down.** Customers type and see up to six matching areas (with governorate and delivery fee). Matching works in English or Arabic whatever the page language, ignores "Al-", hyphens, spaces and Arabic letter variants (أ/ا, ة/ه, ى/ي), and puts names that start with the text first. Arrow keys and Enter work; a clear button and a green tick show the choice. Only an area from the list can be chosen (typing a full name exactly and leaving the box picks it); anything else shows "Choose your area from the suggestions." Only active areas are sent to the page and the server still checks `area_id` exists and is active, so the delivery fee rule is unchanged. The last order's area is now pre-filled correctly (the old drop-down lost it).
+- **Our own messages instead of the browser bubbles.** The form uses `novalidate` and the `checkout` Alpine component (`resources/js/app.js`) shows a red inline message under each field (required, email, phone, too short), in English and Arabic, rechecks while typing, and scrolls to the first problem. Phone has a "+965" prefix and the message "Enter an 8-digit Kuwait number starting with 2, 5, 6 or 9." Server errors appear under their fields too, with one "Please check the highlighted fields." note at the top.
+- New strings (en + ar): Start typing your area, No area found. Check the spelling., Choose your area from the suggestions., This field is required., Enter a valid email address., the phone message, Please check this field., This is too short., Please check the highlighted fields., Clear.
+- Test: `CheckoutTest` checks the search box, that inactive areas are not on the page and that there is no drop-down. Checked in a headless browser (iPhone 16 size, English and Arabic): empty submit shows inline messages and stays on the page, "sa"/"سا" suggestions, keyboard choice updates the delivery fee, no-match message, then a full order went through. Needs `npm run build`.
+
+## 2026-12-21 (no page wider than the phone screen)
+
+- **Bug:** on phones the account pages (profile, dashboard, orders, wishlist) were wider than the screen, so stat cards, the form and the tabs ran off the right edge. Cause: a grid with columns only from tablet up (`grid md:grid-cols-[13rem_...]`) gets an automatic column on phones, and that column grew to the width of the sideways-scrolling account tabs. Fixed by giving every storefront grid a phone column (`grid-cols-1`, one column that may shrink): checkout, dashboard, home, orders list and order page, product page, profile and its form, wishlist. The cart row used a bare `1fr` column that could not shrink at 320 px; now `minmax(0,1fr)`.
+- **Safety nets:** the store and login layouts wrap long words or links (`break-words`) instead of widening the page. The invoice page now has a phone viewport and a narrow-screen layout.
+- **Test:** `NoSidewaysScrollTest` fails if a storefront grid has breakpoint columns without a phone column, or a bare `1fr` column, and checks the word wrapping.
+- **Checked** in a headless browser at 320, 360, 375, 390, 393, 412 and 430 px, English and Arabic, guest and logged in: home, product list and filters, product, cart (with an item), checkout, contact/quote/callback, track order, support pages (with a long link), login, register, forgot password, profile, dashboard, orders, wishlist, order page and invoice. No page is wider than the screen. Needs `npm run build`.
+
+## 2026-12-21 (hero fills the screen on every device)
+
+- Homepage hero height is now the visible screen minus the header and, on phones, the bottom tab bar: `calc(100svh - 7rem - safe areas)` on phones, `calc(100svh - 5rem)` from tablet up (at least 25 rem / 32 rem). Before it stopped at 34 rem, so taller phones (iPhone 16, Pixel) showed the next section under it. `svh` = the screen with the browser bars showing, so it does not jump while scrolling. Checked in a headless browser: iPhone SE, 393x852, Pixel 7, iPad and 1440x900 all end exactly at the tab bar or the bottom of the screen. Needs `npm run build`.
+
+## 2026-12-21 (Add to cart without reloading)
+
+- **Add to cart stays on the page:** forms marked `data-cart-add` (product page, product cards on the homepage, listing and wishlist) post in the background (`resources/js/app.js`). The cart badges in the header and phone tab bar (`data-cart-count`, now always in the page and hidden at 0) update, and the bottom pop-up shows "Added to cart" or the reason it was refused (for example not enough stock; errors stay about 3.5 seconds). `CartController@add` answers JSON (`message`, `count`; 422 when refused) when asked for JSON and still redirects back for a normal post, so it works without JavaScript too. Same server checks (purchasable, stock) as before; a second tap while a request is running is ignored. An expired session or a network failure falls back to a normal form post.
+- `components/toast` can now listen for `toast` window events (`listen`); the store layout holds one listening toast, placed above the sticky purchase bar on pages without the phone tab bar.
+- Removed the "Every review is checked before it appears." line from the product page (and its translations).
+- Tests: `CartTest` covers the JSON answer (count, refusal over stock) and the marked forms; the header-count test now checks the hidden badge. Sandbox: 76 related tests, all pass except the two existing hero video tests. Checked in a headless browser: no page navigation, badge 0 to 1, pop-up shown (desktop, iPhone, Arabic listing). Needs `npm run build`.
+
+## 2026-12-21 (product page redesign)
+
+- **Layout:** page uses the shared `.container-page` width. Large rounded photo on a sand background (previous/next arrows on hover from tablet up, rounded thumbnails); the buying box sits beside it and stays in view while scrolling on desktop.
+- **Buying box:** category label, larger name, rating summary that jumps to the reviews, large price, short description, option chips (selected = dark), stock shown as a coloured dot, quantity stepper and a full-width Add to cart button, wishlist link, and a sand panel with facts only: delivery across Kuwait (fees at checkout), cash on delivery, dispatch time (when set), and "Buying for a gym or need advice?" with Get a quote and Request a callback (moved here from the reviews heading).
+- **Phones:** the quantity stepper is on the page; the sticky bottom bar keeps price, option x quantity and Add to cart, so long prices no longer get cut off.
+- **About this product / Specifications** side by side on desktop; specifications in a sand table.
+- **Reviews:** summary column (average, partial stars via new `components/stars`, count) with a Write a review button that opens the form (open automatically after a validation error). Reviews are cards with stars, Verified Buyer badge, name and date. Form restyled (rounded inputs, hover stars, styled file button, Cancel).
+- **Fix:** the green "Added to cart" banner in the reviews section is gone; that message is the bottom pop-up only. After a review is sent the page returns to `#reviews` and shows the thank-you there (`ReviewController` adds `review_sent`), not as a pop-up.
+- New icons `cash`, `clock`. New strings (en + ar): Previous photo, Next photo, review counts, "Buying for a gym or need advice?", "About this product", "Every review is checked before it appears.", Cancel, ":n out of 5".
+- Tests: new `ReviewTest` case for the thank-you placement; the product-page rating assertion now checks "4.5" and "2 reviews". Sandbox: 72 related tests, 70 passed, 2 failed (the two existing hero video tests). Checked in a headless browser at 1440 px, iPhone 13 and Arabic. Needs `npm run build`.
+
+## 2026-12-21 (success messages as a small pop-up)
+
+- Success messages such as "Added to cart" no longer show as a full-width green bar. They now appear as a small dark pill with a check mark that slides up from the bottom of the screen and disappears after about a second (owner asked for just the message, no link or close button). New component `components/toast` (Alpine, `role="status"`, logical classes so it works in Arabic). Used by the store layout, the product page (sits above the sticky Add to cart bar on phones) and the cart page. Error messages stay inline. The full stop is dropped from the displayed "Added to cart" text (en and ar). Needs `npm run build`.
+- Sandbox check: cart, homepage, mobile, catalogue, subcategory and wishlist tests: 49 passed, 2 failed (the same two hero video tests as before; unrelated).
+
+## 2026-12-21 (SportFit browser icon)
+
+- The Laravel tab icon is replaced by the SportFit mark (the flexed arm and dumbbell from the logo in red on a transparent background; the iPhone home-screen icon sits on white): `public/favicon.ico` (16-64 px), `public/icons/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`. Linked from every layout (store, admin, login/account, invoice) through `partials/favicons`.
+
+## 2026-12-21 (homepage redesign, owner gave design freedom)
+
+- **One page width:** new `.container-page` (max 1440 px, 16 px side margin on phones, 32 px from tablet) used by the header, footer, search bar, flash messages, homepage sections, product listing and wishlist, so every edge lines up. Replaces the full-width experiment from earlier today.
+- **Promo panels** (above Shop by Category): rounded photo panels with a small label ("For your home" / "For your business"), larger headings, about one screen tall from tablet up (between 34 and 56 rem), half a screen each on phones.
+- **Shop by Category:** 2 per row on phones, 4 on desktop, tall 4:5 photo tiles with a round arrow button (tablet up).
+- **Product shelves** (Featured, New Arrivals, Best Sellers): sideways rows instead of grids, so there are no half-empty rows. Swipe on phones (about 2 cards visible with the next peeking in), previous/next buttons from tablet up (`partials/shelf-arrows`), equal card heights. Featured keeps its main-category tabs.
+- **Benefits:** a sand panel with white icon circles. Even spacing between all sections (64 px phones, 96 px desktop).
+- New translations: "For your home", "For your business". Needs `npm run build`.
+- Checked in a headless browser at 1440 px and on an iPhone 13 size, English and Arabic. Full suite in the assistant's sandbox: 321 passed, 1 skipped, 2 failed (hero video tests that expect video off while `HERO_VIDEO` now defaults to on; unrelated).
+
+## 2026-12-21 (owner's follow-up: Home link, Type menu, photo promo panels)
+
+- **Header:** "Home" link before Shop in the desktop menu and the phone menu.
+- **Type filter:** the subcategory rows above the products are gone; subcategories now sit in the Type menu under their main category, each with its round photo. Every entry is a link that opens the category at once (no Apply button) and keeps the other filters and sort. The Type button shows the chosen category's name. Price and availability still use Apply and keep the chosen category.
+- **Homepage promo panels:** "Create your home gym" and "Commercial gym solutions" are now large photo panels (rounded, with a gap between them and space at the sides) with a dark fade and white text; side by side and a full screen tall from tablet up, stacked halves of the screen on phones. Photos `public/images/promo/home-gym.webp` and `commercial-gym.webp` (Unsplash, see IMAGE_CREDITS).
+- Homepage layout (owner, same day): the promo panels moved above Shop by Category, run the full screen width with a 1 rem side margin and a 0.75-1 rem gap, and together fill one screen height. The other homepage sections (categories, featured, benefits, shelves) now use the same full width and side margin instead of the 1280 px centred column. Header, footer and other pages are unchanged.
+- New translation: "Home and commercial gyms". Needs `npm run build`.
+- Tests: `SubcategoryTest` updated (11).
+
+## 2026-12-21 (subcategories, plan approved by the owner)
+
+- **Two levels:** Category > Subcategory. New nullable `categories.parent_id` (migration `2026_12_21_100000_add_parent_id_to_categories`, additive: run `php artisan migrate`, no reset). A product still has one category, which can be a main category or a subcategory.
+- **Admin > Categories:** main categories with their subcategories indented underneath, product counts (with "N with subcategories" for main ones), "Add subcategory" and "View products" in each row's menu, a "Parent category" box on the form. Rules: the parent must be a main category (no third level, never itself); a main category with subcategories can't be moved under another one; a main category can't be deleted while it has subcategories or products. Hiding a main category hides its subcategories on the shop.
+- **Admin > Products:** the category box lists subcategories under their main category; the list shows "Cardio > Treadmills"; filtering by a main category includes its subcategories.
+- **Import/export:** the Category column accepts a subcategory's name or slug, or "Main > Sub" (e.g. `Cardio > Treadmills`). Export writes "Main > Sub" so files round-trip. The Excel template's Categories sheet has a "Use in the category column" column.
+- **Dashboard (Owner):** the "Revenue by category" card has a Main categories / Subcategories / Products switch. Main categories is the default and includes subcategory sales. Clicking a category opens its top products (a main category includes its subcategories).
+- **Shop:** homepage tiles stay main categories (featured tabs too). A main category page shows its subcategories as rows (round photo, name, arrow), then all products of the category and its subcategories. Subcategory pages show only their products. The Type filter nests subcategories under their main category. Breadcrumbs: listing (Home / Shop / Cardio / Treadmills) and product page (Home / Cardio / Treadmills / product, replaces "Back to all products"). Only active subcategories with at least one visible product appear on the shop.
+- **Starter data:** new `CategoryTreeSeeder` (runs from `DatabaseSeeder` in every environment; adds only, never renames or moves the owner's edits): Cardio (Treadmills, Elliptical Cross Trainers, Exercise Bikes, Rowing Machines, Climbmill & Stepper, Fitness Subscription, Rebounders), Strength (Strength Training, CrossFit & HIIT), Free Weights (Benches & Racks, Dumbbells, Kettlebells, Weight Balls and Bags, Storage Racks, Weight Plates, Barbell), Accessories (none yet). Arabic names left for the business.
+- **Products moved:** the 16 starter and 6 demo products go into subcategories (e.g. treadmills and the walking pad to Treadmills, HIIT Trainer to Climbmill & Stepper, the machines and power rack to Strength Training, Pull Up Bar to CrossFit & HIIT, Spin Bike Pro to Exercise Bikes, Adjustable Bench to Benches & Racks, Rubber Dumbbell to Dumbbells). A product is only moved while it still sits in a main category, so the owner's own moves are kept. Yoga Mat and Resistance Band Set stay in Accessories.
+- **Photos:** 16 subcategory photos (`public/images/categories/<slug>.webp`, 480x480) and 6 demo product photos (`database/seeders/images/demo/<slug>.jpg`, added only to products with no images), all Unsplash License; credits in `docs/IMAGE_CREDITS.md`. Uploading a photo in Admin replaces a bundled one.
+- New translation: "Subcategories". Needs `npm run build` (new classes on the listing).
+- Tests: `SubcategoryTest` (10), new cases in `DashboardTest`, `ProductImportTest` and `StarterCatalogueSeederTest`. Full suite in the assistant's sandbox (PHP 8.3, SQLite): 318 passed, 1 skipped, 4 failed, all in the hero video tests and unrelated to this change.
+
+## 2026-12-20 (premium video in the homepage hero, approved by the owner)
+
+- **Stock hero clip:** a slow, dark pass along a rack of bumper plates ("Close-up view of weight discs in a gym" by Tima Miroshnichenko, Pexels video 6389055, Pexels licence: free for commercial use, no attribution required). Trimmed to 10 s with a 0.6 s fade in and out so the loop is seamless, no sound. `public/videos/hero.mp4` 1280x720 about 510 KB, `hero-mobile.mp4` 600x800 portrait crop about 300 KB, posters `public/images/hero/hero-video-poster.webp` and `hero-video-poster-mobile.webp` (first frame, about 16 KB and 9 KB).
+- **When it plays:** when the active Homepage banner has no picture or video of its own (like the seeded text-only "Train at home like a pro" banner), or there is no banner. The banner's words and buttons stay on top. A banner's own video still wins; a banner with its own picture shows that picture. The poster is painted first (`fetchpriority=high`) and the clip is attached only when the hero is on screen; nothing loads on data-saver or reduced motion. Files carry a `?v=` modified-time stamp so a replaced clip is picked up despite caching.
+- **Video on by default:** `HERO_VIDEO` now defaults to true (`config/sportfit.php`). `HERO_VIDEO=false` returns to pictures only and hides the admin video fields.
+- **No controls:** the owner asked for no play/pause button on the hero. Visitors with reduced motion or data-saver get the still poster only. Hovering the hero no longer pauses the video (it only stops a multi-slide hero from advancing). Note: a looping video with no pause control falls short of WCAG 2.2.2.
+- nginx caches `.mp4` and `.webm` for 30 days like images (`docker/nginx/default.conf`, `web.conf.template`).
+- Tests: `HeroStockVideoTest` (5), updated after the first run. Needs `npm run build` (hero script change) and an nginx restart.
+
+## 2026-12-20 (admin product management and bulk import, plan approved by the owner)
+
+- **Products list:** status filter (Live, Hidden, Unavailable, Deleted), quick Show/Hide and Available/Unavailable in each row's menu, bulk actions on ticked products (show, hide, mark available or unavailable, delete, restore; one transaction), Restore for deleted products, Export button. New read-only product overview page (details in English and Arabic, variations with on-hand/reserved/available stock, images). SEO title and description fields on the product form; the English product page now uses them for its title and meta description (Arabic pages use the Arabic name and short description).
+- **Images:** previews before upload with type, size and limit checks in the browser (server still checks everything), drop pictures onto the upload area, replace a picture in place (keeps position, main image and description), drag-and-drop reordering saved in one request (arrows kept for keyboard and touch), editable alt text, 6000 × 6000 pixel cap. A file is removed from storage only after the database change is saved.
+- **Bulk import (Admin > Import products):** CSV or Excel (.xlsx), up to 5 MB and 5,000 rows; one row per variation, SKU decides create or update; modes create and update / create only / update only; automatic column matching with manual mapping; preview of every row before anything is saved (new, update, unchanged, skipped, duplicate, error with reasons); import runs on the queue worker in slices of about 45 seconds, each row in its own transaction; summary with counts; downloadable error report (CSV or Excel) with the original cells; Excel and CSV templates (Excel adds instructions, categories and attributes); product export in the same format for export, edit, re-import. Blank cells never clear values. New attribute values are created; categories and attributes must exist. Images are not imported (by design).
+- **Safety:** catalogue permission only; files stored on the private `local` disk with random names; extension, type and content checks (real .xlsx, UTF-8 CSV); formulas never evaluated; CSV exports escape cells starting with = + - @; uploads throttled; old imports and their files pruned after 30 days (`model:prune`, scheduled daily).
+- **Package:** `openspout/openspout` ^4.33 (MIT) for reading and writing CSV/XLSX. Run `composer install`.
+- **Database:** new migration `2026_12_20_100000_create_product_import_tables` (`product_imports`, `product_import_rows`). Additive: run `php artisan migrate`, no reset, existing products untouched.
+- Fixed: the product edit page's title attribute was broken across two lines in the template.
+- Tests: `ProductImportTest` (19), `ProductManagementTest` (8), `ImageManagementTest` (8). Full suite: 301 passed, 1 skipped (SQLite, PHP 8.4). `npm run build` passes.
+
+## 2026-12-20 (premium photos on the homepage category cards, approved by the owner)
+
+- Cardio, Strength, Free Weights and Accessories cards now show dark, warm-lit gym photos (`public/images/categories/<slug>.webp`, 960x720, 30-75 KB each) instead of line drawings. Free for commercial use under the Unsplash License; sources and photographers in `docs/IMAGE_CREDITS.md`.
+- Order of pictures on a card: uploaded image (Admin > Categories), then bundled photo (`<slug>.webp`), then bundled drawing (`<slug>.svg`, else `default.svg`). New `Category::display_image_is_photo`.
+- Fixed unreadable card labels: any photo card (uploaded or bundled) gets a stronger dark fade and a white label; drawings keep the dark label. Needs `npm run build` (new gradient classes). Test: `CategoryPlaceholderImageTest`.
+
+## 2026-12-20 (starter products with photos, requested by the owner)
+
+- New `StarterCatalogueSeeder`: 16 products with the owner's photos, 8 in Cardio (Axox Track 4, Spirit CT800ENT+, two ellipticals, HIIT trainer, curved treadmill, walking pad, sled treadmill) and 8 in Strength (home gym, power/squat rack, functional trainer, pull-up bar, Smith machine, plate-loaded, selectorized and cable machines). Photos are resized copies in `database/seeders/images/starter/` and are copied onto the product-image disk as each product's main image.
+- Prices, stock and descriptions are DEMO values asked for by the owner; the business replaces them in Admin > Products before launch. Arabic text left empty.
+- Only adds rows (matched on slug / SKU, photo only when the product has none), so no reset is needed: `php artisan db:seed --class=StarterCatalogueSeeder`. Also runs from `DatabaseSeeder` in local.
+- Not added: the unnamed push-sled photo, and the second copy of the Home Gym photo and of "Power Racks & Squat Racks". Test: `StarterCatalogueSeederTest`.
+
 ## 2026-12-20 (shopper rate limits, approved by the owner)
 
 - Add-to-cart and checkout limits now count per shopper (logged-in customer, else browser session) instead of per IP address: Kuwaiti mobile networks put many customers behind one shared IP. Same per-shopper numbers as before (60 adds and 10 checkouts a minute); a per-IP ceiling (600 and 100) stays as a backstop against bots that drop cookies. Named limiters `add-to-cart` and `checkout` in `AppServiceProvider`; numbers in `config/sportfit.php` (`rate_limits`). Tests: `ShopperRateLimitTest`.
@@ -19,7 +173,12 @@
 - New `SEARCH_INDEXING` setting (default true). When false (staging) every response carries `X-Robots-Tag: noindex, nofollow`. Tests in `SecurityHeadersTest`.
 - `docs/DEPLOYMENT.md` Railway section rewritten to match. Owner approved the plan on 2026-12-19 (R2 for images, Gmail SMTP for staging email).
 
-<<<<<<< HEAD
+## 2026-12-17 (verification run and security package update)
+
+- First full verification run by machine: PHP 8.4 in Docker with GD and pdo_pgsql. All 249 tests pass on SQLite (the phpunit default) and on PostgreSQL 17; `migrate:fresh --seed` runs cleanly on a scratch PostgreSQL 17 database (not the owner's dev database). Vite production build passes; `npm audit --omit=dev` finds 0 vulnerabilities.
+- `composer update` within the existing `composer.json` limits (no constraint changed): Laravel 13.21.1 to 13.48.0, Symfony 8.1 to 8.2, Guzzle 7 to 8 (pulled in by the framework), CommonMark 2.10, Carbon 3.15, phpdotenv 5.8, PHPUnit 12.5.50 and others. `composer audit` went from 90+ advisories (including SQL injection in Laravel's PostgreSQL grammar) to none. All 249 tests pass on SQLite and PostgreSQL after the update.
+- Only `composer.lock` changed. Run `docker compose exec app composer install` after pulling (or rebuild the app image).
+
 ## 2026-12-13 (production boot fixes, branch sportfit-prod-boot; nothing built or run yet)
 
 - `.dockerignore` now excludes `.env`, `.env.*`, tests and local caches, so a local build can no longer copy dev secrets into the image.
@@ -31,13 +190,6 @@
 - New `php artisan sportfit:create-owner` (prompt-only, refuses when an Owner exists) so production has a way to create the first Owner. Test: `CreateOwnerCommandTest`, not run yet.
 - New `docs/DEPLOYMENT.md`.
 - Smoke test found and fixed: nginx failed to start with a duplicate `gzip_vary` (Alpine's default config already sets it); the gzip settings now live inside the `server` block.
-=======
-## 2026-12-17 (verification run and security package update)
-
-- First full verification run by machine: PHP 8.4 in Docker with GD and pdo_pgsql. All 249 tests pass on SQLite (the phpunit default) and on PostgreSQL 17; `migrate:fresh --seed` runs cleanly on a scratch PostgreSQL 17 database (not the owner's dev database). Vite production build passes; `npm audit --omit=dev` finds 0 vulnerabilities.
-- `composer update` within the existing `composer.json` limits (no constraint changed): Laravel 13.21.1 to 13.48.0, Symfony 8.1 to 8.2, Guzzle 7 to 8 (pulled in by the framework), CommonMark 2.10, Carbon 3.15, phpdotenv 5.8, PHPUnit 12.5.50 and others. `composer audit` went from 90+ advisories (including SQL injection in Laravel's PostgreSQL grammar) to none. All 249 tests pass on SQLite and PostgreSQL after the update.
-- Only `composer.lock` changed. Run `docker compose exec app composer install` after pulling (or rebuild the app image).
->>>>>>> 8961869d9b4a06c2ee907a92a5ee889de404cb8f
 
 ## 2026-12-13 (footer logo, not committed)
 

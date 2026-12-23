@@ -142,13 +142,40 @@
                     @endif
                     @if ($canMoney)
                         <div class="adm-card p-4 shadow-sm">
-                            <h2 class="font-semibold">Revenue by category · {{ $period->title() }}</h2>
-                            <p class="text-xs text-gray-500 mb-3">Item totals without delivery, top 8 categories. Categories are a single level.</p>
+                            @php
+                                $salesLink = fn (array $q) => route('admin.dashboard', array_filter(['period' => $period->key, 'group' => request('group')] + $q));
+                            @endphp
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <h2 class="font-semibold">Revenue by category · {{ $period->title() }}</h2>
+                                <nav aria-label="Revenue by" class="flex gap-1">
+                                    @foreach (\App\Services\Dashboard\SalesReport::SALES_VIEWS as $key => $label)
+                                        <a href="{{ $salesLink(['sales_by' => $key === 'main' ? null : $key]) }}" @if ($salesBy === $key) aria-current="true" @endif
+                                           class="rounded px-2 py-1 text-xs font-semibold {{ $salesBy === $key ? 'bg-ink text-white' : 'bg-sand hover:bg-gray-200' }}">{{ $label }}</a>
+                                    @endforeach
+                                </nav>
+                            </div>
+                            <p class="text-xs text-gray-500 mb-3 mt-1">
+                                Item totals without delivery, top 8.
+                                @if ($salesBy === 'main') Subcategory sales count in their main category. Pick a category to see its products.
+                                @elseif ($salesBy === 'sub') Pick a subcategory to see its products.
+                                @elseif ($salesCategory) Products in {{ $salesCategory->name }}{{ $salesCategory->parent_id === null ? ' and its subcategories' : '' }}. <a class="adm-link" href="{{ $salesLink(['sales_by' => 'product']) }}">Show all products</a>
+                                @else All products.
+                                @endif
+                            </p>
                             @isset($chartErrors['category'])
                                 <x-admin.chart-error what="The category chart" />
                             @else
-                                @php $catTotal = array_sum(array_column($categorySales, 'revenue')); @endphp
-                                <x-admin.bar-list kind="money" empty="No sales in this period." :items="collect($categorySales)->map(fn ($c) => ['label' => $c['name'], 'value' => $c['revenue'], 'note' => $c['units'].' units · '.($catTotal > 0 ? round($c['revenue'] / $catTotal * 100) : 0).'%', 'color' => 'bg-brand'])->all()" />
+                                @php
+                                    $catTotal = array_sum(array_column($categorySales, 'revenue'));
+                                    $catItems = collect($categorySales)->map(fn ($c) => [
+                                        'label' => $c['name'],
+                                        'href' => isset($c['category_id']) ? $salesLink(['sales_by' => 'product', 'sales_cat' => $c['category_id']]) : null,
+                                        'value' => $c['revenue'],
+                                        'note' => $c['units'].' units · '.($catTotal > 0 ? round($c['revenue'] / $catTotal * 100) : 0).'%',
+                                        'color' => 'bg-brand',
+                                    ])->all();
+                                @endphp
+                                <x-admin.bar-list kind="money" empty="No sales in this period." :items="$catItems" />
                             @endisset
                         </div>
                     @endif

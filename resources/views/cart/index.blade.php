@@ -3,7 +3,7 @@
         <h1 class="text-xl md:text-2xl font-bold mb-4 md:mb-6">{{ __('Your Cart') }}</h1>
 
         @if (session('success'))
-            <div class="bg-green-100 text-green-800 px-4 py-2 rounded mb-4">{{ session('success') }}</div>
+            <x-toast :message="session('success')" />
         @endif
         @if (session('error'))
             <div class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4">{{ session('error') }}</div>
@@ -14,7 +14,7 @@
 
         @forelse ($items as $item)
             @php $variant = $item->productVariant; @endphp
-            <div class="border rounded-lg p-4 mb-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 items-start {{ $item->purchasable ? '' : 'bg-gray-50' }}">
+            <div class="border rounded-lg p-4 mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 items-start {{ $item->purchasable ? '' : 'bg-gray-50' }}">
                 <div class="min-w-0">
                     <p class="font-semibold break-words">{{ $variant->product->localized('name') }}</p>
                     <p class="text-sm text-gray-500">{{ $variant->label }}</p>

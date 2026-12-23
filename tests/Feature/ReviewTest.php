@@ -103,7 +103,7 @@ class ReviewTest extends OrderTestCase
         }
         Review::create(['product_id' => $product->id, 'reviewer_name' => 'Y', 'rating' => 1, 'review' => 'pending one', 'status' => 'pending']);
 
-        $this->get('/en/products/'.$product->slug)->assertSee('★ 4.5');
+        $this->get('/en/products/'.$product->slug)->assertSee('4.5')->assertSee('2 reviews');
         $this->get('/en/products')->assertSee('★ 4.5')->assertSee('(2)');
     }
 
@@ -121,5 +121,20 @@ class ReviewTest extends OrderTestCase
 
         Storage::disk('public')->assertMissing($path);
         $this->assertSame(0, Review::count());
+    }
+
+    public function test_the_thank_you_shows_in_the_reviews_section_not_as_a_pop_up(): void
+    {
+        $product = $this->product('Thanks Bench');
+        $this->variant($product, ['sku' => 'TB-1']);
+
+        $this->from('/en/products/'.$product->slug)->submit($product)
+            ->assertRedirect('/en/products/'.$product->slug.'#reviews')
+            ->assertSessionHas('review_sent', true);
+
+        $html = $this->withSession(['success' => 'Thank you! Your review will appear once it has been approved.', 'review_sent' => true])
+            ->get('/en/products/'.$product->slug)->assertOk()->getContent();
+        $this->assertStringContainsString('Thank you! Your review will appear', $html);
+        $this->assertSame(1, substr_count($html, 'Thank you! Your review will appear'), 'shown once, in the reviews section, not as a pop-up');
     }
 }

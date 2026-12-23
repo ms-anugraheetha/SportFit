@@ -32,8 +32,9 @@ return [
 
     // Homepage hero videos (MP4 or WebM). Keep clips short and compressed; PHP and nginx limits must allow this size.
     'hero_video_max_kb' => 20480,
-    // Off for now: the homepage banner is a picture. Set HERO_VIDEO=true to show the video fields in admin and play videos on the homepage.
-    'hero_video_enabled' => env('HERO_VIDEO', false),
+    // On: the homepage hero plays a banner's video, or the built-in stock clip in public/videos/ when there is no active banner.
+    // Set HERO_VIDEO=false to go back to pictures only (this also hides the video fields in admin).
+    'hero_video_enabled' => env('HERO_VIDEO', true),
 
     // Timestamps are stored in UTC and shown to customers in this timezone.
     // First day of the dashboard's "this week": 0 = Sunday (Kuwait business week), 1 = Monday.

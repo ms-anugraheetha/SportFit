@@ -9,7 +9,7 @@
             </div>
         </header>
 
-        <div class="mt-5 md:mt-8 grid md:grid-cols-[13rem_minmax(0,1fr)] gap-5 md:gap-8 items-start">
+        <div class="mt-5 md:mt-8 grid grid-cols-1 md:grid-cols-[13rem_minmax(0,1fr)] gap-5 md:gap-8 items-start">
             <div class="md:sticky md:top-24">
                 <x-account-nav current="overview" />
             </div>

@@ -20,7 +20,7 @@
     {{-- Heart: logged-in customers toggle; guests are sent to log in first and the product is saved afterwards. --}}
     <div class="absolute top-1 end-1 sm:top-2 sm:end-2">
         @auth
-            <form method="POST" action="{{ route('wishlist.toggle', $product->slug) }}">
+            <form method="POST" action="{{ route('wishlist.toggle', $product->slug) }}" data-wishlist-toggle data-label-on="{{ __('Remove from wishlist') }}" data-label-off="{{ __('Add to wishlist') }}">
                 @csrf
                 <button type="submit" aria-pressed="{{ $saved ? 'true' : 'false' }}"
                         aria-label="{{ $saved ? __('Remove from wishlist') : __('Add to wishlist') }}"
@@ -52,7 +52,7 @@
             @if (! $product->in_stock)
                 <p class="text-sm font-semibold text-red-600">{{ __('Out of Stock') }}</p>
             @elseif ($single)
-                <form method="POST" action="{{ route('cart.add') }}">
+                <form method="POST" action="{{ route('cart.add') }}" data-cart-add>
                     @csrf
                     <input type="hidden" name="product_variant_id" value="{{ $single->id }}">
                     <input type="hidden" name="quantity" value="1">

@@ -19,3 +19,6 @@ Artisan::command('payments:reconcile', function (PaymentService $payments) {
 
 Schedule::command('payments:expire-holds')->everyMinute()->withoutOverlapping();
 Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();
+
+// Product imports: uploaded files and row details are removed after ProductImport::KEEP_DAYS (30) days.
+Schedule::command('model:prune', ['--model' => [\App\Models\ProductImport::class]])->daily()->withoutOverlapping();

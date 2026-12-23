@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Services\Dashboard\ActionCenter;
 use App\Services\Dashboard\ActivityFeed;
 use App\Services\Dashboard\CustomerReport;
@@ -67,7 +68,13 @@ class DashboardController extends Controller
             }
         }
         if ($canMoney) {
-            $data['categorySales'] = $guard('category', fn () => $sales->categorySales($period), []);
+            // "Revenue by category" card: main categories by default, or subcategories, or products (optionally of one category).
+            $salesBy = array_key_exists($by = (string) $request->query('sales_by'), SalesReport::SALES_VIEWS) ? $by : 'main';
+            $salesCategory = $salesBy === 'product' && $request->filled('sales_cat')
+                ? Category::find($request->integer('sales_cat')) : null;
+            $data['salesBy'] = $salesBy;
+            $data['salesCategory'] = $salesCategory;
+            $data['categorySales'] = $guard('category', fn () => $sales->categorySales($period, $salesBy, $salesCategory?->id), []);
         }
         if ($canOrders) {
             $data['queues'] = $actions->orderQueues();

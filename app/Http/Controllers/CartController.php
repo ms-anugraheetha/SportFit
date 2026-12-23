@@ -45,6 +45,14 @@ class CartController extends Controller
 
         $error = $this->carts->add(ProductVariant::findOrFail($validated['product_variant_id']), (int) $validated['quantity']);
 
+        // Pages add to the cart in the background (JSON) and only update the cart count.
+        // Without JavaScript the form posts normally and comes back to the same page.
+        if ($request->expectsJson()) {
+            return $error
+                ? response()->json(['message' => $error, 'count' => $this->carts->count()], 422)
+                : response()->json(['message' => __('Added to cart.'), 'count' => $this->carts->count()]);
+        }
+
         return $error ? back()->with('error', $error) : back()->with('success', __('Added to cart.'));
     }
 

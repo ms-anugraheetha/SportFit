@@ -1,4 +1,4 @@
-@props(['title' => null, 'flash' => false, 'bottomNav' => true])
+@props(['title' => null, 'description' => null, 'flash' => false, 'bottomNav' => true])
 @php
     $isRtl = in_array(app()->getLocale(), config('sportfit.rtl_locales'), true);
     $cartCount = app(\App\Services\CartService::class)->count();
@@ -13,7 +13,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#0B0B0C">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @include('partials.favicons')
         <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+        @if ($description)<meta name="description" content="{{ \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', $description)), 300) }}">@endif
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700,800,900&display=swap" rel="stylesheet" />
         @if ($isRtl)
@@ -21,7 +23,7 @@
         @endif
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-white text-ink min-h-screen flex flex-col">
+    <body class="font-sans antialiased bg-white text-ink min-h-screen flex flex-col break-words">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:text-ink focus:px-4 focus:py-2">{{ __('Skip to content') }}</a>
 
         <div x-data="{ menu: false, search: false,
@@ -34,7 +36,7 @@
                      })">
 
             <header id="site-header" class="bg-ink text-white sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
-                <div class="max-w-7xl mx-auto ps-2 pe-2 md:px-4 h-14 md:h-20 flex items-center justify-between gap-2">
+                <div class="container-page ps-2 pe-2 md:px-8 h-14 md:h-20 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1">
                         <button type="button" x-ref="menuBtn" class="touch-target md:hidden" @click="menu = true" :aria-expanded="menu" aria-controls="mobile-menu" aria-label="{{ __('Menu') }}">
                             <x-icon name="menu" class="w-6 h-6" />
@@ -46,6 +48,7 @@
 
 
                         <nav class="hidden md:flex items-center gap-8 text-sm font-semibold" aria-label="{{ __('Main') }}">
+                        <a href="{{ route('home') }}" class="hover:text-brand" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
                         <a href="{{ route('products.index') }}" class="hover:text-brand">{{ __('Shop') }}</a>
                         <a href="{{ route('orders.track') }}" class="hover:text-brand">{{ __('Track order') }}</a>
                         <a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="hover:text-brand">{{ __('Commercial') }}</a>
@@ -63,21 +66,17 @@
                         </a>
                         <a href="{{ auth()->check() ? route('wishlist.index') : route('login') }}" class="touch-target relative hover:text-brand hidden md:inline-flex" aria-label="{{ __('My wishlist') }}">
                             <x-icon name="heart" />
-                            @if ($wishlistCount > 0)
-                                <span class="absolute top-0.5 end-0.5 bg-brand text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center">{{ $wishlistCount }}</span>
-                            @endif
+                            <span class="absolute top-0.5 end-0.5 bg-brand text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center {{ $wishlistCount > 0 ? '' : 'hidden' }}" data-wishlist-count>{{ $wishlistCount }}</span>
                         </a>
                         <a href="{{ route('cart.index') }}" class="touch-target relative hover:text-brand" aria-label="{{ __('Cart') }}">
                             <x-icon name="cart" />
-                            @if ($cartCount > 0)
-                                <span class="absolute top-0.5 end-0.5 bg-brand text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center" data-cart-count>{{ $cartCount }}</span>
-                            @endif
+                            <span class="absolute top-0.5 end-0.5 bg-brand text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center {{ $cartCount > 0 ? '' : 'hidden' }}" data-cart-count>{{ $cartCount }}</span>
                         </a>
                     </div>
                 </div>
 
                 <div id="site-search" class="border-t border-white/10" x-show="search" x-cloak>
-                    <form method="GET" action="{{ route('products.index') }}" role="search" class="max-w-7xl mx-auto px-4 py-3 flex gap-2">
+                    <form method="GET" action="{{ route('products.index') }}" role="search" class="container-page py-3 flex gap-2">
                         <input type="search" name="search" x-ref="q" value="{{ request('search') }}" placeholder="{{ __('Search products') }}" maxlength="100" enterkeyhint="search"
                                class="flex-1 min-w-0 rounded-md bg-white/10 border-white/20 text-white placeholder-gray-400 focus:border-brand focus:ring-brand">
                         <button class="btn-brand">{{ __('Search') }}</button>
@@ -99,6 +98,7 @@
                     </div>
                     <nav class="flex-1 py-2 text-base font-semibold" aria-label="{{ __('Menu') }}">
                         @php $row = 'flex items-center min-h-[3rem] px-4 hover:bg-white/10'; @endphp
+                        <a href="{{ route('home') }}" class="{{ $row }}" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
                         <a href="{{ route('products.index') }}" class="{{ $row }}">{{ __('Shop') }}</a>
                         <a href="{{ route('orders.track') }}" class="{{ $row }}">{{ __('Track order') }}</a>
                         <a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="{{ $row }}">{{ __('Commercial') }}</a>
@@ -125,17 +125,22 @@
 
         <div id="page" class="flex-1 flex flex-col {{ $bottomNav ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
         <main id="main" class="flex-1">
-            @if ($flash && (session('success') || session('error')))
-                <div class="max-w-7xl mx-auto px-4 mt-4">
-                    @if (session('success'))<div class="bg-green-100 text-green-800 px-4 py-3 rounded" role="status">{{ session('success') }}</div>@endif
+            {{-- Success messages slide up as a small toast; errors stay on the page. --}}
+            @if ($flash && session('success'))
+                <x-toast :message="session('success')" />
+            @endif
+            @if ($flash && session('error'))
+                <div class="container-page mt-4">
                     @if (session('error'))<div class="bg-red-100 text-red-800 px-4 py-3 rounded" role="alert">{{ session('error') }}</div>@endif
                 </div>
             @endif
             {{ $slot }}
+            {{-- Messages from background actions such as Add to cart (see cartAdd in resources/js/app.js). --}}
+            <x-toast :listen="true" :bottom="$bottomNav ? null : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-8'" />
         </main>
 
         <footer class="bg-ink text-gray-300 mt-12 md:mt-16">
-            <div class="max-w-7xl mx-auto px-4 py-10 md:py-12 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 text-sm">
+            <div class="container-page py-10 md:py-12 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 text-sm">
                 <div class="col-span-2 lg:col-span-1">
                     <img src="{{ asset('images/sportfit-logo.svg') }}" alt="{{ config('app.name') }}" class="h-14 md:h-16 w-auto -ms-1">
                     <p class="mt-3 text-gray-400 leading-relaxed">{{ __('Premium fitness equipment') }}</p>
@@ -180,11 +185,11 @@
                 <a href="{{ route('products.index') }}" class="{{ $tab(request()->routeIs('products.*')) }}" @if (request()->routeIs('products.*')) aria-current="page" @endif><x-icon name="shop" class="w-6 h-6" />{{ __('Shop') }}</a>
                 <a href="{{ auth()->check() ? route('wishlist.index') : route('login') }}" class="{{ $tab(request()->routeIs('wishlist.*')) }} relative" @if (request()->routeIs('wishlist.*')) aria-current="page" @endif>
                     <x-icon name="heart" class="w-6 h-6" />{{ __('Wishlist') }}
-                    @if ($wishlistCount > 0)<span class="absolute top-1.5 start-1/2 ms-2 bg-brand text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center">{{ $wishlistCount }}</span>@endif
+                    <span class="absolute top-1.5 start-1/2 ms-2 bg-brand text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center {{ $wishlistCount > 0 ? '' : 'hidden' }}" data-wishlist-count>{{ $wishlistCount }}</span>
                 </a>
                 <a href="{{ route('cart.index') }}" class="{{ $tab(request()->routeIs('cart.*')) }} relative" @if (request()->routeIs('cart.*')) aria-current="page" @endif>
                     <x-icon name="cart" class="w-6 h-6" />{{ __('Cart') }}
-                    @if ($cartCount > 0)<span class="absolute top-1.5 start-1/2 ms-2 bg-brand text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center">{{ $cartCount }}</span>@endif
+                    <span class="absolute top-1.5 start-1/2 ms-2 bg-brand text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center {{ $cartCount > 0 ? '' : 'hidden' }}" data-cart-count>{{ $cartCount }}</span>
                 </a>
                 <a href="{{ auth()->check() ? route('profile.edit') : route('login') }}" class="{{ $tab(request()->routeIs('profile.*', 'login', 'register', 'orders.index')) }}" @if (request()->routeIs('profile.*', 'login', 'register', 'orders.index')) aria-current="page" @endif><x-icon name="user" class="w-6 h-6" />{{ __('Account') }}</a>
             </nav>

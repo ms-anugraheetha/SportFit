@@ -27,10 +27,8 @@ class ProductController extends Controller
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
-        $categories = Category::storefrontList();
-        $activeCategory = filled($filters['category'] ?? null)
-            ? $categories->firstWhere('slug', $filters['category'])
-            : null;
+        $categories = Category::storefrontList();   // main categories, each with its visible subcategories
+        $activeCategory = Category::storefrontFind($filters['category'] ?? null);
 
         $query = Product::query()->withRatings()
             ->where('is_hidden', false)
@@ -39,8 +37,14 @@ class ProductController extends Controller
                 $q->where('is_active', true)->orderBy('price_minor');
             }]);
 
+        // A main category also shows its subcategories' products. An unknown or hidden category shows nothing.
         if (filled($filters['category'] ?? null)) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $filters['category'])->where('status', true));
+            if ($activeCategory) {
+                $ids = $activeCategory->isSubcategory() ? collect() : $activeCategory->children->pluck('id');
+                $query->whereIn('category_id', $ids->push($activeCategory->id)->all());
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         if (filled($filters['search'] ?? null)) {
@@ -103,7 +107,7 @@ class ProductController extends Controller
             ->where('is_hidden', false)
             ->where('is_available', true)
             ->with([
-                'category',
+                'category.parent',
                 'specs',
                 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')->with('attributeValues'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),

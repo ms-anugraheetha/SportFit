@@ -15,26 +15,50 @@
             </thead>
             <tbody>
                 @forelse ($categories as $category)
-                    <tr>
-                        <td data-label="Name" class="font-medium">{{ $category->name }}</td>
-                        <td data-label="Arabic" dir="rtl">{{ $category->name_ar }}</td>
-                        <td data-label="Products">{{ $category->products_count }}</td>
-                        <td data-label="Order">{{ $category->sort_order }}</td>
-                        <td data-label="Status">
-                            <span class="adm-badge {{ $category->status ? 'adm-badge-ok' : 'adm-badge-muted' }}">
-                                {{ $category->status ? 'Active' : 'Hidden' }}
-                            </span>
-                        </td>
-                        <td data-label="" class="text-end">
-                            <x-admin.row-actions label="Actions for {{ $category->name }}">
-                                <a href="{{ route('admin.categories.edit', $category) }}" class="adm-menu-item" role="menuitem">Edit</a>
-                                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
-                                </form>
-                            </x-admin.row-actions>
-                        </td>
-                    </tr>
+                    @foreach ([$category, ...$category->children] as $row)
+                        @php $sub = $row->parent_id !== null; @endphp
+                        <tr>
+                            <td data-label="Name" class="font-medium">
+                                @if ($sub)
+                                    <span class="ps-6 inline-flex items-center gap-1.5 font-normal"><span class="text-gray-400" aria-hidden="true">↳</span>{{ $row->name }}</span>
+                                    <span class="sr-only">(subcategory of {{ $category->name }})</span>
+                                @else
+                                    {{ $row->name }}
+                                    @if ($row->children->isNotEmpty())<span class="adm-badge adm-badge-muted ms-1">{{ $row->children->count() }} sub</span>@endif
+                                @endif
+                            </td>
+                            <td data-label="Arabic" dir="rtl">{{ $row->name_ar }}</td>
+                            <td data-label="Products">
+                                {{ $row->products_count }}
+                                @if (! $sub && $row->children->isNotEmpty())
+                                    <span class="text-xs text-gray-500">({{ $row->products_count + $row->children->sum('products_count') }} with subcategories)</span>
+                                @endif
+                            </td>
+                            <td data-label="Order">{{ $row->sort_order }}</td>
+                            <td data-label="Status">
+                                @if ($sub && ! $category->status)
+                                    <span class="adm-badge adm-badge-muted">Hidden (main category hidden)</span>
+                                @else
+                                    <span class="adm-badge {{ $row->status ? 'adm-badge-ok' : 'adm-badge-muted' }}">
+                                        {{ $row->status ? 'Active' : 'Hidden' }}
+                                    </span>
+                                @endif
+                            </td>
+                            <td data-label="" class="text-end">
+                                <x-admin.row-actions label="Actions for {{ $row->name }}">
+                                    <a href="{{ route('admin.categories.edit', $row) }}" class="adm-menu-item" role="menuitem">Edit</a>
+                                    @unless ($sub)
+                                        <a href="{{ route('admin.categories.create', ['parent' => $row->id]) }}" class="adm-menu-item" role="menuitem">Add subcategory</a>
+                                    @endunless
+                                    <a href="{{ route('admin.products.index', ['category' => $row->id]) }}" class="adm-menu-item" role="menuitem">View products</a>
+                                    <form method="POST" action="{{ route('admin.categories.destroy', $row) }}" onsubmit="return confirm('Delete this category?')">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
+                                    </form>
+                                </x-admin.row-actions>
+                            </td>
+                        </tr>
+                    @endforeach
                 @empty
                     <tr><td colspan="6" class="p-6 text-center text-gray-500">No categories yet.</td></tr>
                 @endforelse

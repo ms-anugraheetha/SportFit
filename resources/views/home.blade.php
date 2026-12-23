@@ -1,7 +1,7 @@
 <x-store-layout :flash="true">
     {{-- Hero: one banner. Its picture (or the stock gym photo) is the background; see partials/hero-media to switch to video. --}}
     @php $slides = $banners->isNotEmpty() ? $banners : collect([null]); @endphp
-    <section class="relative bg-ink text-white overflow-hidden h-[min(34rem,calc(100svh-7.5rem))] min-h-[25rem] md:h-[32rem] lg:h-[38rem]"
+    <section class="relative bg-ink text-white overflow-hidden h-[calc(100svh-7rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[25rem] md:h-[calc(100svh-5rem-env(safe-area-inset-top))] md:min-h-[32rem]"
              aria-roledescription="carousel" aria-label="{{ __('Featured') }}"
              x-data="heroCarousel({{ $slides->count() }})"
              @mouseenter="setHover(true)" @mouseleave="setHover(false)"
@@ -16,7 +16,7 @@
                     @include('partials.hero-media', ['slide' => $slide, 'first' => $i === 0, 'index' => $i, 'total' => $slides->count()])
                     <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/20 md:bg-gradient-to-r md:from-ink/95 md:via-ink/55 md:to-ink/10"></div>
 
-                    <div class="relative h-full max-w-7xl mx-auto px-4 flex items-end md:items-center pb-16 md:pb-0">
+                    <div class="relative h-full container-page flex items-end md:items-center pb-16 md:pb-0">
                         <div class="max-w-xl">
                             @if ($slide)
                                 @if ($i === 0) @include('partials.hero-text', ['banner' => $slide, 'tag' => 'h1']) @else @include('partials.hero-text', ['banner' => $slide, 'tag' => 'h2']) @endif
@@ -36,7 +36,7 @@
 
         @if ($slides->count() > 1)
             <div class="absolute bottom-0 inset-x-0 z-20 pb-3 md:pb-5">
-                <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-3">
+                <div class="container-page flex items-center justify-between gap-3">
                     <div class="flex items-center" role="group" aria-label="{{ __('Choose slide') }}">
                         @foreach ($slides as $i => $slide)
                             <button type="button" @click="go({{ $i }})" class="touch-target group" :aria-current="active === {{ $i }}" aria-label="{{ __('Slide :n', ['n' => $i + 1]) }}">
@@ -57,58 +57,79 @@
         @endif
     </section>
 
-    {{-- Categories --}}
+    @php
+        // One heading style and one rhythm for every section below the hero.
+        $sectionGap = 'mt-16 md:mt-24';
+        $viewAll = 'inline-flex items-center gap-1.5 text-sm font-semibold hover:text-brand min-h-[2.75rem] shrink-0';
+        // A sideways shelf of product cards: swipe on phones, arrow buttons from tablet up. No half-empty rows.
+        $shelfData = "{ atStart: true, atEnd: false,
+            update() { const e = this.\$refs.row; if (! e) return; const x = Math.abs(e.scrollLeft); this.atStart = x < 8; this.atEnd = x + e.clientWidth >= e.scrollWidth - 8 },
+            move(d) { const e = this.\$refs.row; const s = document.documentElement.dir === 'rtl' ? -1 : 1; e.scrollBy({ left: d * s * e.clientWidth * 0.9, behavior: 'smooth' }) } }";
+        $shelfRow = '-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 scrollbar-none pb-2';
+        $shelfItem = 'shrink-0 snap-start w-[46%] sm:w-[31%] lg:w-[calc((100%-4.5rem)/4)] [&>article]:h-full';
+    @endphp
+
+    {{-- Promo panels: home and commercial, side by side from tablet up and about one screen tall; stacked on phones. --}}
+    <section class="container-page mt-4 md:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" aria-label="{{ __('Home and commercial gyms') }}">
+        @foreach ([
+            ['images/promo/home-gym.webp', __('For your home'), __('Create your home gym'), __('Everything you need to train at home, delivered across Kuwait.'), route('products.index'), __('Shop home gym'), 'btn-brand'],
+            ['images/promo/commercial-gym.webp', __('For your business'), __('Commercial gym solutions'), __('Equipment and advice for gyms, hotels and corporate facilities.'), route('enquiries.create', ['type' => 'quote']), __('Get a quote'), 'btn-outline text-white hover:bg-white hover:text-ink'],
+        ] as [$photo, $eyebrow, $heading, $text, $url, $button, $buttonClass])
+            <article class="group relative isolate overflow-hidden rounded-2xl flex items-end h-[calc(50svh-3rem)] min-h-[18rem] md:h-[calc(100svh-8rem)] md:min-h-[34rem] md:max-h-[56rem] bg-ink text-white">
+                <img src="{{ asset($photo) }}" alt="" loading="lazy" decoding="async" width="1400" height="1400" class="absolute inset-0 -z-10 w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/35 to-black/0" aria-hidden="true"></div>
+                <div class="w-full p-6 sm:p-8 lg:p-12">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/70">{{ $eyebrow }}</p>
+                    <h2 class="mt-2 heading-display text-2xl sm:text-3xl lg:text-5xl leading-[1.05] max-w-md">{{ $heading }}</h2>
+                    <p class="mt-3 text-sm md:text-base text-gray-200 max-w-sm">{{ $text }}</p>
+                    <a href="{{ $url }}" class="{{ $buttonClass }} mt-5 md:mt-7">{{ $button }}</a>
+                </div>
+            </article>
+        @endforeach
+    </section>
+
+    {{-- Categories: two per row on phones, four on desktop --}}
     @if ($categories->isNotEmpty())
-        <section id="categories" class="max-w-7xl mx-auto px-4 mt-14">
-            <div class="flex items-end justify-between gap-3 mb-4 md:mb-6">
-                <h2 class="heading-display text-xl md:text-2xl">{{ __('Shop by Category') }}</h2>
-                <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold hover:text-brand py-2 shrink-0">{{ __('View all categories') }} <x-icon name="arrow" class="w-4 h-4 rtl:rotate-180" /></a>
+        <section id="categories" class="container-page {{ $sectionGap }} scroll-mt-24">
+            <div class="flex items-end justify-between gap-3 mb-5 md:mb-8">
+                <h2 class="heading-display text-2xl md:text-3xl">{{ __('Shop by Category') }}</h2>
+                <a href="{{ route('products.index') }}" class="{{ $viewAll }}">{{ __('View all categories') }} <x-icon name="arrow" class="w-4 h-4 rtl:rotate-180" /></a>
             </div>
-            <div class="-mx-4 px-4 flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 pb-2 scrollbar-none md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0">
-                @foreach ($categories->take(6) as $category)
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+                @foreach ($categories->take(8) as $category)
+                    @php $photo = $category->display_image_is_photo; @endphp
                     <a href="{{ route('products.index', ['category' => $category->slug]) }}"
-                       class="group relative shrink-0 snap-start w-[68%] sm:w-[45%] md:w-auto aspect-[4/3] rounded-lg bg-sand overflow-hidden flex items-end p-4 md:p-5 hover:shadow-lg transition">
-                        @php $photo = (bool) $category->image_url; @endphp
-                        <img src="{{ $category->display_image_url }}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition">
-                        @if ($photo)<span class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></span>@endif
-                        <span class="relative heading-display text-lg {{ $photo ? 'text-white' : 'text-ink' }}">{{ $category->localized('name') }}</span>
-                        <span class="relative ms-auto text-brand" aria-hidden="true"><x-icon name="arrow" class="w-5 h-5 rtl:rotate-180" /></span>
+                       class="group relative isolate aspect-[4/5] rounded-2xl bg-sand overflow-hidden flex items-end p-4 md:p-6">
+                        <img src="{{ $category->display_image_url }}" alt="" loading="lazy" class="absolute inset-0 -z-10 w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                        @if ($photo)<span class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/20 to-transparent" aria-hidden="true"></span>@endif
+                        <span class="flex-1 min-w-0 heading-display text-base sm:text-lg md:text-xl {{ $photo ? 'text-white' : 'text-ink' }}">{{ $category->localized('name') }}</span>
+                        <span class="shrink-0 hidden sm:inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-white text-ink transition group-hover:bg-brand group-hover:text-white" aria-hidden="true"><x-icon name="arrow" class="w-4 h-4 rtl:rotate-180" /></span>
                     </a>
                 @endforeach
             </div>
         </section>
     @endif
 
-    {{-- Promo banners --}}
-    <section class="max-w-7xl mx-auto px-4 mt-10 md:mt-14 grid md:grid-cols-2 gap-4">
-        <div class="rounded-lg bg-ink text-white p-6 md:p-10">
-            <h3 class="heading-display text-2xl">{{ __('Create your home gym') }}</h3>
-            <p class="mt-3 text-gray-300 text-sm max-w-sm">{{ __('Everything you need to train at home, delivered across Kuwait.') }}</p>
-            <a href="{{ route('products.index') }}" class="btn-brand mt-6">{{ __('Shop home gym') }}</a>
-        </div>
-        <div class="rounded-lg bg-sand p-6 md:p-10">
-            <h3 class="heading-display text-2xl">{{ __('Commercial gym solutions') }}</h3>
-            <p class="mt-3 text-gray-600 text-sm max-w-sm">{{ __('Equipment and advice for gyms, hotels and corporate facilities.') }}</p>
-            <a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="btn-outline mt-6">{{ __('Get a quote') }}</a>
-        </div>
-    </section>
-
-    {{-- Featured products with category tabs --}}
+    {{-- Featured products with main-category tabs --}}
     @if ($featured->isNotEmpty())
-        @php $tabs = $featured->pluck('category')->filter()->unique('id')->values(); @endphp
-        <section class="max-w-7xl mx-auto px-4 mt-10 md:mt-14" x-data="{ tab: 'all' }">
-            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-4 md:mb-6">
-                <h2 class="heading-display text-xl md:text-2xl">{{ __('Featured products') }}</h2>
-                <div class="-mx-4 px-4 md:mx-0 md:px-0 flex gap-2 overflow-x-auto scrollbar-none md:flex-wrap text-sm font-semibold">
-                    <button type="button" @click="tab = 'all'" :class="tab === 'all' ? 'bg-ink text-white' : 'bg-sand'" class="shrink-0 rounded-full px-4 min-h-[2.75rem]">{{ __('All') }}</button>
-                    @foreach ($tabs as $cat)
-                        <button type="button" @click="tab = '{{ $cat->id }}'" :class="tab === '{{ $cat->id }}' ? 'bg-ink text-white' : 'bg-sand'" class="shrink-0 rounded-full px-4 min-h-[2.75rem]">{{ $cat->localized('name') }}</button>
-                    @endforeach
+        {{-- Tabs are main categories: a product in a subcategory sits under its main category's tab. --}}
+        @php $tabs = $featured->map(fn ($p) => $p->category?->root())->filter()->unique('id')->values(); @endphp
+        <section class="container-page {{ $sectionGap }}" x-data="{{ substr($shelfData, 0, -1) }}, tab: 'all' }" x-init="update(); $watch('tab', () => { $refs.row.scrollTo({ left: 0 }); $nextTick(() => update()) })">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-5 md:mb-8">
+                <h2 class="heading-display text-2xl md:text-3xl">{{ __('Featured products') }}</h2>
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="-mx-4 px-4 md:mx-0 md:px-0 flex gap-2 overflow-x-auto scrollbar-none text-sm font-semibold">
+                        <button type="button" @click="tab = 'all'" :class="tab === 'all' ? 'bg-ink text-white' : 'bg-sand hover:bg-gray-200'" class="shrink-0 rounded-full px-4 min-h-[2.75rem]">{{ __('All') }}</button>
+                        @foreach ($tabs as $cat)
+                            <button type="button" @click="tab = '{{ $cat->id }}'" :class="tab === '{{ $cat->id }}' ? 'bg-ink text-white' : 'bg-sand hover:bg-gray-200'" class="shrink-0 rounded-full px-4 min-h-[2.75rem]">{{ $cat->localized('name') }}</button>
+                        @endforeach
+                    </div>
+                    @include('partials.shelf-arrows')
                 </div>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+            <div x-ref="row" @scroll.passive="update()" class="{{ $shelfRow }}">
                 @foreach ($featured as $product)
-                    <div x-show="tab === 'all' || tab === '{{ $product->category_id }}'">
+                    <div class="{{ $shelfItem }}" x-show="tab === 'all' || tab === '{{ $product->category?->root()->id }}'">
                         <x-product-card :product="$product" />
                     </div>
                 @endforeach
@@ -116,24 +137,24 @@
         </section>
     @endif
 
-    {{-- Benefits: one compact row on phones (scrolls sideways if it must), four columns with descriptions from tablet up --}}
-    <section class="max-w-7xl mx-auto px-4 mt-8 md:mt-14 border-y py-4 md:py-10" aria-label="{{ __('Why SportFit') }}">
-        <ul class="flex flex-nowrap items-start justify-between gap-3 py-2 -my-2 overflow-x-auto scrollbar-none snap-x md:grid md:grid-cols-4 md:gap-6 md:overflow-visible">
+    {{-- Benefits: a calm sand panel. One compact row on phones, four columns with descriptions from tablet up. --}}
+    <section class="container-page {{ $sectionGap }}" aria-label="{{ __('Why SportFit') }}">
+        <ul class="rounded-2xl bg-sand px-3 py-5 md:px-10 md:py-10 flex flex-nowrap items-start justify-between gap-3 overflow-x-auto scrollbar-none md:grid md:grid-cols-4 md:gap-8 md:overflow-visible">
             @foreach ([
                 ['award', __('Quality'), __('Premium quality'), __('Equipment built to last, from trusted makers.')],
                 ['truck', __('Fast delivery'), __('Fast delivery across Kuwait'), __('Delivered to your door in every area.')],
                 ['wrench', __('Installation'), __('Installation support'), __('Help getting your equipment set up.')],
                 ['chat', __('Expert advice'), __('Expert guidance'), __('Talk to us before you buy.')],
             ] as [$icon, $short, $head, $text])
-                <li class="flex-1 min-w-[4.75rem] snap-start flex flex-col items-center text-center gap-1.5 md:block md:text-start md:min-w-0">
-                    <span class="relative isolate inline-flex items-center justify-center w-9 h-9 md:w-11 md:h-11 rounded-full bg-sand border border-[#0b0b0c1a] text-brand md:mb-3">
-                        {{-- Soft sand-to-charcoal glow that fades out behind the icon, matching the site palette --}}
-                        <span class="pointer-events-none absolute -inset-3 -z-10 rounded-full bg-[radial-gradient(circle,rgba(242,240,238,1)_0%,rgba(11,11,12,0.07)_48%,rgba(11,11,12,0)_74%)]" aria-hidden="true"></span>
-                        <x-icon :name="$icon" class="relative w-5 h-5 md:w-6 md:h-6" />
+                <li class="flex-1 min-w-[4.75rem] flex flex-col items-center text-center gap-1.5 md:flex-row md:items-start md:text-start md:gap-4 md:min-w-0">
+                    <span class="shrink-0 inline-flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-brand shadow-sm">
+                        <x-icon :name="$icon" class="w-5 h-5 md:w-6 md:h-6" />
                     </span>
                     <span class="md:hidden text-[11px] font-semibold leading-tight whitespace-nowrap">{{ $short }}</span>
-                    <h4 class="hidden md:block font-bold text-sm uppercase tracking-wide">{{ $head }}</h4>
-                    <p class="hidden md:block mt-1 text-sm text-gray-600">{{ $text }}</p>
+                    <div class="hidden md:block">
+                        <h3 class="font-bold text-sm uppercase tracking-wide">{{ $head }}</h3>
+                        <p class="mt-1 text-sm text-gray-600">{{ $text }}</p>
+                    </div>
                 </li>
             @endforeach
         </ul>
@@ -142,14 +163,17 @@
     {{-- Other product shelves --}}
     @foreach ($sections as $heading => $products)
         @if ($products->isNotEmpty())
-            <section class="max-w-7xl mx-auto px-4 mt-10 md:mt-14">
-                <div class="flex items-end justify-between gap-3 mb-4 md:mb-6">
-                    <h2 class="heading-display text-xl md:text-2xl">{{ $heading }}</h2>
-                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold hover:text-brand py-2 shrink-0">{{ __('View all') }} <x-icon name="arrow" class="w-4 h-4 rtl:rotate-180" /></a>
+            <section class="container-page {{ $sectionGap }} {{ $loop->last ? 'mb-16 md:mb-24' : '' }}" x-data="{{ $shelfData }}" x-init="update()">
+                <div class="flex items-end justify-between gap-3 mb-5 md:mb-8">
+                    <h2 class="heading-display text-2xl md:text-3xl">{{ $heading }}</h2>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('products.index') }}" class="{{ $viewAll }}">{{ __('View all') }} <x-icon name="arrow" class="w-4 h-4 rtl:rotate-180" /></a>
+                        @include('partials.shelf-arrows')
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+                <div x-ref="row" @scroll.passive="update()" class="{{ $shelfRow }}">
                     @foreach ($products as $product)
-                        <x-product-card :product="$product" />
+                        <div class="{{ $shelfItem }}"><x-product-card :product="$product" /></div>
                     @endforeach
                 </div>
             </section>

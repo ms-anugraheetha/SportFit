@@ -3,12 +3,17 @@
     $priceActive = filled(request('min_price')) || filled(request('max_price'));
     $stockActive = request('availability') === 'in_stock';
     $filtersActive = $activeCategory || $priceActive || $stockActive;
+    $parentCategory = $activeCategory?->isSubcategory() ? $activeCategory->parent : null;
+    // Type links go straight to the category, keeping the other filters (no Apply button).
+    $typeUrl = fn (?string $slug) => route('products.index', array_filter(array_merge(request()->except(['category', 'page']), ['category' => $slug]), fn ($v) => filled($v)));
+    $typeLink = fn (bool $current) => 'flex items-center gap-3 min-h-[2.75rem] rounded-md px-2 hover:bg-sand '.($current ? 'font-bold text-brand' : '');
 @endphp
 <x-store-layout :title="$title" :flash="true">
-    <div class="max-w-7xl mx-auto px-4 py-5 md:py-8">
+    <div class="container-page py-5 md:py-8">
         <nav class="text-xs text-gray-500 mb-4" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}" class="hover:text-brand">{{ __('Home') }}</a> /
             <a href="{{ route('products.index') }}" class="hover:text-brand">{{ __('Shop') }}</a>
+            @if ($parentCategory) / <a href="{{ route('products.index', ['category' => $parentCategory->slug]) }}" class="hover:text-brand">{{ $parentCategory->localized('name') }}</a>@endif
             @if ($activeCategory) / <span class="text-ink">{{ $activeCategory->localized('name') }}</span>@endif
         </nav>
 
@@ -36,6 +41,7 @@
                         closeSheet() { this.sheet = false; this.$nextTick(() => this.$refs.filterBtn.focus()); } }"
               @keydown.escape="sheet ? closeSheet() : (open = null)" @click.outside="open = null">
             @if (request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
+            @if ($activeCategory)<input type="hidden" name="category" value="{{ $activeCategory->slug }}">@endif
 
             <button type="button" x-ref="filterBtn" @click="sheet = true" class="md:hidden inline-flex items-center gap-2 min-h-[2.75rem] rounded-full px-4 text-sm font-semibold {{ $filtersActive ? 'bg-ink text-white' : 'bg-sand' }}" aria-haspopup="dialog">
                 <x-icon name="filter" class="w-4 h-4" />{{ __('Filters') }}@if ($filtersActive) <span class="bg-brand text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">{{ (int) (bool) $activeCategory + (int) $priceActive + (int) $stockActive }}</span>@endif
@@ -55,14 +61,19 @@
                 {{-- Type (category) --}}
                 <div class="relative">
                     <button type="button" @click="open = open === 'type' ? null : 'type'" :aria-expanded="open === 'type'"
-                            class="hidden md:inline-flex items-center min-h-[2.75rem] rounded-full px-4 text-sm font-semibold {{ $activeCategory ? 'bg-ink text-white' : 'bg-sand' }}">{{ __('Type') }} ▾</button>
+                            class="hidden md:inline-flex items-center min-h-[2.75rem] rounded-full px-4 text-sm font-semibold {{ $activeCategory ? 'bg-ink text-white' : 'bg-sand' }}">{{ $activeCategory ? $activeCategory->localized('name') : __('Type') }} ▾</button>
                     <h3 class="md:hidden text-sm font-bold uppercase tracking-wide mb-2">{{ __('Type') }}</h3>
-                    <div x-show="desktop ? open === 'type' : true" x-cloak class="md:absolute md:start-0 md:z-20 md:mt-2 md:w-56 md:rounded-lg md:bg-white md:shadow-lg md:border md:p-3 space-y-1 text-sm">
-                        <label class="flex items-center gap-3 min-h-[2.75rem]"><input type="radio" name="category" value="" @checked(! $activeCategory) class="text-brand focus:ring-brand"> {{ __('All Categories') }}</label>
+                    <div x-show="desktop ? open === 'type' : true" x-cloak class="md:absolute md:start-0 md:z-20 md:mt-2 md:w-72 md:max-h-[70vh] md:overflow-y-auto md:rounded-lg md:bg-white md:shadow-lg md:border md:p-3 space-y-1 text-sm">
+                        <a href="{{ $typeUrl(null) }}" class="{{ $typeLink(! $activeCategory) }}" @if (! $activeCategory) aria-current="page" @endif>{{ __('All Categories') }}</a>
                         @foreach ($categories as $cat)
-                            <label class="flex items-center gap-3 min-h-[2.75rem]"><input type="radio" name="category" value="{{ $cat->slug }}" @checked($activeCategory?->id === $cat->id) class="text-brand focus:ring-brand"> {{ $cat->localized('name') }}</label>
+                            <a href="{{ $typeUrl($cat->slug) }}" data-category="{{ $cat->slug }}" class="{{ $typeLink($activeCategory?->id === $cat->id) }} font-semibold" @if ($activeCategory?->id === $cat->id) aria-current="page" @endif>{{ $cat->localized('name') }}</a>
+                            @foreach ($cat->children as $sub)
+                                <a href="{{ $typeUrl($sub->slug) }}" data-category="{{ $sub->slug }}" class="{{ $typeLink($activeCategory?->id === $sub->id) }} ps-5" @if ($activeCategory?->id === $sub->id) aria-current="page" @endif>
+                                    <img src="{{ $sub->display_image_url }}" alt="" loading="lazy" width="36" height="36" class="w-9 h-9 shrink-0 rounded-full object-cover bg-sand">
+                                    <span class="min-w-0">{{ $sub->localized('name') }}</span>
+                                </a>
+                            @endforeach
                         @endforeach
-                        <button class="btn-brand w-full hidden md:inline-flex">{{ __('Apply') }}</button>
                     </div>
                 </div>
 

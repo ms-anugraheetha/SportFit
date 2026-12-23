@@ -105,22 +105,47 @@ class SalesReport
         return $mix;
     }
 
+    /** Ways to group the "Revenue by category" card. */
+    public const SALES_VIEWS = ['main' => 'Main categories', 'sub' => 'Subcategories', 'product' => 'Products'];
+
     /**
-     * Sales by category: item totals (excluding delivery) of counted orders, top 8 categories.
-     * @return array<int, array{name:string,revenue:int,units:int}>
+     * Sales by category: item totals (excluding delivery) of counted orders, top 8 rows.
+     *  - main:    by main category; subcategory sales roll up into their main category.
+     *  - sub:     by the category a product is in ("Cardio > Treadmills"; a product placed directly
+     *             in a main category shows under that main category's name).
+     *  - product: by product, optionally only the products in one category (a main category
+     *             includes its subcategories).
+     * Each row carries `category_id` (main/sub) or `product_id` (product) so the card can link onwards.
+     * @return array<int, array{name:string,revenue:int,units:int,category_id?:int,product_id?:int}>
      */
-    public function categorySales(DateRange $range): array
+    public function categorySales(DateRange $range, string $by = 'main', ?int $categoryId = null): array
     {
-        return Order::query()->counted()
+        $query = Order::query()->counted()
             ->placedBetween($range->fromUtc(), $range->toUtc())
             ->join('order_items', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'products.id', '=', 'order_items.product_id')
-            ->join('categories', 'categories.id', '=', 'products.category_id')
-            ->selectRaw('categories.id as id, categories.name as name, sum(order_items.total_price_minor) as revenue, sum(order_items.quantity) as units')
-            ->groupBy('categories.id', 'categories.name')
-            ->orderByDesc('revenue')->limit(8)
-            ->get()
-            ->map(fn ($r) => ['name' => $r->name, 'revenue' => (int) $r->revenue, 'units' => (int) $r->units])
+            ->join('categories as c', 'c.id', '=', 'products.category_id')
+            ->leftJoin('categories as p', 'p.id', '=', 'c.parent_id');
+
+        $totals = 'sum(order_items.total_price_minor) as revenue, sum(order_items.quantity) as units';
+
+        match ($by) {
+            'sub' => $query->selectRaw("c.id as id, c.name as name, p.name as parent_name, {$totals}")
+                ->groupBy('c.id', 'c.name', 'p.name'),
+            'product' => $query->selectRaw("products.id as id, products.name as name, {$totals}")
+                ->when($categoryId, fn ($q) => $q->where(fn ($w) => $w->where('c.id', $categoryId)->orWhere('c.parent_id', $categoryId)))
+                ->groupBy('products.id', 'products.name'),
+            default => $query->selectRaw("coalesce(p.id, c.id) as id, coalesce(p.name, c.name) as name, {$totals}")
+                ->groupByRaw('coalesce(p.id, c.id), coalesce(p.name, c.name)'),
+        };
+
+        return $query->orderByDesc('revenue')->limit(8)->get()
+            ->map(fn ($r) => [
+                'name' => $by === 'sub' && $r->parent_name ? $r->parent_name.' > '.$r->name : (string) $r->name,
+                'revenue' => (int) $r->revenue,
+                'units' => (int) $r->units,
+                ($by === 'product' ? 'product_id' : 'category_id') => (int) $r->id,
+            ])
             ->all();
     }
 

@@ -134,8 +134,9 @@ class CartTest extends AdminTestCase
         $cart = Cart::create(['session_id' => $token]);
         $cart->items()->create(['product_variant_id' => $variant->id, 'quantity' => 3]);
 
-        $this->get('/en/products')->assertDontSee('data-cart-count', false);
-        $this->withCookie(CartService::COOKIE, $token)->get('/en/products')->assertSee('data-cart-count', false);
+        // The badge is always in the page (so Add to cart can update it) but hidden while the cart is empty.
+        $this->get('/en/products')->assertSee('hidden" data-cart-count>0<', false)->assertDontSee('data-cart-count>3', false);
+        $this->withCookie(CartService::COOKIE, $token)->get('/en/products')->assertSee('justify-center " data-cart-count>3<', false);
     }
 
     public function test_cart_flags_items_that_are_no_longer_available(): void
@@ -150,5 +151,30 @@ class CartTest extends AdminTestCase
 
         $variant->update(['stock_quantity' => 0]);
         $this->withCookie(CartService::COOKIE, $token)->get('/en/cart')->assertSee('No longer available');
+    }
+
+    public function test_add_to_cart_in_the_background_returns_the_new_count(): void
+    {
+        $variant = $this->buyable(3);
+
+        $first = $this->postJson('/en/cart', ['product_variant_id' => $variant->id, 'quantity' => 2])
+            ->assertOk()
+            ->assertJson(['message' => __('Added to cart.'), 'count' => 2])
+            ->assertCookie(CartService::COOKIE);
+
+        // Over the stock: refused with the reason, count unchanged.
+        $this->withCredentials()->withCookie(CartService::COOKIE, $first->getCookie(CartService::COOKIE)->getValue())->postJson('/en/cart', ['product_variant_id' => $variant->id, 'quantity' => 2])
+            ->assertStatus(422)
+            ->assertJsonPath('count', 2);
+        $this->assertSame(2, Cart::firstOrFail()->items()->sum('quantity'));
+    }
+
+    public function test_pages_mark_add_to_cart_forms_for_background_posting(): void
+    {
+        $variant = $this->buyable();
+
+        $this->get('/en/products/'.$variant->product->slug)->assertOk()
+            ->assertSee('data-cart-add', false)
+            ->assertSee('data-cart-count', false);
     }
 }

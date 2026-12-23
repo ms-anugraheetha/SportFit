@@ -188,6 +188,44 @@ class DashboardTest extends AdminTestCase
         $this->assertSame('Idle', $unsold['products'][0]->name);
     }
 
+    public function test_category_sales_roll_subcategories_up_and_can_show_subcategories_or_products(): void
+    {
+        $cardio = $this->category('Cardio');
+        $treadmills = \App\Models\Category::create(['parent_id' => $cardio->id, 'name' => 'Treadmills', 'slug' => 'treadmills', 'status' => true]);
+        $bikes = \App\Models\Category::create(['parent_id' => $cardio->id, 'name' => 'Bikes', 'slug' => 'bikes', 'status' => true]);
+        $strength = $this->category('Strength');
+        $pad = $this->product('Pad', $treadmills);
+        $spin = $this->product('Spin', $bikes);
+        $rope = $this->product('Rope', $cardio);
+        $bench = $this->product('Bench', $strength);
+
+        $this->order('confirmed', 0, items: [[$pad, 1, 5000]]);
+        $this->order('confirmed', 0, items: [[$spin, 2, 3000]]);
+        $this->order('confirmed', 0, items: [[$rope, 1, 1000]]);
+        $this->order('confirmed', 0, items: [[$bench, 1, 4000]]);
+
+        $range = DateRange::forPeriod('7d');
+
+        $main = $this->sales()->categorySales($range);
+        $this->assertSame([['Cardio', 9000, 4], ['Strength', 4000, 1]], array_map(fn ($r) => [$r['name'], $r['revenue'], $r['units']], $main));
+        $this->assertSame($cardio->id, $main[0]['category_id']);
+
+        $sub = collect($this->sales()->categorySales($range, 'sub'))->pluck('revenue', 'name')->all();
+        $this->assertSame(['Cardio > Treadmills' => 5000, 'Strength' => 4000, 'Cardio > Bikes' => 3000, 'Cardio' => 1000], $sub);
+
+        $products = collect($this->sales()->categorySales($range, 'product', $cardio->id))->pluck('revenue', 'name')->all();
+        $this->assertSame(['Pad' => 5000, 'Spin' => 3000, 'Rope' => 1000], $products);
+        $this->assertSame(['Spin'], collect($this->sales()->categorySales($range, 'product', $bikes->id))->pluck('name')->all());
+        $this->assertCount(4, $this->sales()->categorySales($range, 'product'));
+
+        $owner = $this->staff(\App\Enums\Role::Owner);
+        $this->actingAs($owner)->get('/admin?period=7d')->assertOk()
+            ->assertSee('Main categories')->assertSee('Subcategories')->assertSee('sales_by=product', false);
+        $this->actingAs($owner)->get("/admin?period=7d&sales_by=product&sales_cat={$cardio->id}")->assertOk()
+            ->assertSee('Products in Cardio and its subcategories')->assertSee('Pad')->assertSee('Show all products');
+        $this->actingAs($owner)->get('/admin?period=7d&sales_by=nonsense')->assertOk()->assertSee('Subcategory sales count in their main category');
+    }
+
     public function test_new_and_returning_buyers(): void
     {
         $this->order('delivered', 100, '2026-11-01 10:00', email: 'old@example.com');

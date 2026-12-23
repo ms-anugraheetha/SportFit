@@ -1,4 +1,19 @@
-# Implementation status (2026-12-19)
+# Implementation status (2026-12-21)
+
+## Subcategories (2026-12-21, plan approved by the owner)
+- Done: `categories.parent_id` (additive migration), admin categories tree and parent box, grouped product form and filter, import/export with "Main > Sub", dashboard revenue switch (main / sub / products), shop subcategory rows, nested Type filter, breadcrumbs, `CategoryTreeSeeder` with the owner's 16 subcategories, starter and demo products moved into them, stock photos for the subcategories and the 6 demo products. Tests written (see CHANGELOG); run in the assistant's sandbox (PHP 8.3, SQLite): 323 tests, 318 passed, 1 skipped, 4 failed, all 4 in the hero video tests (the copy had no `public/videos` files, and `test_hero_is_a_picture_while_video_is_switched_off` expects video off while `HERO_VIDEO` now defaults to on). Not checked in a browser; Vite build not run.
+- Needs the owner: `docker compose exec app php artisan migrate`, then `php artisan db:seed` (or `--class=CategoryTreeSeeder` and `--class=StarterCatalogueSeeder`) to add the subcategories and move the starter products, `npm run build`, run the tests.
+- Needs the business: Arabic names for the subcategories, their own photos if wanted (Admin > Categories), and photos for any products they added by hand.
+
+## Admin product management and bulk import (2026-12-20)
+- Done and tested in the assistant's sandbox (PHP 8.4, SQLite): product overview, status filters, quick and bulk visibility actions, restore, SEO fields; image previews, replace, drag reorder, alt text; CSV/Excel import with templates, mapping, preview, upsert by SKU, queued run, summary and error report; product export. 35 new tests; full suite 301 passed, 1 skipped; Vite build passes. Screens checked in a headless browser at 1280 px and 390 px.
+- Needs the owner: `docker compose exec app composer install`, `php artisan migrate` (new tables only), `npm run build`, run the tests, then try an import with the Excel template. The queue worker and scheduler must be running (imports run on the worker; old imports are pruned daily).
+- Not tested here: PostgreSQL (the import uses no Postgres-only SQL), drag and drop in a real touch browser, very large files on the Windows bind mount.
+- Not built by decision: image import from file links, Arabic admin screens (admin stays English; Arabic product content is supported in forms, import and export).
+
+## Starter products (2026-12-20)
+- Done: `StarterCatalogueSeeder` adds 16 cardio and strength products with photos, demo prices, stock and descriptions. Run `docker compose exec app php artisan db:seed --class=StarterCatalogueSeeder` (adds only, no reset).
+- Needs the business: real prices, stock, descriptions, specifications and Arabic text for these products before launch.
 
 ## Peak-hours readiness (2026-12-19, plan approved by the owner)
 - Done and tested in the assistant's sandbox (PHP 8.4, PostgreSQL 17, Redis 8): indexes and duplicate-FK cleanup, Redis sessions/cache/queue, storefront cache with admin flush, php-fpm pool, k6 script (a short 5-shopper run passed with p95 47 ms on `php artisan serve`). Full suite passes on SQLite and PostgreSQL.
@@ -23,7 +38,7 @@
 - Product list (filter, search, sort, pagination), product page with variants, cart, login/register/profile (Laravel Breeze).
 - Step 3 storefront (code written, awaiting local run): homepage + banner admin, guest/user cart with merge, product page picker, store layout. Needs `migrate:fresh --seed`.
 - Production boot fixes (branch sportfit-prod-boot): written, NOT built or run. The boot blockers (secrets in image, healthcheck, scheduler, first Owner, migrations) now have code; the first staging deploy is the test. See docs/DEPLOYMENT.md. `CreateOwnerCommandTest` not run yet.
-- Verified by tests (2026-12-13 run passed): variations can be entered on the New product form; temporary category pictures on the homepage (until real photos are uploaded).
+- Verified by tests (2026-12-13 run passed): variations can be entered on the New product form; temporary category pictures on the homepage (until real photos are uploaded). Since 2026-12-20 Cardio, Strength, Free Weights and Accessories show bundled Unsplash photos (credits in docs/IMAGE_CREDITS.md); tests not yet run.
 - Step 2 admin panel (code written, awaiting local run and tests): categories, products, variation attributes, variations with SKU/price/stock, image upload with limit, low-stock/out-of-stock markers, English+Arabic fields, trigram search, demo seeder. Needs a local `migrate:fresh --seed` and `storage:link`.
 - Step 1 foundation: KWD in fils with 3 decimals; COD default; roles and gates; /en and /ar with RTL and a language switch; admin area is English-only. Needs a local `migrate:fresh` (baseline migrations changed).
 
@@ -72,6 +87,7 @@
 - Needs from the owner: rebuild the app image (upload limits), `npm run build`, `migrate:fresh --seed` (new hero video columns; needs the owner's go-ahead on the SportFit dev database), run `php artisan test`, then the manual checklist given with the pass report.
 - Not verified by a machine: real layout at 360/390/430/768/1024/desktop, video playback on iOS Safari and Android Chrome, RTL appearance, safe areas on a notched phone. No PHP was available when this was written, so PHP and tests have not been run.
 - Known limits: product list filters on phones need JavaScript; hero videos should be short, silent and compressed (no server-side transcoding); admin invoices, order detail and product edit forms were checked for overflow only by reading the markup.
+- Hero video (2026-12-20): built-in stock clip in `public/videos/` plays when the banner has no picture or video of its own, no play/pause button (owner's choice); video on by default. Needs from the owner: `npm run build`, restart nginx, `php artisan test --filter=HeroStockVideoTest`, then check the homepage on a phone and desktop (clip plays, loops smoothly, Arabic layout).
 
 ## Admin dashboard (2026-12-13, not committed)
 - Implemented: KPI cards, comparisons, action centre, inventory and customer insights, recent activity, and charts (revenue and orders line charts with day/week/month grouping, order-status donut, revenue by category, top sellers) with loading, empty and error states.

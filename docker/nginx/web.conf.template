@@ -51,7 +51,7 @@ server {
     }
 
     # Other static files (favicon, robots.txt, etc.)
-    location ~* \.(css|js|jpg|jpeg|png|gif|ico|svg|woff|woff2|ttf|eot|webp)$ {
+    location ~* \.(css|js|jpg|jpeg|png|gif|ico|svg|woff|woff2|ttf|eot|webp|mp4|webm)$ {
         expires 30d;
         add_header Cache-Control "public";
         access_log off;

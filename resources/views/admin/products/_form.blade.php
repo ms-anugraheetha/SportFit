@@ -9,11 +9,14 @@
         <input id="name_ar" name="name_ar" type="text" dir="rtl" value="{{ old('name_ar', $product->name_ar) }}" class="mt-1 w-full adm-input">
     </div>
     <div>
-        <label class="adm-label" for="category_id">Category</label>
+        <label class="adm-label" for="category_id">Category <span class="text-gray-400">(a subcategory is best, e.g. Treadmills)</span></label>
         <select id="category_id" name="category_id" required class="mt-1 w-full adm-input">
             <option value="">Choose…</option>
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
+                @foreach ($category->children as $child)
+                    <option value="{{ $child->id }}" @selected(old('category_id', $product->category_id) == $child->id)>&nbsp;&nbsp;&nbsp;↳ {{ $child->name }}</option>
+                @endforeach
             @endforeach
         </select>
     </div>
@@ -58,6 +61,21 @@
         </label>
     @endforeach
 </div>
+
+<details class="mt-6 border-t border-ink/10 pt-4" @if ($errors->hasAny(['meta_title', 'meta_description']) || $product->meta_title || $product->meta_description) open @endif>
+    <summary class="cursor-pointer text-sm font-semibold min-h-[2.75rem] md:min-h-0 flex items-center">Search engine (SEO) <span class="ms-1 font-normal text-gray-500">(optional)</span></summary>
+    <div class="grid md:grid-cols-2 gap-4 mt-3">
+        <div>
+            <label class="adm-label" for="meta_title">SEO title</label>
+            <input id="meta_title" name="meta_title" type="text" maxlength="255" value="{{ old('meta_title', $product->meta_title) }}" class="mt-1 w-full adm-input">
+            <p class="adm-help">Page title for search engines on the English site. Blank: the product name is used.</p>
+        </div>
+        <div>
+            <label class="adm-label" for="meta_description">SEO description</label>
+            <textarea id="meta_description" name="meta_description" rows="2" maxlength="500" class="mt-1 w-full adm-input">{{ old('meta_description', $product->meta_description) }}</textarea>
+        </div>
+    </div>
+</details>
 
 {{-- Optional details: Colour, Weight, Material... any name and value. They are shown on the product page and do not affect price or stock (use Variations for that). --}}
 @php

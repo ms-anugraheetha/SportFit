@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ImageController as AdminImageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductImportController as AdminProductImportController;
 use App\Http\Controllers\Admin\VariantController as AdminVariantController;
 use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
 use App\Http\Controllers\Admin\AreaController as AdminAreaController;
@@ -105,7 +106,23 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\M
         Route::middleware('can:manage-catalogue')->group(function () {
             Route::resource('categories', AdminCategoryController::class)->except('show');
             Route::resource('attributes', AdminAttributeController::class)->except('show');
-            Route::resource('products', AdminProductController::class)->except('show');
+            // Fixed paths first, so they are not read as a product id.
+            Route::get('products/export.{format}', [AdminProductImportController::class, 'export'])->whereIn('format', ['csv', 'xlsx'])->name('products.export');
+            Route::post('products/bulk', [AdminProductController::class, 'bulk'])->name('products.bulk');
+            Route::patch('products/{product}/restore', [AdminProductController::class, 'restore'])->whereNumber('product')->name('products.restore');
+            Route::patch('products/{product}/visibility', [AdminProductController::class, 'visibility'])->name('products.visibility');
+            Route::resource('products', AdminProductController::class);
+
+            // Bulk import (CSV / Excel)
+            Route::get('product-imports', [AdminProductImportController::class, 'index'])->name('product-imports.index');
+            Route::post('product-imports', [AdminProductImportController::class, 'store'])->middleware('throttle:10,1')->name('product-imports.store');
+            Route::get('product-imports/template.{format}', [AdminProductImportController::class, 'template'])->whereIn('format', ['csv', 'xlsx'])->name('product-imports.template');
+            Route::get('product-imports/{import}', [AdminProductImportController::class, 'show'])->name('product-imports.show');
+            Route::post('product-imports/{import}/preview', [AdminProductImportController::class, 'preview'])->middleware('throttle:20,1')->name('product-imports.preview');
+            Route::post('product-imports/{import}/remap', [AdminProductImportController::class, 'remap'])->name('product-imports.remap');
+            Route::post('product-imports/{import}/run', [AdminProductImportController::class, 'run'])->name('product-imports.run');
+            Route::get('product-imports/{import}/report.{format}', [AdminProductImportController::class, 'report'])->whereIn('format', ['csv', 'xlsx'])->name('product-imports.report');
+            Route::delete('product-imports/{import}', [AdminProductImportController::class, 'destroy'])->name('product-imports.destroy');
 
             Route::post('products/{product}/variants', [AdminVariantController::class, 'store'])->name('products.variants.store');
             Route::put('products/{product}/variants/{variant}', [AdminVariantController::class, 'update'])->name('products.variants.update');
@@ -115,6 +132,9 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\M
             Route::delete('products/{product}/images/{image}', [AdminImageController::class, 'destroy'])->name('products.images.destroy');
             Route::patch('products/{product}/images/{image}/primary', [AdminImageController::class, 'primary'])->name('products.images.primary');
             Route::patch('products/{product}/images/{image}/move', [AdminImageController::class, 'move'])->name('products.images.move');
+            Route::patch('products/{product}/images-order', [AdminImageController::class, 'order'])->name('products.images.order');
+            Route::post('products/{product}/images/{image}/replace', [AdminImageController::class, 'replace'])->name('products.images.replace');
+            Route::patch('products/{product}/images/{image}', [AdminImageController::class, 'update'])->name('products.images.update');
         });
 
         // Orders, customers, reviews and enquiries: Owner and Order Staff

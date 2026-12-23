@@ -1,4 +1,20 @@
 @csrf
+@php $hasChildren = $category->exists && $category->children()->exists(); @endphp
+<div class="mb-4 max-w-md">
+    <label class="adm-label" for="parent_id">Parent category</label>
+    @if ($hasChildren)
+        <p class="mt-1 text-sm text-gray-500">Main category. It has subcategories, so it can't be placed under another category.</p>
+    @else
+        <select id="parent_id" name="parent_id" class="mt-1 w-full adm-input">
+            <option value="">None (main category)</option>
+            @foreach ($parents as $parent)
+                <option value="{{ $parent->id }}" @selected((string) old('parent_id', $category->parent_id) === (string) $parent->id)>{{ $parent->name }}</option>
+            @endforeach
+        </select>
+        <p class="mt-1 text-xs text-gray-500">Choose a main category to make this a subcategory (for example Cardio for Treadmills). Two levels only.</p>
+    @endif
+    @error('parent_id')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
+</div>
 <div class="grid md:grid-cols-2 gap-4">
     <div>
         <label class="adm-label" for="name">Name (English)</label>
@@ -26,7 +42,7 @@
     </div>
 </div>
 <div class="mt-4">
-    <label class="adm-label" for="image">Image <span class="text-gray-400">(shown on the homepage category cards; JPG, PNG or WebP, up to 2 MB). Until you upload one, a temporary picture is shown.</span></label>
+    <label class="adm-label" for="image">Image <span class="text-gray-400">(main categories: the homepage cards; subcategories: the round photo on their category page. JPG, PNG or WebP, up to 2 MB). Until you upload one, a temporary picture is shown.</span></label>
     @if ($category->image_url)
         <img src="{{ $category->image_url }}" alt="" class="mt-2 h-24 rounded border">
         <label class="mt-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="remove_image" value="1" class="adm-check"> Remove the current image</label>
@@ -37,7 +53,7 @@
 <label class="mt-4 inline-flex items-center gap-2">
     <input type="hidden" name="status" value="0">
     <input type="checkbox" name="status" value="1" @checked(old('status', $category->status)) class="adm-check">
-    <span class="text-sm">Active (shown in the store)</span>
+    <span class="text-sm">Active (shown in the store; hiding a main category also hides its subcategories)</span>
 </label>
 <div class="mt-6 flex gap-3">
     <button type="submit" class="adm-btn adm-btn-primary">Save</button>

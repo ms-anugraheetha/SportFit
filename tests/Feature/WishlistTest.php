@@ -34,6 +34,22 @@ class WishlistTest extends AdminTestCase
         $this->actingAs($user)->get('/en/account/wishlist')->assertSee('Your wishlist is empty.');
     }
 
+    public function test_hearts_save_in_the_background_and_return_the_new_count(): void
+    {
+        $user = User::factory()->create();
+        $this->product('Kettlebell');
+
+        $this->actingAs($user)->postJson('/en/wishlist/kettlebell')
+            ->assertOk()->assertJson(['saved' => true, 'count' => 1, 'message' => __('Saved to your wishlist.')]);
+        $this->actingAs($user)->postJson('/en/wishlist/kettlebell')
+            ->assertOk()->assertJson(['saved' => false, 'count' => 0, 'message' => __('Removed from your wishlist.')]);
+        $this->assertSame(0, WishlistItem::count());
+
+        $this->actingAs($user)->get('/en/products/kettlebell')->assertOk()
+            ->assertSee('data-wishlist-toggle', false)
+            ->assertSee('data-wishlist-count', false);
+    }
+
     public function test_saving_after_login_adds_once_and_returns_to_the_product(): void
     {
         $user = User::factory()->create();

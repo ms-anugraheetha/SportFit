@@ -5,12 +5,15 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
+use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Local development only: a small sample catalogue so the admin and store have something to show.
  * Safe to run more than once (matched on slug / SKU). Arabic fields are left empty on purpose.
+ * Products go into the owner's subcategories (CategoryTreeSeeder) and get a stock photo when they have none.
  */
 class DemoCatalogueSeeder extends Seeder
 {
@@ -37,8 +40,9 @@ class DemoCatalogueSeeder extends Seeder
         }
 
         $categories = [];
-        foreach ([['Cardio', 'cardio', 'cardio'], ['Strength', 'strength', 'strength'], ['Free Weights', 'free-weights', 'free-weights'], ['Accessories', 'accessories', 'accessories']] as $i => [$name, $slug]) {
-            $categories[$slug] = Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'status' => true, 'sort_order' => $i]);
+        $this->callSilent(CategoryTreeSeeder::class);
+        foreach (['cardio', 'strength', 'free-weights', 'accessories'] as $slug) {
+            $categories[$slug] = Category::where('slug', $slug)->firstOrFail();
         }
 
         $products = [
@@ -56,6 +60,13 @@ class DemoCatalogueSeeder extends Seeder
             ]],
             ['Resistance Band Set', 'accessories', [[null, 'BAND-SET', 8250, 18]]],
         ];
+
+        // Subcategory for each demo product (Yoga Mat and the band set stay in Accessories, which has none yet).
+        $subcategories = [
+            'folding-treadmill' => 'treadmills', 'spin-bike-pro' => 'exercise-bikes',
+            'adjustable-bench' => 'benches-racks', 'rubber-dumbbell' => 'dumbbells',
+        ];
+        $disk = Storage::disk(config('sportfit.images.disk'));
 
         foreach ($products as [$name, $categorySlug, $variants]) {
             $product = Product::firstOrCreate(
@@ -75,6 +86,20 @@ class DemoCatalogueSeeder extends Seeder
                     $value = $weights[$label] ?? $colours[$label];
                     $variant->attributeValues()->sync([$value->id]);
                 }
+            }
+
+            if (isset($subcategories[$product->slug])) {
+                CategoryTreeSeeder::place($product, $subcategories[$product->slug]);
+            }
+
+            // Stock photo (Unsplash, see docs/IMAGE_CREDITS.md), only for a product that has no images yet.
+            $photo = database_path("seeders/images/demo/{$product->slug}.jpg");
+            if (is_file($photo) && ! ProductImage::where('product_id', $product->id)->exists()) {
+                $path = "products/{$product->id}/{$product->slug}.jpg";
+                $disk->put($path, file_get_contents($photo));
+                ProductImage::create([
+                    'product_id' => $product->id, 'image' => $path, 'alt_text' => $name, 'sort_order' => 1, 'is_primary' => true,
+                ]);
             }
         }
     }

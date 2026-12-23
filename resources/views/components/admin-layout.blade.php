@@ -5,6 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @include('partials.favicons')
         <title>{{ $title }} · {{ config('app.name') }} Admin</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -51,6 +52,7 @@
                     if (Gate::allows('manage-catalogue')) {
                         $groups['Catalogue'] = [
                             $item('admin.products.index', 'admin.products.*', 'box', 'Products'),
+                            $item('admin.product-imports.index', 'admin.product-imports.*', 'upload', 'Import products'),
                             $item('admin.categories.index', 'admin.categories.*', 'tag', 'Categories'),
                             $item('admin.attributes.index', 'admin.attributes.*', 'sliders', 'Attributes'),
                         ];

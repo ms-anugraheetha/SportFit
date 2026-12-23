@@ -31,6 +31,16 @@ class WishlistController extends Controller
             $message = __('Saved to your wishlist.');
         }
 
+        // Hearts save in the background (JSON) and only update themselves and the wishlist count.
+        // Without JavaScript the form posts normally and comes back to the same page.
+        if ($request->expectsJson()) {
+            return response()->json([
+                'saved' => $this->wishlist->has($user, $product->id),
+                'message' => $message,
+                'count' => $this->wishlist->count($user),
+            ]);
+        }
+
         return back()->with('success', $message);
     }
 

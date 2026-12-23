@@ -125,6 +125,24 @@ class CheckoutTest extends AdminTestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_area_is_a_search_box_with_only_active_areas_and_inline_messages(): void
+    {
+        $this->cartWith();
+        $active = $this->area();
+        $hidden = Area::create(['governorate' => 'Hawalli', 'name' => 'Closed Area', 'fee_minor' => 0, 'is_active' => false]);
+
+        $html = $this->withCookie(CartService::COOKIE, self::TOKEN)->get('/en/checkout')->assertOk()
+            ->assertSee('role="combobox"', false)
+            ->assertSee('name="area_id"', false)
+            ->assertSee('novalidate', false)
+            ->assertSee('Enter an 8-digit Kuwait number starting with 2, 5, 6 or 9.')
+            ->getContent();
+
+        $this->assertStringNotContainsString('<select', $html, 'no full drop-down list of areas');
+        $this->assertStringContainsString($active->name, $html);
+        $this->assertStringNotContainsString('Closed Area', $html);
+    }
+
     public function test_logged_in_user_order_is_linked_and_listed(): void
     {
         Mail::fake();

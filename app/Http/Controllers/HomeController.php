@@ -22,7 +22,7 @@ class HomeController extends Controller
         $shelf = fn (string $flag) => StorefrontCache::remember("home:shelf:{$flag}", StorefrontCache::SHELF_SECONDS,
             fn () => Product::query()->withRatings()
                 ->where('is_hidden', false)->where('is_available', true)->where($flag, true)
-                ->with(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')])
+                ->with(['category.parent', 'images', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')])
                 ->latest()->limit(8)->get());
 
         return view('home', [

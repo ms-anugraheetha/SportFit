@@ -12,7 +12,7 @@
         @csrf
         @method('patch')
 
-        <div class="grid sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <x-input-label for="first_name" :value="__('First name')" />
                 <x-text-input id="first_name" name="first_name" type="text" class="mt-1" :value="old('first_name', $user->first_name)" required autocomplete="given-name" />

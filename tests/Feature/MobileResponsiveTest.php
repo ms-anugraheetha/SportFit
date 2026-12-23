@@ -157,6 +157,8 @@ class MobileResponsiveTest extends AdminTestCase
 
     public function test_hero_is_a_picture_while_video_is_switched_off(): void
     {
+        config(['sportfit.hero_video_enabled' => false]);
+
         HeroBanner::create(['title' => 'Pic', 'is_active' => true, 'desktop_image' => 'banners/a.jpg', 'video' => 'banners/a.mp4']);
 
         $html = $this->get('/en')->assertOk()->getContent();
@@ -168,6 +170,8 @@ class MobileResponsiveTest extends AdminTestCase
 
     public function test_default_hero_uses_the_stock_gym_image_with_a_mobile_crop(): void
     {
+        config(['sportfit.hero_video_enabled' => false]);
+
         $this->assertFileExists(public_path('images/hero/gym-hero.webp'));
         $this->assertFileExists(public_path('images/hero/gym-hero-mobile.webp'));
 

@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
         // The support pages (Delivery, Warranty...) as empty drafts for the Owner to fill in.
         $this->call(PagesSeeder::class);
 
+        // The main categories and the owner's subcategories (Cardio > Treadmills...), with stock photos until replaced.
+        $this->call(CategoryTreeSeeder::class);
+
         // Local development only: an Owner account to sign in to the admin panel.
         if (app()->environment('local')) {
             $owner = User::firstOrNew(['email' => config('sportfit.seed_owner.email')]);
@@ -35,6 +38,9 @@ class DatabaseSeeder extends Seeder
             ])->save();
 
             $this->call(DemoCatalogueSeeder::class);
+
+            // The 16 starter cardio and strength products with photos (demo prices, stock and text).
+            $this->call(StarterCatalogueSeeder::class);
         }
     }
 }

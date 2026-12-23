@@ -40,6 +40,6 @@ class ReviewController extends Controller
             $review->images()->create(['image' => $file->store("reviews/{$review->id}", $disk)]);
         }
 
-        return back()->with('success', __('Thank you! Your review will appear once it has been approved.'));
+        return back()->withFragment('reviews')->with('success', __('Thank you! Your review will appear once it has been approved.'))->with('review_sent', true);
     }
 }

@@ -24,9 +24,11 @@ class ProductController extends Controller
         $like = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $search = trim((string) $request->input('q'));
         $stock = $request->input('stock');
+        $status = $request->input('status');
 
         $products = Product::query()
-            ->with(['category', 'variants', 'images'])
+            ->when($status === 'deleted', fn ($query) => $query->onlyTrashed())
+            ->with(['category.parent', 'variants', 'images'])
             ->when($search !== '', function ($query) use ($search, $like) {
                 $query->where(function ($inner) use ($search, $like) {
                     $inner->where('name', $like, "%{$search}%")
@@ -34,23 +36,98 @@ class ProductController extends Controller
                         ->orWhereHas('variants', fn ($variants) => $variants->where('sku', $like, "%{$search}%"));
                 });
             })
-            ->when($request->filled('category'), fn ($query) => $query->where('category_id', $request->integer('category')))
+            // A main category also lists the products in its subcategories.
+            ->when($request->filled('category'), fn ($query) => $query->whereIn('category_id',
+                Category::where('parent_id', $request->integer('category'))->pluck('id')->push($request->integer('category'))))
             ->when($stock === 'out', fn ($query) => $query->outOfStock())
             ->when($stock === 'low', fn ($query) => $query->lowStock())
+            ->when($status === 'live', fn ($query) => $query->where('is_hidden', false)->where('is_available', true))
+            ->when($status === 'hidden', fn ($query) => $query->where('is_hidden', true))
+            ->when($status === 'unavailable', fn ($query) => $query->where('is_available', false))
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
 
-        $categories = Category::orderBy('sort_order')->orderBy('name')->get();
+        $categories = Category::tree();
 
-        return view('admin.products.index', compact('products', 'categories'));
+        return view('admin.products.index', compact('products', 'categories', 'status'));
+    }
+
+    /** Read-only overview: details, variations with stock, images and status. */
+    public function show(Product $product): View
+    {
+        $product->load(['category.parent', 'variants.attributeValues.attribute', 'images', 'specs']);
+
+        return view('admin.products.show', compact('product'));
+    }
+
+    /** Quick switches from the list or overview: show/hide in the store, available/unavailable for sale. */
+    public function visibility(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate([
+            'field' => ['required', Rule::in(['is_hidden', 'is_available'])],
+            'value' => ['required', 'boolean'],
+        ]);
+
+        $product->update([$data['field'] => (bool) $data['value']]);
+
+        $message = $data['field'] === 'is_hidden'
+            ? ($data['value'] ? 'hidden from the store.' : 'shown in the store.')
+            : ($data['value'] ? 'available for sale.' : 'marked unavailable.');
+
+        return back()->with('success', "\"{$product->name}\" {$message}");
+    }
+
+    /** Apply one action to the ticked products, all or nothing. */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['show', 'hide', 'available', 'unavailable', 'delete', 'restore'])],
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['integer'],
+        ], ['ids.required' => 'Tick at least one product first.']);
+
+        $ids = array_unique($data['ids']);
+
+        $count = DB::transaction(function () use ($data, $ids) {
+            if ($data['action'] === 'restore') {
+                return Product::onlyTrashed()->whereKey($ids)->get()->each->restore()->count();
+            }
+
+            $products = Product::whereKey($ids)->lockForUpdate()->get();
+            foreach ($products as $product) {
+                match ($data['action']) {
+                    'show' => $product->update(['is_hidden' => false]),
+                    'hide' => $product->update(['is_hidden' => true]),
+                    'available' => $product->update(['is_available' => true]),
+                    'unavailable' => $product->update(['is_available' => false]),
+                    'delete' => $product->delete(),
+                };
+            }
+
+            return $products->count();
+        });
+
+        $done = ['show' => 'shown in the store', 'hide' => 'hidden from the store', 'available' => 'marked available',
+            'unavailable' => 'marked unavailable', 'delete' => 'deleted', 'restore' => 'restored'][$data['action']];
+
+        return back()->with('success', trans_choice('{1} :count product :done.|[2,*] :count products :done.', $count, ['count' => $count, 'done' => $done]));
+    }
+
+    /** Bring back a deleted product (with its variations and images, which were never removed). */
+    public function restore(int $product): RedirectResponse
+    {
+        $model = Product::onlyTrashed()->findOrFail($product);
+        $model->restore();
+
+        return redirect()->route('admin.products.edit', $model)->with('success', 'Product restored. It keeps its hidden/visible setting.');
     }
 
     public function create(): View
     {
         return view('admin.products.create', [
             'product' => new Product(['is_available' => true]),
-            'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => Category::tree(),
             'specNames' => $this->specNames(),
             'attributes' => $this->attributes(),
         ]);
@@ -83,7 +160,7 @@ class ProductController extends Controller
 
         return view('admin.products.edit', [
             'product' => $product,
-            'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
+            'categories' => Category::tree(),
             'specNames' => $this->specNames(),
             'attributes' => $this->attributes(),
             'maxImages' => (int) Setting::get('max_product_images', config('sportfit.images.max_per_product')),
@@ -107,7 +184,7 @@ class ProductController extends Controller
     {
         $product->delete();
 
-        return redirect()->route('admin.products.index')->with('success', 'Product deleted.');
+        return redirect()->route('admin.products.index')->with('success', 'Product deleted. You can restore it from the Deleted filter.');
     }
 
     private function attributes()
@@ -205,6 +282,8 @@ class ProductController extends Controller
             'description' => ['nullable', 'string', 'max:10000'],
             'description_ar' => ['nullable', 'string', 'max:10000'],
             'dispatch_time' => ['nullable', 'string', 'max:100'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
         ]);
 
         foreach (['is_available', 'is_hidden', 'featured', 'best_seller', 'new_arrival'] as $flag) {
