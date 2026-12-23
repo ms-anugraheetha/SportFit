@@ -1,4 +1,11 @@
-# Implementation status (2026-12-21)
+# Implementation status (2026-12-23)
+
+## Staging fixes (2026-12-23, approved by the owner; review before push)
+- Done: bulk import files on a shared private R2 disk for Railway, openspout 5.16.2 and commonmark 2.11.1 (composer audit clean), email retry backoff, nginx headers on static files, deployment guide (seed step, private bucket, client's Railway account, SMTP block). Tests run in the assistant's sandbox (PHP 8.6, SQLite): 311 passed, 1 skipped; the other 20 need the GD extension (image upload tests) that the sandbox lacks, so the owner's run is the full check.
+- Needs the owner: `composer install` (new package versions), run the full test suite, then try an Excel import.
+- Needs before staging: a second R2 bucket with public access off and its name in the `AWS_PRIVATE_BUCKET` shared variable; the email provider decision (Railway blocks SMTP below the Pro plan); `php artisan db:seed --force` once after the first deploy.
+- Still open (not approved yet): branded error pages, SEO basics and robots/sitemap, Content-Security-Policy, error alerts.
+
 
 ## Subcategories (2026-12-21, plan approved by the owner)
 - Done: `categories.parent_id` (additive migration), admin categories tree and parent box, grouped product form and filter, import/export with "Main > Sub", dashboard revenue switch (main / sub / products), shop subcategory rows, nested Type filter, breadcrumbs, `CategoryTreeSeeder` with the owner's 16 subcategories, starter and demo products moved into them, stock photos for the subcategories and the 6 demo products. Tests written (see CHANGELOG); run in the assistant's sandbox (PHP 8.3, SQLite): 323 tests, 318 passed, 1 skipped, 4 failed, all 4 in the hero video tests (the copy had no `public/videos` files, and `test_hero_is_a_picture_while_video_is_switched_off` expects video off while `HERO_VIDEO` now defaults to on). Not checked in a browser; Vite build not run.

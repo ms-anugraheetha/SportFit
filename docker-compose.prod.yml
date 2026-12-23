@@ -39,7 +39,7 @@ services:
       dockerfile: Dockerfile.prod
     restart: unless-stopped
     env_file: .env
-    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--backoff=10,60,300", "--max-time=3600"]
     depends_on:
       web:
         condition: service_healthy      # the web container has finished migrating

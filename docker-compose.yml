@@ -29,7 +29,7 @@ services:
       dockerfile: Dockerfile
     container_name: sportfit_worker
     working_dir: /var/www
-    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    command: php artisan queue:work --sleep=3 --tries=3 --backoff=10,60,300 --max-time=3600
     volumes:
       - ./:/var/www
     depends_on:

@@ -73,7 +73,7 @@ final class SpreadsheetFile
             foreach ($reader->getSheetIterator() as $sheet) {
                 $line = 0;
                 foreach ($sheet->getRowIterator() as $row) {
-                    yield ++$line => array_map(self::text(...), $row->getCells());
+                    yield ++$line => array_map(self::text(...), $row->cells);
                 }
                 break; // first sheet only
             }
@@ -104,15 +104,16 @@ final class SpreadsheetFile
 
         $writer = new XlsxWriter();
         $writer->openToFile($path);
-        $bold = (new Style())->setFontBold();
+        $bold = new Style(fontBold: true);
         $first = true;
         foreach ($sheets as $name => $rows) {
             $sheet = $first ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
             $sheet->setName(mb_substr((string) $name, 0, 31));
             foreach (array_values($rows) as $i => $values) {
+                // OpenSpout 5: styles belong to cells, not rows.
+                $style = $i === 0 ? $bold : null;
                 $writer->addRow(new Row(
-                    array_map(fn ($v) => new StringCell((string) $v, null), $values),
-                    $i === 0 ? $bold : null,
+                    array_map(fn ($v) => new StringCell((string) $v, $style), $values),
                 ));
             }
             $first = false;
@@ -163,10 +164,8 @@ final class SpreadsheetFile
 
     private static function xlsxReader(): XlsxReader
     {
-        $options = new XlsxReaderOptions();
-        $options->SHOULD_PRESERVE_EMPTY_ROWS = true; // keeps line numbers equal to Excel's row numbers
-
-        return new XlsxReader($options);
+        // Keeps line numbers equal to Excel's row numbers. (OpenSpout 5 options are read-only: set in the constructor.)
+        return new XlsxReader(new XlsxReaderOptions(SHOULD_PRESERVE_EMPTY_ROWS: true));
     }
 
     /** Excel in some regions saves CSV with semicolons: pick the delimiter the header line uses most. */
@@ -175,12 +174,12 @@ final class SpreadsheetFile
         $first = (string) fgets($handle = fopen($path, 'rb'));
         fclose($handle);
 
-        $options = new CsvReaderOptions();
-        $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
         $counts = [',' => substr_count($first, ','), ';' => substr_count($first, ';'), "\t" => substr_count($first, "\t")];
         arsort($counts);
-        $options->FIELD_DELIMITER = (string) array_key_first($counts);
 
-        return new CsvReader($options);
+        return new CsvReader(new CsvReaderOptions(
+            SHOULD_PRESERVE_EMPTY_ROWS: true,
+            FIELD_DELIMITER: (string) array_key_first($counts),
+        ));
     }
 }

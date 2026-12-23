@@ -8,7 +8,7 @@ Status: the files below are written and reviewed by reading only. No image has b
 | Role | Start command | Notes |
 |---|---|---|
 | web | default (`web`) | nginx + php-fpm under supervisor, listens on `$PORT` (default 80), health check `/up`. Set `RUN_MIGRATIONS=true` here only. |
-| worker | `/entrypoint.sh php artisan queue:work --sleep=3 --tries=3 --max-time=3600` | sends the queued emails |
+| worker | `/entrypoint.sh php artisan queue:work --sleep=3 --tries=3 --backoff=10,60,300 --max-time=3600` | sends the queued emails |
 | scheduler | `/entrypoint.sh php artisan schedule:work` | expires unpaid online-order stock holds (every minute) and reconciles pending payments (every 5 minutes) |
 
 The entrypoint caches config, views and routes at start (route caching falls back to uncached with a warning), runs the command as `www-data`, and migrates only when `RUN_MIGRATIONS=true`.
@@ -24,14 +24,16 @@ What the file defines, for both the `staging` and `production` environments, in 
 - Variables: `APP_ENV=production` in both environments, `DB_URL` from Postgres, Redis for session/queue/cache, `PHP_FPM_MAX_CHILDREN` on web (10 staging, 20 production; ~40-60 MB per worker), Gmail SMTP, `PRODUCT_IMAGE_DISK=r2`, empty `PAYMENT_GATEWAY`, and `SEARCH_INDEXING=false` on staging (every response gets `X-Robots-Tag: noindex, nofollow`). `RUN_MIGRATIONS` is not used on Railway.
 
 Secrets are never in the file. Set these once per environment as **shared variables** in the Railway dashboard (Project settings > Shared variables) before the first apply:
-`APP_KEY` (from `php artisan key:generate --show`; keep it), `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail app password), `MAIL_FROM_ADDRESS`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `AWS_URL` (the bucket's public URL).
+`APP_KEY` (from `php artisan key:generate --show`; keep it), `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail app password), `MAIL_FROM_ADDRESS`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `AWS_URL` (the bucket's public URL). `AWS_PRIVATE_BUCKET`: a second R2 bucket with public access off, for product import files (the web service saves the upload and the worker, a separate container, reads it; `IMPORT_DISK=r2-private` is set in the file). The R2 token must be allowed to read and write both buckets.
 
 Steps:
+0. **Whose Railway account:** the site runs in the client's Railway account, not the one linked to the developer's GitHub. In that account, connect GitHub (Account settings > GitHub) with access to the SportFit repository so Railway can build branch `sportfit-kw` and redeploy on push. If that is not possible, `railway up` from the repo folder uploads the code instead (no automatic redeploys).
 1. Install the Railway CLI (5.42.1 or newer) and run `railway login`. Create an empty project named SportFit with a `staging` environment, connect GitHub so Railway can read the repo, and run `railway link` in the repo folder.
 2. Add the shared variables above in the staging environment.
 3. `cd .railway && npm install && npm run check` (type-checks the file), then from the repo folder: `railway config plan` and, if it shows the four resources, `railway config apply`.
 4. On the web service, generate a public Railway domain (Settings > Networking). `APP_URL` follows it automatically.
-5. First Owner, once, from a shell in the web service: `php artisan sportfit:create-owner you@yourdomain.com`. It asks for the password (12+ characters) and refuses if an Owner already exists. The local seed account (`owner@sportfit.test`) is never created outside `APP_ENV=local`.
+5. Starting data, once, from a shell in the web service: `php artisan db:seed --force`. It creates the Kuwait delivery areas (fees start at 0.000; the business sets them), the support pages as hidden drafts, and the category tree with stock photos. It skips anything that already exists, and the local Owner account and demo products are never created outside `APP_ENV=local`. Run it once: a later re-run brings back any seeded area, page or category the owner has deleted since. Without it, checkout has no delivery areas.
+6. First Owner, once, from a shell in the web service: `php artisan sportfit:create-owner you@yourdomain.com`. It asks for the password (12+ characters) and refuses if an Owner already exists. The local seed account (`owner@sportfit.test`) is never created outside `APP_ENV=local`.
 
 Railway's Infrastructure as Code is marked beta. If `railway config plan` rejects the file, the fallback is the dashboard: the same services, commands, health check (web only) and variables as above.
 
@@ -44,6 +46,7 @@ Run `loadtest/evening.js` against staging before launch and after big changes (c
 ## Before the first real order
 - **Uploaded images:** the container disk is wiped on every deploy. On a VPS the compose file keeps them in an `uploads` volume. On Railway, Cloudflare R2 is configured (`PRODUCT_IMAGE_DISK=r2` in `.railway/railway.ts`). Hero videos use the same disk.
 - A real mail provider for production (staging uses Gmail SMTP; the app default `MAIL_MAILER=log` sends nothing).
+- **Email on Railway (open decision):** Railway blocks outgoing SMTP (ports 465 and 587) on the Free, Trial and Hobby plans; only Pro allows it. Unless the client's Railway account is on Pro, Gmail or business-mailbox SMTP will time out and every queued email fails after its retries. The alternative is a provider that sends over HTTPS (Laravel has Resend, Postmark and Mailgun mailers built in). Decide before the first staging test order.
 - A database backup schedule and one restore test.
 - The remaining business content listed in `RELEASE_CANDIDATE.md`.
 

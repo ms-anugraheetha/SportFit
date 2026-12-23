@@ -23,8 +23,11 @@ class ProductImport extends Model
     /** Uploaded files and row details are kept this long, then removed by `model:prune`. */
     public const KEEP_DAYS = 30;
 
-    /** Private disk for uploaded files: never the public disk. */
-    public const DISK = 'local';
+    /** Private disk for uploaded files (config sportfit.imports.disk): never the public disk. */
+    public static function disk(): string
+    {
+        return (string) config('sportfit.imports.disk', 'local');
+    }
 
     protected $fillable = [
         'user_id', 'original_name', 'path', 'format', 'mode', 'status', 'headers', 'mapping', 'total_rows',
@@ -82,7 +85,7 @@ class ProductImport extends Model
     public function deleteFile(): void
     {
         if ($this->path) {
-            Storage::disk(self::DISK)->delete($this->path);
+            Storage::disk(self::disk())->delete($this->path);
         }
     }
 }

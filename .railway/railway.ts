@@ -8,6 +8,7 @@
 //   APP_KEY            output of `php artisan key:generate --show` (keep it; changing it logs everyone out)
 //   MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS   (Gmail address + app password on staging)
 //   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET, AWS_ENDPOINT, AWS_URL     (Cloudflare R2)
+//   AWS_PRIVATE_BUCKET  a second R2 bucket with public access OFF, for product import files
 import { defineRailway, github, postgres, project, redis, service } from "railway/iac";
 
 // EU West (Amsterdam): the closest Railway region to Kuwait.
@@ -60,6 +61,9 @@ export default defineRailway((ctx) => {
     AWS_ENDPOINT: ctx.shared.AWS_ENDPOINT,
     AWS_URL: ctx.shared.AWS_URL,
     AWS_USE_PATH_STYLE_ENDPOINT: "true",
+    // Product import files: the web service saves the upload and the separate worker reads it, so both need R2.
+    IMPORT_DISK: "r2-private",
+    AWS_PRIVATE_BUCKET: ctx.shared.AWS_PRIVATE_BUCKET,
 
     PAYMENT_GATEWAY: "",            // cash on delivery only until a provider is chosen
     SEARCH_INDEXING: production ? "true" : "false",
@@ -92,7 +96,7 @@ export default defineRailway((ctx) => {
   const worker = service("worker", {
     source,
     build,
-    start: "/entrypoint.sh php artisan queue:work --sleep=3 --tries=3 --max-time=3600",
+    start: "/entrypoint.sh php artisan queue:work --sleep=3 --tries=3 --backoff=10,60,300 --max-time=3600",
     regions,
     env: { ...shared, APP_URL: appUrl },
   });

@@ -44,8 +44,9 @@ class ProductImportService
             throw ValidationException::withMessages(['file' => $problem]);
         }
 
-        $path = $file->storeAs('imports', Str::uuid().'.'.$format, ProductImport::DISK);
-        $absolute = Storage::disk(ProductImport::DISK)->path($path);
+        $path = $file->storeAs('imports', Str::uuid().'.'.$format, ProductImport::disk());
+        // Read the upload's own temp file: the stored copy may be on R2, which has no local path.
+        $absolute = $file->getRealPath();
 
         try {
             $headers = null;
@@ -61,7 +62,7 @@ class ProductImportService
                 }
             }
         } catch (Throwable $e) {
-            Storage::disk(ProductImport::DISK)->delete($path);
+            Storage::disk(ProductImport::disk())->delete($path);
             Log::warning('Product import file could not be read', ['error' => $e->getMessage()]);
 
             throw ValidationException::withMessages(['file' => 'The file could not be read. Check it opens in Excel and save it again as .xlsx or CSV UTF-8.']);
@@ -74,7 +75,7 @@ class ProductImportService
             default => null,
         };
         if ($problem) {
-            Storage::disk(ProductImport::DISK)->delete($path);
+            Storage::disk(ProductImport::disk())->delete($path);
 
             throw ValidationException::withMessages(['file' => $problem]);
         }
@@ -332,17 +333,42 @@ class ProductImportService
     /** Non-blank data rows (header skipped), keyed by line number. */
     private function dataRows(ProductImport $import): \Generator
     {
-        $disk = Storage::disk(ProductImport::DISK);
+        $disk = Storage::disk(ProductImport::disk());
         if (! $import->path || ! $disk->exists($import->path)) {
             throw new \RuntimeException('The uploaded file is no longer available. Upload it again.');
         }
 
-        $width = count($import->headers ?? []);
-        foreach (SpreadsheetFile::rows($disk->path($import->path), $import->format) as $line => $cells) {
-            if ($line === 1 || RowPlanner::isBlank($cells)) {
-                continue;
+        // A local disk is read in place. A cloud disk (R2 on Railway, where the worker cannot see the
+        // web container's files) is copied to a temp file first, removed again when reading stops.
+        $base = $temp = null;
+        if (config('filesystems.disks.'.ProductImport::disk().'.driver') === 'local') {
+            $path = $disk->path($import->path);
+        } else {
+            $base = tempnam(sys_get_temp_dir(), 'import');
+            $temp = $base.'.'.$import->format;
+            $in = $disk->readStream($import->path);
+            $out = fopen($temp, 'wb');
+            stream_copy_to_stream($in, $out);
+            fclose($out);
+            if (is_resource($in)) {
+                fclose($in);
             }
-            yield $line => array_slice(array_pad($cells, $width, ''), 0, max($width, 1));
+            $path = $temp;
+        }
+
+        try {
+            $width = count($import->headers ?? []);
+            foreach (SpreadsheetFile::rows($path, $import->format) as $line => $cells) {
+                if ($line === 1 || RowPlanner::isBlank($cells)) {
+                    continue;
+                }
+                yield $line => array_slice(array_pad($cells, $width, ''), 0, max($width, 1));
+            }
+        } finally {
+            if ($temp !== null) {
+                @unlink($temp);
+                @unlink($base);
+            }
         }
     }
 

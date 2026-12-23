@@ -68,6 +68,26 @@ class ProductImportTest extends AdminTestCase
         return iterator_to_array(SpreadsheetFile::rows($path, $format), false);
     }
 
+    public function test_import_files_on_a_cloud_disk_are_read_by_the_worker(): void
+    {
+        // Railway: the web service stores the upload on R2 and the separate worker reads it back from there.
+        config([
+            'sportfit.imports.disk' => 'r2-private',
+            'filesystems.disks.r2-private' => ['driver' => 's3', 'bucket' => 'test'],
+        ]);
+        Storage::fake('r2-private');
+
+        $import = $this->upload($this->csv(['CLOUD-1,Cloud Bike,,,Cardio,10,3,,yes']));
+        Storage::disk('r2-private')->assertExists($import->path);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+
+        $import = $this->previewAndRun($import);
+
+        $this->assertSame('completed', $import->status);
+        $this->assertSame(1, $import->created_count);
+        $this->assertTrue(ProductVariant::where('sku', 'CLOUD-1')->exists());
+    }
+
     public function test_templates_download_in_both_formats(): void
     {
         $this->actingAs($this->staff());

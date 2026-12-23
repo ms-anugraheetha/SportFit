@@ -30,6 +30,16 @@ return [
         'max_kb' => 2048,
     ],
 
+    /*
+    | Uploaded product import files (CSV / Excel). They must be on a disk that both the web
+    | service (upload, preview) and the queue worker (the import itself) can read. Local
+    | development uses the private "local" disk; on Railway the web and worker are separate
+    | containers, so IMPORT_DISK=r2-private (a private R2 bucket, never the public images bucket).
+    */
+    'imports' => [
+        'disk' => env('IMPORT_DISK', 'local'),
+    ],
+
     // Homepage hero videos (MP4 or WebM). Keep clips short and compressed; PHP and nginx limits must allow this size.
     'hero_video_max_kb' => 20480,
     // On: the homepage hero plays a banner's video, or the built-in stock clip in public/videos/ when there is no active banner.

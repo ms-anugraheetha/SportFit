@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 (staging fixes from the readiness review; not pushed until the owner reviews them)
+
+- **Bulk import on Railway:** import files now go to a configurable disk (`sportfit.imports.disk`, env `IMPORT_DISK`, default `local`). On Railway the web service and the queue worker are separate containers, so `.railway/railway.ts` sets `IMPORT_DISK=r2-private`: a new private R2 disk (`config/filesystems.php`) on a second bucket, `AWS_PRIVATE_BUCKET` (public access off). The worker copies a cloud file to a temp file while it reads it. Test: `ProductImportTest::test_import_files_on_a_cloud_disk_are_read_by_the_worker`.
+- **Security updates:** `openspout/openspout` 4.33 to 5.16.2 (high advisory GHSA-84qc-g7hh-cwgg: crafted XLSX/ODS files could exhaust memory) and `league/commonmark` 2.10.14 to 2.11.1 (medium advisory). `composer audit` is clean. `SpreadsheetFile` updated for OpenSpout 5 (read-only options set in the constructor, cell styles instead of row styles, `$row->cells`).
+- **Email retries:** the queue worker waits 10 s, 1 min, then 5 min between email retries (`--backoff=10,60,300`) instead of retrying at once (Railway, VPS and local compose).
+- **Static file headers:** nginx repeats the nosniff, frame and referrer headers in the `/build/`, `/storage/` and static-file locations, which had dropped them.
+- **Deployment guide:** one-time `php artisan db:seed --force` after the first deploy (delivery areas, support page drafts, category tree), the private import bucket, the client's Railway account needing GitHub access to the repo, and the Railway SMTP block (email provider still to decide).
+
 ## 2026-12-23 (work since 20 December committed)
 
 - Committed the local work since 2026-12-20 (product management and bulk import, subcategories, starter products, category and promo photos, hero stock video, favicons, invoice, order, checkout, cart and wishlist changes). Owner's full run on 2026-12-23: all tests pass.
