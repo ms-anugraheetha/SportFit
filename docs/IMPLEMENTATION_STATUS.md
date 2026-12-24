@@ -7,6 +7,11 @@
 - Still open (not approved yet): branded error pages, SEO basics and robots/sitemap, Content-Security-Policy, error alerts.
 
 
+## Security review fixes (2026-12-24, approved by the owner, before staging)
+- Done: reset links always use `APP_URL`, forwarded headers trusted only from `TRUSTED_PROXIES`, npm packages updated. Full suite run in the assistant's sandbox (PHP 8.3 with Symfony 7.4, SQLite): 334 passed, 1 skipped. Vite build passes.
+- Needs the owner: `docker compose exec app npm install`, `npm run build`, and the test suite. After the staging deploy, check that `APP_URL` is the address the site opens on.
+- Open: the "Verified Buyer" badge trusts the email typed in the review form.
+
 ## Subcategories (2026-12-21, plan approved by the owner)
 - Done: `categories.parent_id` (additive migration), admin categories tree and parent box, grouped product form and filter, import/export with "Main > Sub", dashboard revenue switch (main / sub / products), shop subcategory rows, nested Type filter, breadcrumbs, `CategoryTreeSeeder` with the owner's 16 subcategories, starter and demo products moved into them, stock photos for the subcategories and the 6 demo products. Tests written (see CHANGELOG); run in the assistant's sandbox (PHP 8.3, SQLite): 323 tests, 318 passed, 1 skipped, 4 failed, all 4 in the hero video tests (the copy had no `public/videos` files, and `test_hero_is_a_picture_while_video_is_switched_off` expects video off while `HERO_VIDEO` now defaults to on). Not checked in a browser; Vite build not run.
 - Needs the owner: `docker compose exec app php artisan migrate`, then `php artisan db:seed` (or `--class=CategoryTreeSeeder` and `--class=StarterCatalogueSeeder`) to add the subcategories and move the starter products, `npm run build`, run the tests.

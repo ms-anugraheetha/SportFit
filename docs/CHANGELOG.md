@@ -8,6 +8,13 @@
 - **Static file headers:** nginx repeats the nosniff, frame and referrer headers in the `/build/`, `/storage/` and static-file locations, which had dropped them.
 - **Deployment guide:** one-time `php artisan db:seed --force` after the first deploy (delivery areas, support page drafts, category tree), the private import bucket, the client's Railway account needing GitHub access to the repo, and the Railway SMTP block (email provider still to decide).
 
+## 2026-12-24 (security review fixes, to go in before staging)
+
+- **Password reset links:** in production every link is built from `APP_URL`, never from the address in the request, and `X-Forwarded-Host` is no longer trusted. Before this, a faked address in a "forgot password" request put another site's address in the genuine email.
+- **Login limit:** `TRUSTED_PROXIES` now defaults to nobody instead of `*`, so a visitor who reaches the server directly cannot fake their IP address to get past the limit. `.railway/railway.ts` sets `*`, because only Railway's edge can reach the app there.
+- **npm build packages:** `npm audit fix` (lockfile only; Vite 8.1.5 to 8.4.6 and packages it uses). `npm audit` is clean and the build passes.
+- Tests: `RequestSpoofingTest` (fails on the old code, passes now).
+
 ## 2026-12-23 (work since 20 December committed)
 
 - Committed the local work since 2026-12-20 (product management and bulk import, subcategories, starter products, category and promo photos, hero stock video, favicons, invoice, order, checkout, cart and wishlist changes). Owner's full run on 2026-12-23: all tests pass.

@@ -33,6 +33,7 @@ export default defineRailway((ctx) => {
     APP_ENV: "production",          // staging behaves exactly like the live site
     APP_DEBUG: "false",
     APP_KEY: ctx.shared.APP_KEY,
+    TRUSTED_PROXIES: "*",           // only Railway's edge can reach the app, and it replaces these headers
     LOG_CHANNEL: "stderr",
     LOG_LEVEL: production ? "warning" : "info",
 

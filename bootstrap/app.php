@@ -27,11 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: SetLocale::class);
 
-        // Railway / reverse-proxy: trust X-Forwarded-* headers for HTTPS detection
+        // X-Forwarded-* headers (visitor IP, HTTPS) are believed only from the proxies named in TRUSTED_PROXIES.
+        // Unset = nobody: on a server reached directly, a visitor could otherwise fake their IP and dodge the login
+        // limit. Railway sets "*" (its edge replaces these headers). X-Forwarded-Host is never trusted.
         $middleware->trustProxies(
-            at: env('TRUSTED_PROXIES', '*'),
+            at: env('TRUSTED_PROXIES') ?: null,
             headers: Request::HEADER_X_FORWARDED_FOR
-                | Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
         );

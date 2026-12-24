@@ -31,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->environment('production')) {
+            // Links always use APP_URL, never the address in the request: a faked Host header must not be able to
+            // put another site's address in a password reset email.
+            URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
 

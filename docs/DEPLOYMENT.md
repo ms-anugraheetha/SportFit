@@ -31,7 +31,7 @@ Steps:
 1. Install the Railway CLI (5.42.1 or newer) and run `railway login`. Create an empty project named SportFit with a `staging` environment, connect GitHub so Railway can read the repo, and run `railway link` in the repo folder.
 2. Add the shared variables above in the staging environment.
 3. `cd .railway && npm install && npm run check` (type-checks the file), then from the repo folder: `railway config plan` and, if it shows the four resources, `railway config apply`.
-4. On the web service, generate a public Railway domain (Settings > Networking). `APP_URL` follows it automatically.
+4. On the web service, generate a public Railway domain (Settings > Networking). `APP_URL` follows it automatically. After adding your own domain, check that `APP_URL` shows it: in production every link and redirect is built from `APP_URL`.
 5. Starting data, once, from a shell in the web service: `php artisan db:seed --force`. It creates the Kuwait delivery areas (fees start at 0.000; the business sets them), the support pages as hidden drafts, and the category tree with stock photos. It skips anything that already exists, and the local Owner account and demo products are never created outside `APP_ENV=local`. Run it once: a later re-run brings back any seeded area, page or category the owner has deleted since. Without it, checkout has no delivery areas.
 6. First Owner, once, from a shell in the web service: `php artisan sportfit:create-owner you@yourdomain.com`. It asks for the password (12+ characters) and refuses if an Owner already exists. The local seed account (`owner@sportfit.test`) is never created outside `APP_ENV=local`.
 
@@ -42,6 +42,8 @@ Run `loadtest/evening.js` against staging before launch and after big changes (c
 
 ## VPS
 `docker compose -f docker-compose.prod.yml up -d --build` runs web, worker, scheduler and PostgreSQL. The worker and scheduler wait for the web container to be healthy, which is after it has migrated. Create the first Owner with `... exec web php artisan sportfit:create-owner you@example.com`.
+
+`APP_URL` must be the exact address customers use (`https://yourdomain.com`): in production every link and redirect is built from it. Leave `TRUSTED_PROXIES` empty when visitors reach the server directly. If a proxy such as Cloudflare or Caddy sits in front, set it to that proxy's IP address, never `*`. An older `.env` copied from the template still says `*`; clear it.
 
 ## Before the first real order
 - **Uploaded images:** the container disk is wiped on every deploy. On a VPS the compose file keeps them in an `uploads` volume. On Railway, Cloudflare R2 is configured (`PRODUCT_IMAGE_DISK=r2` in `.railway/railway.ts`). Hero videos use the same disk.
