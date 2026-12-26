@@ -126,6 +126,8 @@ const searchKey = (text) => String(text || '').toLowerCase()
  * Checkout form: the delivery area is a type-to-search box (English or Arabic names; only areas on the
  * list can be chosen, because the delivery fee depends on it) and fields show the site's own inline
  * messages instead of the browser's bubbles. The server checks everything again.
+ * The account's "My addresses" form uses it too. At checkout, `saved` holds the customer's saved addresses;
+ * `picked` is the one the form currently matches, or null once they type something else.
  */
 Alpine.data('checkout', (cfg) => ({
     areas: cfg.areas.map((a) => ({ ...a, keys: [searchKey(a.name), searchKey(a.alt)] })),
@@ -133,7 +135,9 @@ Alpine.data('checkout', (cfg) => ({
     query: '',
     open: false,
     active: 0,
-    subtotal: cfg.subtotal,
+    subtotal: cfg.subtotal || 0,
+    saved: cfg.saved || [],
+    picked: null,
     submitting: false,
     errors: cfg.errors || {},
     messages: cfg.messages,
@@ -141,7 +145,39 @@ Alpine.data('checkout', (cfg) => ({
     init() {
         const chosen = this.current;
         if (chosen) this.query = chosen.name; else this.area = '';
+        this.matchSaved();
+        this.$watch('area', () => this.matchSaved());
     },
+
+    savedFields: ['full_name', 'phone', 'block', 'street', 'building', 'landmark'],
+    field(name) { return this.$root.elements[name]; },
+    matchSaved() {
+        const same = (s) => String(s.area_id || '') === this.area
+            && this.savedFields.every((f) => String(s[f] || '') === this.field(f).value.trim());
+        const kept = this.saved.find((s) => s.id === this.picked);
+        this.picked = (kept && same(kept) ? kept : this.saved.find(same))?.id ?? null;
+    },
+    fill(values) {
+        for (const [name, value] of Object.entries(values)) {
+            if (name === 'area_id') continue;
+            this.field(name).value = value || '';
+            delete this.errors[name];
+        }
+        const area = this.areas.find((a) => a.id === values.area_id);
+        if (area) this.choose(area); else { this.area = ''; this.query = ''; delete this.errors.area_id; }
+    },
+    pick(id) {
+        const { id: _, ...values } = this.saved.find((s) => s.id === id);
+        this.fill(values);
+        this.picked = id;
+        if (! this.area) this.errors.area_id = this.messages.area;   // we no longer deliver there
+    },
+    newAddress() {
+        this.fill({ area_id: null, block: '', street: '', building: '', landmark: '' });
+        this.picked = null;
+        this.$nextTick(() => this.$refs.area.focus());
+    },
+
     get current() { return this.areas.find((a) => String(a.id) === this.area) || null; },
     get matches() {
         const q = searchKey(this.query);
@@ -208,7 +244,10 @@ Alpine.data('checkout', (cfg) => ({
         if (message) this.errors[el.name] = message; else delete this.errors[el.name];
         return !message;
     },
-    recheck(e) { if (this.errors[e.target.name]) this.check(e.target); },
+    recheck(e) {
+        if (this.errors[e.target.name]) this.check(e.target);
+        if (this.saved.length) this.matchSaved();
+    },
     blurred(e) { if (e.target.value && e.target.name) this.check(e.target); },
     submit(e) {
         if (this.submitting) { e.preventDefault(); return; }

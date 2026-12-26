@@ -54,6 +54,21 @@
     .heading-display {
         @apply font-extrabold uppercase tracking-tight;
     }
+    /* Account pages: log in, register, passwords */
+    .btn-auth {
+        @apply w-full !min-h-[3.25rem] !rounded-lg !text-base !normal-case !tracking-normal;
+    }
+    .auth-field {
+        @apply !min-h-[3.25rem] !rounded-lg px-4;
+    }
+    .auth-field-error {
+        @apply !border-brand;
+    }
+    /* Keep saved logins white instead of the browser's blue */
+    .auth-field:-webkit-autofill {
+        -webkit-text-fill-color: #0B0B0C;
+        box-shadow: 0 0 0 100px #fff inset;
+    }
     /* Icon buttons and links: at least 44 x 44 px */
     .touch-target {
         @apply inline-flex h-11 min-w-[2.75rem] items-center justify-center;

@@ -173,6 +173,18 @@
             </div>
             <div class="border-t border-white/10 py-4 text-center text-xs text-gray-500">&copy; {{ date('Y') }} {{ config('app.name') }}</div>
         </footer>
+
+        {{-- Support button on every shop page except checkout. On phones it sits above the tab bar, the cart total or the purchase bar. --}}
+        @unless (request()->routeIs('checkout.*'))
+            @php
+                $supportBottom = match (true) {
+                    ! $bottomNav => 'bottom-[calc(6rem+env(safe-area-inset-bottom))]',
+                    request()->routeIs('cart.*') => 'bottom-[calc(9.75rem+env(safe-area-inset-bottom))]',
+                    default => 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]',
+                };
+            @endphp
+            <x-support-button :bottom="$supportBottom.' md:bottom-8'" />
+        @endunless
         </div>
 
         @if ($bottomNav)

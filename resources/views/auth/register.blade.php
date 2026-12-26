@@ -1,59 +1,21 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+<x-auth-layout :title="__('Create an account')">
+    <x-auth-heading>{{ __('Create an account') }}</x-auth-heading>
+
+    <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
         @csrf
 
-        <!-- First name -->
-        <div>
-            <x-input-label for="first_name" :value="__('First name')" />
-            <x-text-input id="first_name" class="block mt-1 w-full" type="text" name="first_name" :value="old('first_name')" required autofocus autocomplete="given-name" />
-            <x-input-error :messages="$errors->get('first_name')" class="mt-2" />
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <x-auth-field name="first_name" :label="__('First name')" type="text" :value="old('first_name')" autofocus autocomplete="given-name" />
+            <x-auth-field name="last_name" :label="__('Last name')" type="text" :value="old('last_name')" autocomplete="family-name" />
         </div>
-
-        <!-- Last name -->
-        <div class="mt-4">
-            <x-input-label for="last_name" :value="__('Last name')" />
-            <x-text-input id="last_name" class="block mt-1 w-full" type="text" name="last_name" :value="old('last_name')" required autocomplete="family-name" />
-            <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
-        </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <x-auth-field name="email" :label="__('Email')" type="email" :value="old('email')" autocomplete="username" dir="ltr" />
+        <x-password-field name="password" :label="__('Password')" autocomplete="new-password" :hint="\App\Support\PasswordRules::hint()" />
+        <x-password-field name="password_confirmation" :label="__('Confirm Password')" autocomplete="new-password" />
+        <button type="submit" class="btn-brand btn-auth">{{ __('Register') }}</button>
     </form>
-</x-guest-layout>
+
+    <p class="mt-8 border-t border-ink/10 pt-6 text-center text-sm text-gray-600">
+        {{ __('Already registered?') }}
+        <a href="{{ route('login') }}" class="ms-1 inline-flex min-h-[2.75rem] items-center font-bold text-brand-dark hover:text-brand">{{ __('Log in') }}</a>
+    </p>
+</x-auth-layout>

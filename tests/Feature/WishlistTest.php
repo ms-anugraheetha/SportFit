@@ -62,6 +62,20 @@ class WishlistTest extends AdminTestCase
         $this->assertSame(1, Wishlist::count());
     }
 
+    public function test_heart_then_creating_an_account_saves_the_product(): void
+    {
+        $product = $this->product('Kettlebell');
+
+        $this->get('/en/wishlist/kettlebell/save')->assertRedirect('/en/login');
+        $this->post('/en/register', [
+            'first_name' => 'Sara', 'last_name' => 'Ali', 'email' => 'sara@example.com',
+            'password' => 'password1', 'password_confirmation' => 'password1',
+        ])->assertRedirect('/en/wishlist/kettlebell/save');
+        $this->get('/en/wishlist/kettlebell/save')->assertRedirect('/en/products/kettlebell');
+
+        $this->assertSame(1, WishlistItem::where('product_id', $product->id)->count());
+    }
+
     public function test_hidden_products_cannot_be_saved_and_are_not_listed(): void
     {
         $user = User::factory()->create();

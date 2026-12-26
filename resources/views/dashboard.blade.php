@@ -2,6 +2,7 @@
     <div class="max-w-6xl mx-auto px-4 py-5 md:py-8">
         <h1 class="heading-display text-2xl md:text-3xl">{{ __('Welcome back, :name', ['name' => Auth::user()->first_name ?: Auth::user()->name]) }}</h1>
         <p class="mt-1 text-gray-600">{{ __('Your account at a glance.') }}</p>
+        <x-verify-email-reminder class="mt-5" />
         <div class="mt-6 grid grid-cols-1 md:grid-cols-[13rem_minmax(0,1fr)] gap-5 md:gap-8 items-start">
             <x-account-nav current="" />
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">

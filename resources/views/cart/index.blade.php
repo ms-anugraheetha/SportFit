@@ -51,7 +51,7 @@
             <div class="mt-6 flex justify-between items-center gap-4 border-t pt-4 sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:static bg-white pb-3 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] md:shadow-none">
                 <p class="text-lg md:text-xl font-bold">{{ __('Subtotal') }}: {{ \App\Support\Money::format($subtotal) }}</p>
                 @if ($canCheckout)
-                    <a href="{{ route('checkout.create') }}" class="btn-brand">{{ __('Checkout') }}</a>
+                    <a href="{{ route(auth()->check() ? 'checkout.create' : 'checkout.start') }}" class="btn-brand">{{ __('Checkout') }}</a>
                 @else
                     <button type="button" disabled class="btn-brand opacity-40 cursor-not-allowed"
                             title="{{ __('Please fix the items marked above first.') }}">{{ __('Checkout') }}</button>

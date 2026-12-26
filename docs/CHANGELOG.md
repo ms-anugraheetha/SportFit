@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-12-24 (guest or login choice at checkout; for the staging deploy)
+
+- New page `/{locale}/checkout/start`: guests who press Checkout in the cart choose "Continue as guest", "Log in" or "Create an account" (approved by the owner on 2026-12-24). Log in and register return to checkout with the cart. Logged-in customers go straight to the form. "Continue as guest" on the login page still opens the form directly, so nobody chooses twice.
+- Registering now returns customers to what they were doing (checkout, or the product whose heart they tapped, which is then saved) instead of always opening the account page. Login already did this.
+- Unchanged: the homepage opens without login, guest checkout itself, and guests tapping a heart are sent to log in.
+- Two new labels in `lang/en.json` and `lang/ar.json` (the business should check the Arabic). Tests in `CheckoutTest` and `WishlistTest`. Uses the account page button styles, so it needs the redesign below and `npm run build`.
+
+## 2026-12-24 (password and account security; for the staging deploy, on top of the login pages)
+
+- **Password rules** in one place, `App\Support\PasswordRules`: customers 8+ characters, staff 12+, both with a letter and a number and not in known data leaks. Used on register, reset password, change password and `sportfit:create-owner`. The rule is shown under the password box; errors are in English and Arabic. Existing passwords keep working.
+- **Leak check:** Have I Been Pwned (free, no key). Only the first 5 characters of the password's hash are sent. Waits 3 seconds at most; if the service is down the password is accepted. Off switch: `PASSWORD_LEAK_CHECK=false` (off in tests).
+- **Email verification:** `User` implements `MustVerifyEmail`, so a link is sent after registration and after an email change. Unverified customers are never blocked (`verified` removed from `/dashboard`); `<x-verify-email-reminder>` shows on the dashboard, orders and wishlist pages, and the profile page shows its own notice.
+- **Reset password:** same answer whether or not the account exists; one message for every failed link.
+- **Account emails** (`App\Notifications`, `emails/account-link`) are in English and Arabic and queued; the reset token is encrypted in the queue. The queue worker must be running for them to arrive.
+- **Limits per customer, not per connection:** register, forgot/reset password, verification links, track order, online payment retry, contact and reviews each have their own limit per shopper (same numbers as before) plus a higher one per IP address (`sportfit.rate_limits`), like cart and checkout. Before, they shared one count per IP, so customers on one mobile network could block each other. Order tracking is also limited to 10 tries a minute per order number. The login limit (5 per email and IP) is unchanged.
+- **Changing or resetting a password logs out other devices** (`authenticateSessions` in `bootstrap/app.php`).
+- 20 new labels in `lang/en.json` and `lang/ar.json` (the business should check the Arabic). Tests: `AccountSecurityTest`, `ShopperRateLimitTest`; four existing tests updated for the new password rules. No database change. Needs `npm run build` and a worker restart.
+
+## 2026-12-24 (login and account pages redesign; for the staging deploy)
+
+- Login, register, forgot password, reset password, confirm password and verify email pages redesigned in one look, mobile first, in English and Arabic: gym photo with the logo above a white rounded sheet on phones, photo and form side by side from `lg`. Taller fields and a full-width red button. Uses the existing `images/promo/commercial-gym.webp`. Login look approved by the owner on 2026-12-24.
+- Added: a show/hide button on every password box, a "Create an account" link on login (registration already existed), "Create an account" and "Log in" links on forgot password, and errors linked to their fields for screen readers. Saved logins no longer turn the fields blue.
+- "Continue as guest" button on login (owner's request): goes to checkout when the cart has items, otherwise to the shop. Hidden when the visitor was sent to login from `/admin`. Guest checkout itself is unchanged.
+- Removed at the owner's request: the explanation text on the forgot password and confirm password pages. Verify email keeps its text, because it tells the customer to open the emailed link.
+- New components: `<x-auth-layout>`, `<x-auth-heading>`, `<x-auth-field>`, `<x-password-field>`; `eye-off` icon; `.auth-field` and `.btn-auth` styles. `<x-guest-layout>` is no longer used by any page (file kept). Form fields, routes, sign-in logic and rate limits are unchanged.
+- Six new labels in `lang/en.json` and `lang/ar.json` (the business should check the Arabic). Tests in `AuthenticationTest` and `CheckoutTest`. Needs `npm run build`.
+
+## 2026-12-23 (saved addresses; for the staging deploy)
+
+- New "My addresses" page in the customer account (`/account/addresses`): add, edit, delete, set default, up to 10 per customer. Same checks as checkout. English and Arabic (Arabic wording needs the business's review). Linked in the account navigation; the profile's read-only last-order address box now shows the default address.
+- Checkout: logged-in customers with saved addresses see them as cards with the default selected; picking one fills in the form and the delivery fee. "New address" clears the address; "Save this address to my account" (with an optional label) keeps what was typed. A repeated submit or an identical address never saves twice. Guest checkout and the last-order pre-fill are unchanged.
+- Migration `2026_12_23_100000_add_kuwait_fields_to_addresses` adds `block`, `area_id` and an index to the existing, unused `addresses` table: run `php artisan migrate`, no reset.
+- Deleting an address really removes it, and deleting an account removes its saved addresses. Orders keep their own copy.
+- Refactor behind this: the checkout's address checks moved to `App\Support\DeliveryAddress` and its name/phone and address fields to `resources/views/addresses/_*_fields.blade.php`, so checkout and the account page share them.
+- Tests: `SavedAddressTest` (13 tests, pass). Full suite run in the assistant's sandbox on PHP 8.5: 324 passed, 1 skipped, 20 image tests could not run there (no GD extension; the same 20 without this change). Migration and rollback checked on PostgreSQL 16; pages checked in a headless browser. Needs `npm run build`.
+
 ## 2026-12-23 (staging fixes from the readiness review; not pushed until the owner reviews them)
 
 - **Bulk import on Railway:** import files now go to a configurable disk (`sportfit.imports.disk`, env `IMPORT_DISK`, default `local`). On Railway the web service and the queue worker are separate containers, so `.railway/railway.ts` sets `IMPORT_DISK=r2-private`: a new private R2 disk (`config/filesystems.php`) on a second bucket, `AWS_PRIVATE_BUCKET` (public access off). The worker copies a cloud file to a temp file while it reads it. Test: `ProductImportTest::test_import_files_on_a_cloud_disk_are_read_by_the_worker`.
@@ -14,6 +50,14 @@
 - **Login limit:** `TRUSTED_PROXIES` now defaults to nobody instead of `*`, so a visitor who reaches the server directly cannot fake their IP address to get past the limit. `.railway/railway.ts` sets `*`, because only Railway's edge can reach the app there.
 - **npm build packages:** `npm audit fix` (lockfile only; Vite 8.1.5 to 8.4.6 and packages it uses). `npm audit` is clean and the build passes.
 - Tests: `RequestSpoofingTest` (fails on the old code, passes now).
+
+## 2026-12-24 (support button, approved by the owner)
+
+- Round support button in the bottom corner of every page on the shop layout (right in English, left in Arabic). It opens a small menu: WhatsApp, Call us, Send a message (the contact form). Hidden on checkout, including the guest or login choice page. The login and account-access pages have their own layout and do not show it.
+- New "WhatsApp number" box in Admin > Settings (setting `shop_whatsapp`, no migration). WhatsApp shows only when that number is set, Call us only when the shop Phone holds a number. 8-digit numbers get Kuwait's 965 code.
+- On phones it sits above the tab bar, the cart total bar and the product page's purchase bar.
+- Homepage hero on phones: text and buttons moved up 32 px so the button does not touch "View categories".
+- Tests: `SupportButtonTest`. Needs `npm run build`.
 
 ## 2026-12-23 (work since 20 December committed)
 

@@ -22,8 +22,8 @@ class RegistrationTest extends TestCase
             'first_name' => 'Test',
             'last_name' => 'User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'training-day-7',
+            'password_confirmation' => 'training-day-7',
         ]);
 
         $this->assertAuthenticated();

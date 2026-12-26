@@ -16,7 +16,7 @@
                     @include('partials.hero-media', ['slide' => $slide, 'first' => $i === 0, 'index' => $i, 'total' => $slides->count()])
                     <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/20 md:bg-gradient-to-r md:from-ink/95 md:via-ink/55 md:to-ink/10"></div>
 
-                    <div class="relative h-full container-page flex items-end md:items-center pb-16 md:pb-0">
+                    <div class="relative h-full container-page flex items-end md:items-center pb-24 md:pb-0">
                         <div class="max-w-xl">
                             @if ($slide)
                                 @if ($i === 0) @include('partials.hero-text', ['banner' => $slide, 'tag' => 'h1']) @else @include('partials.hero-text', ['banner' => $slide, 'tag' => 'h2']) @endif

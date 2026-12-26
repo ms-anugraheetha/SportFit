@@ -1,4 +1,20 @@
-# Implementation status (2026-12-23)
+# Implementation status (2026-12-24)
+
+## Combined for the first staging deploy (2026-12-24, approved by the owner; deploy planned for 2026-12-25)
+- Login and account pages, guest or login choice at checkout, account security and saved addresses are combined and tested together. Not committed or pushed until the owner has run the tests and given an OK.
+- Needs the owner: `docker compose exec app php artisan migrate` (adds two columns and an index to `addresses`, no reset), `docker compose exec app npm run build`, `docker compose restart worker`, `docker compose exec app php artisan test`.
+
+## Guest or login choice at checkout (2026-12-24, approved by the owner)
+- Done: choice page between cart and checkout for guests; login and register return to checkout or save the wishlist product (see CHANGELOG).
+- Needs the owner: include in the staging deploy, `npm run build`, run the tests, check the two Arabic labels.
+
+## Password and account security (2026-12-24, plan approved by the owner)
+- Done: password rules, verification email with a reminder, bilingual queued account emails, reset fixes, other devices logged out after a password change, form limits per customer instead of per connection (see CHANGELOG).
+- Needs the owner: include in the staging deploy, `npm run build`, restart the worker, run the tests, check the Arabic labels. Real delivery needs the email provider decision.
+
+## Login and account pages redesign (2026-12-24)
+- Done: one new look for login, register, password and verify email pages (see CHANGELOG). Login look approved; the other pages wait for the owner's OK on the previews.
+- Needs the owner: include in the staging deploy, `npm run build`, run the tests, check the Arabic labels.
 
 ## Staging fixes (2026-12-23, approved by the owner; review before push)
 - Done: bulk import files on a shared private R2 disk for Railway, openspout 5.16.2 and commonmark 2.11.1 (composer audit clean), email retry backoff, nginx headers on static files, deployment guide (seed step, private bucket, client's Railway account, SMTP block). Tests run in the assistant's sandbox (PHP 8.6, SQLite): 311 passed, 1 skipped; the other 20 need the GD extension (image upload tests) that the sandbox lacks, so the owner's run is the full check.
@@ -11,6 +27,10 @@
 - Done: reset links always use `APP_URL`, forwarded headers trusted only from `TRUSTED_PROXIES`, npm packages updated. Full suite run in the assistant's sandbox (PHP 8.3 with Symfony 7.4, SQLite): 334 passed, 1 skipped. Vite build passes.
 - Needs the owner: `docker compose exec app npm install`, `npm run build`, and the test suite. After the staging deploy, check that `APP_URL` is the address the site opens on.
 - Open: the "Verified Buyer" badge trusts the email typed in the review form.
+
+## Support button (2026-12-24, approved by the owner)
+- Done: button and menu on shop pages, hidden on checkout, WhatsApp number in Settings. Full suite in the assistant's sandbox (PHP 8.3, SQLite), together with the login, guest checkout, account security and saved addresses changes: 377 passed, 1 skipped. Checked in a headless browser at 320, 390 and 1440 px, and in Arabic at 390 px.
+- Needs the owner: `npm run build`, run the tests, enter the WhatsApp number and shop phone in Admin > Settings, check the four Arabic labels.
 
 ## Subcategories (2026-12-21, plan approved by the owner)
 - Done: `categories.parent_id` (additive migration), admin categories tree and parent box, grouped product form and filter, import/export with "Main > Sub", dashboard revenue switch (main / sub / products), shop subcategory rows, nested Type filter, breadcrumbs, `CategoryTreeSeeder` with the owner's 16 subcategories, starter and demo products moved into them, stock photos for the subcategories and the 6 demo products. Tests written (see CHANGELOG); run in the assistant's sandbox (PHP 8.3, SQLite): 323 tests, 318 passed, 1 skipped, 4 failed, all 4 in the hero video tests (the copy had no `public/videos` files, and `test_hero_is_a_picture_while_video_is_switched_off` expects video off while `HERO_VIDEO` now defaults to on). Not checked in a browser; Vite build not run.
@@ -90,9 +110,13 @@
 
 ## Admin and account frontend (code written 2026-12-12, awaiting manual verification, not committed)
 - Done: admin design system and layout, permission-aware sidebar, dashboard widgets, all admin modules restyled, row-action menus, pagination view, storefront account area (profile, orders, wishlist navigation, read-only delivery address), `AdminProfileUiTest`.
-- Not built on purpose: saved-address book (locked decision; `addresses` has no Kuwait fields), revenue KPI (no agreed definition).
+- Not built on purpose: revenue KPI (no agreed definition).
 - Needs you: `docker compose exec app npm run build`, run the test suite, check at 375 / 768 / 1280 px in English and Arabic.
 - Unused Breeze `layouts/app` and `layouts/navigation` remain in the repo; nothing renders them now.
+
+## Saved addresses (built 2026-12-23, not committed)
+- Done: "My addresses" account page, address cards and "Save this address" at checkout, additive migration, `SavedAddressTest`.
+- Needs from the owner, before the staging deploy: `php artisan migrate` (no reset), `npm run build`, `php artisan test`, then review the Arabic wording.
 
 ## Mobile-first pass (code written 2026-12-12, awaiting manual verification, not committed)
 - Done: responsive shell (header, menu, tab bar, safe areas), single hero video/image and its admin fields, filter bottom sheet, product sticky bar and gallery, cart and checkout bars, admin drawer and card tables, Arabic logical-direction audit, `MobileResponsiveTest`.

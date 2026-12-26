@@ -64,19 +64,19 @@
                     </ul>
                 </section>
 
-                {{-- Delivery address (taken from the last order; no separate address book) --}}
-                @php($lastOrder = $recentOrders->first())
+                {{-- Default delivery address --}}
                 <section id="address" class="rounded-lg border border-ink/10 bg-white p-4 md:p-6" aria-labelledby="address-title">
-                    <h2 id="address-title" class="text-lg font-bold">{{ __('Delivery address') }}</h2>
-                    <p class="mt-1 text-sm text-gray-600">{{ __('We fill in checkout from your most recent order, so you only change what is different.') }}</p>
-                    @if ($lastOrder)
-                        <address class="mt-4 not-italic rounded-md bg-sand/60 p-4 text-sm leading-relaxed">
-                            @foreach ($lastOrder->address_lines as $line)
-                                <span class="block" @if ($loop->index === 1) dir="ltr" style="text-align:start" @endif>{{ $line }}</span>
-                            @endforeach
-                        </address>
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 id="address-title" class="text-lg font-bold">{{ __('Delivery address') }}</h2>
+                        @if ($defaultAddress)
+                            <a href="{{ route('addresses.index') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-dark hover:underline min-h-[2.75rem]">{{ __('My addresses') }} <x-icon name="arrow" class="w-4 h-4 rtl:rotate-180" /></a>
+                        @endif
+                    </div>
+                    @if ($defaultAddress)
+                        <div class="mt-3 rounded-md bg-sand/60 p-4"><x-saved-address :address="$defaultAddress" /></div>
                     @else
-                        <p class="mt-4 text-sm text-gray-600">{{ __('Your delivery address will appear here after your first order.') }}</p>
+                        <p class="mt-1 text-sm text-gray-600">{{ __('Save your addresses to check out faster.') }}</p>
+                        <a href="{{ route('addresses.create') }}" class="btn-outline mt-4">{{ __('Add address') }}</a>
                     @endif
                 </section>
 

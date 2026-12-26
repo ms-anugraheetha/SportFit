@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\EnquiryController as AdminEnquiryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\ReviewController;
@@ -45,11 +46,11 @@ Route::prefix('{locale}')
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 
-        Route::post('/products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:5,1')->name('reviews.store');
+        Route::post('/products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:reviews')->name('reviews.store');
 
         // Contact and callback requests
         Route::get('/contact', [EnquiryController::class, 'create'])->name('enquiries.create');
-        Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
+        Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:contact')->name('enquiries.store');
 
         // Cart works for guests and logged-in users.
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -57,16 +58,17 @@ Route::prefix('{locale}')
         Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
         Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 
-        // Checkout: guests and users
+        // Checkout: guests and users. `start` lets guests choose guest, log in or register first.
+        Route::get('/checkout/start', [CheckoutController::class, 'start'])->name('checkout.start');
         Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
         Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
 
         // Order pages: reached through the private link, or the lookup form
         Route::get('/order/{token}', [OrderController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('orders.show');
-        Route::post('/order/{token}/pay', [OrderController::class, 'pay'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:10,1')->name('orders.pay');
+        Route::post('/order/{token}/pay', [OrderController::class, 'pay'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:pay')->name('orders.pay');
         Route::get('/order/{token}/invoice', [OrderController::class, 'invoice'])->where('token', '[A-Za-z0-9]{40}')->name('orders.invoice');
         Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
-        Route::post('/track-order', [OrderController::class, 'lookup'])->middleware('throttle:10,1')->name('orders.lookup');
+        Route::post('/track-order', [OrderController::class, 'lookup'])->middleware('throttle:track-order')->name('orders.lookup');
         Route::get('/account/orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
 
         // Support pages (Delivery, Warranty...) written by the Owner
@@ -79,9 +81,20 @@ Route::prefix('{locale}')
             Route::get('/wishlist/{slug}/save', [WishlistController::class, 'save'])->name('wishlist.save');
         });
 
+        // Saved delivery addresses
+        Route::middleware('auth')->prefix('account/addresses')->name('addresses.')->group(function () {
+            Route::get('/', [AddressController::class, 'index'])->name('index');
+            Route::get('/new', [AddressController::class, 'create'])->name('create');
+            Route::post('/', [AddressController::class, 'store'])->middleware('throttle:20,1')->name('store');
+            Route::get('/{address}/edit', [AddressController::class, 'edit'])->whereNumber('address')->name('edit');
+            Route::put('/{address}', [AddressController::class, 'update'])->whereNumber('address')->name('update');
+            Route::patch('/{address}/default', [AddressController::class, 'makeDefault'])->whereNumber('address')->name('default');
+            Route::delete('/{address}', [AddressController::class, 'destroy'])->whereNumber('address')->name('destroy');
+        });
+
         Route::get('/dashboard', function () {
             return view('dashboard');
-        })->middleware(['auth', 'verified'])->name('dashboard');
+        })->middleware('auth')->name('dashboard');   // unverified customers get a reminder, never a block
 
         Route::middleware('auth')->group(function () {
             Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -1,25 +1,18 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+<x-auth-layout :title="__('Forgot your password?')">
+    <x-auth-heading>{{ __('Forgot your password?') }}</x-auth-heading>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mt-6 rounded-lg bg-green-50 px-4 py-3 text-green-800" role="status" :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <x-auth-field name="email" :label="__('Email')" type="email" :value="old('email')" autofocus autocomplete="email" dir="ltr" />
+        <button type="submit" class="btn-brand btn-auth">{{ __('Email Password Reset Link') }}</button>
     </form>
-</x-guest-layout>
+
+    <p class="mt-8 border-t border-ink/10 pt-6 text-center text-sm text-gray-600">
+        <a href="{{ route('register') }}" class="inline-flex min-h-[2.75rem] items-center font-bold text-brand-dark hover:text-brand">{{ __('Create an account') }}</a>
+        <span class="mx-2 text-ink/20" aria-hidden="true">|</span>
+        <a href="{{ route('login') }}" class="inline-flex min-h-[2.75rem] items-center font-bold text-ink hover:text-brand-dark">{{ __('Log in') }}</a>
+    </p>
+</x-auth-layout>

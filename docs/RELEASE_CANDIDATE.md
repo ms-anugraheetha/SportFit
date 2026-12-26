@@ -14,7 +14,7 @@ Legend: IMPL = implemented, AUTO = automated tests actually ran and passed, MAN 
 | Mobile-first pass, hero image/video | yes | `MobileResponsiveTest` written, NOT run | pending | |
 | Admin and account frontend | yes | `AdminProfileUiTest` written, NOT run | pending | |
 | Security headers, new throttles, banner URL fix | yes | `SecurityHeadersTest` written, NOT run | pending | |
-| Saved-address book | NONE | n/a | n/a | Locked decision: checkout pre-fills from last order |
+| Saved addresses | yes | `SavedAddressTest` passed 2026-12-23 (sandbox) | pending | Included in the first staging deploy |
 | Real gateway driver, refunds via gateway | NONE | n/a | n/a | Needs provider |
 | Redis queue/cache, storefront cache, indexes, php-fpm pool | yes | passed 2026-12-19 (sandbox) | pending | Load test on staging still to run |
 | Content-Security-Policy | NONE | n/a | n/a | Alpine needs a CSP-compatible build or `unsafe-eval`; decide before launch |

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\Input;
 use App\Support\StorefrontCache;
 use Illuminate\Database\Eloquent\Model;
 
@@ -44,5 +45,24 @@ class Setting extends Model
             'phone' => static::get('shop_phone'),
             'email' => static::get('shop_email'),
         ];
+    }
+
+    /** WhatsApp chat link for the support button, or null when no number is set. */
+    public static function whatsappUrl(): ?string
+    {
+        $digits = ltrim(preg_replace('/\D/', '', (string) static::get('shop_whatsapp')), '0');
+
+        // wa.me needs the country code: 8 digits is a Kuwait number typed without it.
+        return $digits === '' ? null : 'https://wa.me/'.(strlen($digits) === 8 ? '965'.$digits : $digits);
+    }
+
+    /** Call link for the support button. The shop phone is free text, so the first number in it is used. */
+    public static function telUrl(): ?string
+    {
+        if (! preg_match('/\+?\d[\d\s\-().]{4,}\d/', (string) static::get('shop_phone'), $match)) {
+            return null;
+        }
+
+        return 'tel:'.Input::cleanPhone($match[0]);
     }
 }

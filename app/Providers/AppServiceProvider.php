@@ -7,12 +7,15 @@ use App\Models\User;
 use App\Listeners\MergeGuestCart;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // One instance per request, so the product cards share a single wishlist lookup.
         $this->app->scoped(\App\Services\WishlistService::class);
+
+        // Leaked-password check: wait 3 seconds at most (the framework waits 30). If the service is down, the password is accepted.
+        $this->app->extend(UncompromisedVerifier::class, fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 3));
     }
 
     /**
@@ -64,11 +70,20 @@ class AppServiceProvider extends ServiceProvider
             ? 'user:'.$request->user()->getAuthIdentifier()
             : 'session:'.($request->hasSession() ? $request->session()->getId() : $request->ip());
 
-        foreach (['add-to-cart', 'checkout'] as $name) {
-            RateLimiter::for($name, fn (Request $request) => [
-                Limit::perMinute(config("sportfit.rate_limits.{$name}.per_shopper"))->by("{$name}:".$shopper($request)),
-                Limit::perMinute(config("sportfit.rate_limits.{$name}.per_ip"))->by("{$name}:ip:".$request->ip()),
-            ]);
+        foreach (array_keys(config('sportfit.rate_limits')) as $name) {
+            RateLimiter::for($name, function (Request $request) use ($name, $shopper) {
+                $limits = [
+                    Limit::perMinute(config("sportfit.rate_limits.{$name}.per_shopper"))->by("{$name}:".$shopper($request)),
+                    Limit::perMinute(config("sportfit.rate_limits.{$name}.per_ip"))->by("{$name}:ip:".$request->ip()),
+                ];
+
+                // Order lookup: also counted per order, so nobody can guess the email of one order from many browsers.
+                if ($name === 'track-order' && is_string($number = $request->input('order_number'))) {
+                    $limits[] = Limit::perMinute(10)->by('track-order:number:'.strtoupper(trim($number)));
+                }
+
+                return $limits;
+            });
         }
     }
 }

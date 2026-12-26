@@ -15,7 +15,8 @@
         </div>
         <div>
             <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1" autocomplete="new-password" />
+            <x-text-input id="update_password_password" name="password" type="password" class="mt-1" autocomplete="new-password" aria-describedby="update_password_hint" />
+            <p id="update_password_hint" class="mt-2 text-sm text-gray-600">{{ \App\Support\PasswordRules::hint(auth()->user()) }}</p>
             <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
         </div>
         <div>

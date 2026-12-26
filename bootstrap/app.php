@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['role' => EnsureUserHasRole::class]);
 
+        // Changing or resetting a password logs out every other device.
+        $middleware->authenticateSessions();
+
         // Language must be set before auth redirects build login URLs.
         $middleware->web(append: [SetLocale::class]);
         // Global, so it also covers redirects issued by auth before the web group's own middleware runs.

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
@@ -48,8 +49,9 @@ class CreateOwner extends Command
         }
 
         $password = (string) $this->secret('Password');
-        if (mb_strlen($password) < 12) {
-            $this->error('The password must be at least 12 characters.');
+        $passwordCheck = Validator::make(['password' => $password], ['password' => ['required', PasswordRules::staff()]], PasswordRules::messages());
+        if ($passwordCheck->fails()) {
+            $this->error($passwordCheck->errors()->first('password'));
 
             return self::FAILURE;
         }

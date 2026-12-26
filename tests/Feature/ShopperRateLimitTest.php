@@ -9,7 +9,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\Feature\Admin\AdminTestCase;
 
 /**
- * Add-to-cart and checkout limits count per shopper, not per IP: Kuwaiti mobile networks put many customers
+ * Limits on the cart, checkout and every public form count per shopper, not per IP: Kuwaiti mobile networks put many customers
  * behind one IP. All test requests share one IP (127.0.0.1), which is exactly the shared-network case.
  */
 class ShopperRateLimitTest extends AdminTestCase
@@ -77,5 +77,51 @@ class ShopperRateLimitTest extends AdminTestCase
         $this->asGuest($first)->post('/en/checkout', [])->assertStatus(429);
 
         $this->asGuest(Str::random(40))->post('/en/checkout', [])->assertStatus(302);
+    }
+
+    /** Every public form, with what one shopper may send per minute. An empty form still counts. */
+    private const FORMS = [
+        '/en/register' => 10, '/en/forgot-password' => 6, '/en/reset-password' => 10,
+        '/en/track-order' => 10, '/en/contact' => 5,
+    ];
+
+    public function test_each_form_has_its_own_limit_per_shopper(): void
+    {
+        $first = Str::random(40);
+        foreach (self::FORMS as $form => $limit) {
+            // Using up the earlier forms does not touch this one.
+            for ($i = 0; $i < $limit; $i++) {
+                $this->asGuest($first)->post($form, [])->assertStatus(302);
+            }
+            $this->asGuest($first)->post($form, [])->assertStatus(429);
+
+            // Another customer on the same mobile network carries on.
+            $this->asGuest(Str::random(40))->post($form, [])->assertStatus(302);
+        }
+    }
+
+    public function test_each_form_still_has_a_ceiling_per_ip(): void
+    {
+        foreach (['register', 'password-email', 'password-reset', 'track-order', 'contact'] as $name) {
+            config(["sportfit.rate_limits.{$name}.per_ip" => 4]);
+        }
+        foreach (array_keys(self::FORMS) as $form) {
+            for ($i = 0; $i < 4; $i++) {
+                $this->asGuest(Str::random(40))->post($form, [])->assertStatus(302);
+            }
+            $this->asGuest(Str::random(40))->post($form, [])->assertStatus(429);
+        }
+    }
+
+    public function test_guessing_the_email_of_one_order_is_limited_across_browsers(): void
+    {
+        $guess = fn (string $number) => $this->asGuest(Str::random(40))
+            ->post('/en/track-order', ['order_number' => $number, 'email' => Str::random(8).'@example.com']);
+
+        for ($i = 0; $i < 10; $i++) {
+            $guess('SF-1001')->assertStatus(302);
+        }
+        $guess(' sf-1001 ')->assertStatus(429);
+        $guess('SF-1002')->assertStatus(302);
     }
 }

@@ -3,6 +3,7 @@
     $items = [
         ['overview', __('Overview'), route('profile.edit'), 'user'],
         ['orders', __('My orders'), route('orders.index'), 'box'],
+        ['addresses', __('My addresses'), route('addresses.index'), 'pin'],
         ['wishlist', __('My wishlist'), route('wishlist.index'), 'heart'],
     ];
 @endphp

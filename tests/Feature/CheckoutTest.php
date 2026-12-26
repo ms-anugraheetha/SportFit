@@ -61,6 +61,68 @@ class CheckoutTest extends AdminTestCase
         $this->get('/en/checkout')->assertRedirect('/en/cart');
     }
 
+    public function test_login_page_sends_guests_with_a_cart_to_checkout(): void
+    {
+        $this->cartWith();
+        $checkout = route('checkout.create', ['locale' => 'en']);
+
+        $this->withCookie(CartService::COOKIE, self::TOKEN)->get('/en/login')
+            ->assertSee('href="'.$checkout.'" class="btn-outline', false);
+        $this->withCookie(CartService::COOKIE, self::TOKEN)->get($checkout)->assertOk();
+    }
+
+    public function test_guests_choose_how_to_check_out_in_both_languages(): void
+    {
+        $this->cartWith();
+        $this->withCookie(CartService::COOKIE, self::TOKEN);
+
+        foreach (['en' => 'Continue as guest', 'ar' => 'المتابعة كضيف'] as $locale => $guest) {
+            $start = route('checkout.start', ['locale' => $locale]);
+            $this->get("/{$locale}/cart")->assertSee('href="'.$start.'"', false);
+            $this->get($start)->assertOk()
+                ->assertSee($guest)
+                ->assertSee('href="'.route('checkout.create', ['locale' => $locale]).'"', false)
+                ->assertSee('then=login', false)
+                ->assertSee('then=register', false);
+        }
+    }
+
+    public function test_logging_in_from_checkout_returns_there_with_the_cart(): void
+    {
+        $variant = $this->cartWith();
+        $user = User::factory()->create();
+        $this->withCookie(CartService::COOKIE, self::TOKEN);
+
+        $this->get('/en/checkout/start?then=login')->assertRedirect('/en/login');
+        $this->post('/en/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect('/en/checkout');
+        $this->get('/en/checkout')->assertOk()->assertSee($variant->product->name);
+    }
+
+    public function test_registering_from_checkout_returns_there_with_the_cart(): void
+    {
+        $variant = $this->cartWith();
+        $this->withCookie(CartService::COOKIE, self::TOKEN);
+
+        $this->get('/en/checkout/start?then=register')->assertRedirect('/en/register');
+        $this->post('/en/register', [
+            'first_name' => 'Sara', 'last_name' => 'Ali', 'email' => 'sara@example.com',
+            'password' => 'password1', 'password_confirmation' => 'password1',
+        ])->assertRedirect('/en/checkout');
+        $this->get('/en/checkout')->assertOk()->assertSee($variant->product->name);
+    }
+
+    public function test_the_checkout_choice_is_skipped_when_logged_in_or_the_cart_is_empty(): void
+    {
+        $this->get('/en/checkout/start')->assertRedirect('/en/checkout');
+
+        $user = User::factory()->create();
+        $variant = $this->variant($this->product('Rack'), ['stock_quantity' => 5, 'sku' => 'RACK-1']);
+        Cart::create(['user_id' => $user->id])->items()->create(['product_variant_id' => $variant->id, 'quantity' => 1]);
+
+        $this->actingAs($user)->get('/en/checkout/start')->assertRedirect('/en/checkout');
+        $this->actingAs($user)->get('/en/cart')->assertDontSee('/en/checkout/start');
+    }
+
     public function test_guest_checkout_creates_order_reserves_stock_and_clears_cart(): void
     {
         Mail::fake();

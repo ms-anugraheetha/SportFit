@@ -13,7 +13,7 @@ class CreateOwnerCommandTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PASSWORD = 'correct-horse-battery';
+    private const PASSWORD = 'correct-horse-battery-9';
 
     public function test_creates_an_owner_with_a_hashed_password(): void
     {

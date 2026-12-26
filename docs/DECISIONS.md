@@ -56,8 +56,9 @@
 - Kuwait's six governorates and main areas are seeded as a draft list; the business verifies it and sets each area's fee (all start at 0.000).
 - New-order staff email goes to an Owner-editable setting; if empty, the Owner's login email.
 - No free-delivery threshold and no minimum order: the fee is always set by area.
-- Logged-in customers get their checkout form pre-filled from their last order instead of a saved-addresses feature.
+- Saved addresses (approved 2026-12-23, replaces "pre-fill from the last order instead of a saved-addresses feature"): logged-in customers keep up to 10 addresses (`sportfit.max_saved_addresses`) with an optional label and one default, and pick one at checkout or type a new one and tick "Save this address". With nothing saved, checkout is still pre-filled from the last order. Guest checkout is unchanged. Orders keep their own copy of the address. An address in a disabled area stays saved, but the customer must choose an active area.
 - Guests find orders by private link, or by order number + email.
+- Guests pressing Checkout first choose guest, log in or create an account (approved 2026-12-24). Guest checkout stays allowed; logged-in customers skip the choice.
 
 ## Step 5 (orders admin, reviews, enquiries, invoices), approved 2026-12-12
 - Tracking number is free text (no courier integration).
@@ -83,6 +84,10 @@
 - Filters become a bottom sheet on phones; admin lists become labelled cards on phones. Desktop layouts are unchanged in behaviour.
 - Storefront views must use logical direction classes (ms/me/ps/pe/start/end); a test enforces this.
 
+## Support button (approved by the owner 2026-12-24)
+- A round button on the shop pages opens a menu with WhatsApp, call and the contact form. It is not shown on checkout.
+- The WhatsApp option is only a link that opens a chat. WhatsApp notifications are still a future enhancement.
+
 ## Dashboard (2026-12-13, applied by the architect; NEEDS OWNER APPROVAL)
 - Revenue ("sales") = order totals including delivery, for Confirmed, Processing, Shipped and Delivered orders, counted on the day the order was placed in the shop's timezone (Asia/Kuwait). Cancelled and Pending Payment orders are excluded. COD orders count when placed, not when cash arrives; "money received" (paid payments, excluding cancelled orders) is shown separately.
 - Refunds are manual and not recorded, so they are not subtracted. An order refunded but not cancelled still counts.
@@ -93,3 +98,9 @@
 - Admin stays English-only (locked decision), so the dashboard is English only; Arabic/RTL for the admin would need your approval to reverse that decision.
 - Not provided because the data does not exist: inventory valuation (no cost price), refunds, a full audit trail (the `audit_logs` table exists but nothing writes to it).
 - Dashboard charts (2026-12-13, same approval needed): grouping the revenue/orders trend by day, week or month is a view choice only and never changes revenue rules. Weekly buckets start on `WEEK_STARTS_ON` (Sunday by default); partial first/last weeks and months are shown as they are, not prorated. No chart library is used.
+
+## Account security (approved by the owner 2026-12-24)
+- Passwords: customers 8+ characters, staff 12+, with a letter and a number, and not in known data leaks (Have I Been Pwned).
+- Unverified customers can use everything and only see a reminder to verify their email.
+- Reset pages never reveal whether an account exists. Changing or resetting a password logs out other devices.
+- Public forms: each has its own limit per customer, with a higher ceiling per IP address against bots.

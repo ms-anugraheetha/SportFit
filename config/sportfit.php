@@ -55,12 +55,27 @@ return [
 
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Kuwait'),
 
+    // How many delivery addresses one customer can save in their account.
+    'max_saved_addresses' => 10,
+
     // Requests per minute. Counted per shopper (logged-in customer, else browser session) so customers sharing a
     // mobile network's IP never block each other; the per-IP ceiling only stops bots that drop their cookies.
     'rate_limits' => [
         'add-to-cart' => ['per_shopper' => 60, 'per_ip' => 600],
         'checkout' => ['per_shopper' => 10, 'per_ip' => 100],
+        'register' => ['per_shopper' => 10, 'per_ip' => 60],
+        'password-email' => ['per_shopper' => 6, 'per_ip' => 60],   // and one email a minute per account (config/auth.php)
+        'password-reset' => ['per_shopper' => 10, 'per_ip' => 60],
+        'verify-link' => ['per_shopper' => 6, 'per_ip' => 60],
+        'verify-resend' => ['per_shopper' => 6, 'per_ip' => 60],
+        'track-order' => ['per_shopper' => 10, 'per_ip' => 60],     // and 10 a minute per order number
+        'pay' => ['per_shopper' => 10, 'per_ip' => 100],
+        'contact' => ['per_shopper' => 5, 'per_ip' => 20],
+        'reviews' => ['per_shopper' => 5, 'per_ip' => 20],
     ],
+
+    // Refuse passwords known from data leaks (Have I Been Pwned; only the first 5 characters of the password's hash are sent).
+    'password_leak_check' => filter_var(env('PASSWORD_LEAK_CHECK', true), FILTER_VALIDATE_BOOL),
 
     // Search engines may list the site. Staging sets SEARCH_INDEXING=false, which adds
     // "X-Robots-Tag: noindex, nofollow" to every response so a staging copy is never indexed.
