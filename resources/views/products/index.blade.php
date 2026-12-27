@@ -2,7 +2,8 @@
     $title = $activeCategory ? $activeCategory->localized('name') : (request('search') ? __('Search results') : __('All products'));
     $priceActive = filled(request('min_price')) || filled(request('max_price'));
     $stockActive = request('availability') === 'in_stock';
-    $filtersActive = $activeCategory || $priceActive || $stockActive;
+    $brandActive = $activeBrands !== [];
+    $filtersActive = $activeCategory || $brandActive || $priceActive || $stockActive;
     $parentCategory = $activeCategory?->isSubcategory() ? $activeCategory->parent : null;
     // Type links go straight to the category, keeping the other filters (no Apply button).
     $typeUrl = fn (?string $slug) => route('products.index', array_filter(array_merge(request()->except(['category', 'page']), ['category' => $slug]), fn ($v) => filled($v)));
@@ -44,7 +45,7 @@
             @if ($activeCategory)<input type="hidden" name="category" value="{{ $activeCategory->slug }}">@endif
 
             <button type="button" x-ref="filterBtn" @click="sheet = true" class="md:hidden inline-flex items-center gap-2 min-h-[2.75rem] rounded-full px-4 text-sm font-semibold {{ $filtersActive ? 'bg-ink text-white' : 'bg-sand' }}" aria-haspopup="dialog">
-                <x-icon name="filter" class="w-4 h-4" />{{ __('Filters') }}@if ($filtersActive) <span class="bg-brand text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">{{ (int) (bool) $activeCategory + (int) $priceActive + (int) $stockActive }}</span>@endif
+                <x-icon name="filter" class="w-4 h-4" />{{ __('Filters') }}@if ($filtersActive) <span class="bg-brand text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">{{ (int) (bool) $activeCategory + (int) $brandActive + (int) $priceActive + (int) $stockActive }}</span>@endif
             </button>
 
             <div x-show="sheet" x-cloak class="fixed inset-0 z-40 bg-black/50 md:hidden" @click="closeSheet()"></div>
@@ -76,6 +77,23 @@
                         @endforeach
                     </div>
                 </div>
+
+                {{-- Brand: shown once a visible product has one --}}
+                @if ($brands->isNotEmpty())
+                    <div class="relative">
+                        <button type="button" @click="open = open === 'brand' ? null : 'brand'" :aria-expanded="open === 'brand'"
+                                class="hidden md:inline-flex items-center min-h-[2.75rem] rounded-full px-4 text-sm font-semibold {{ $brandActive ? 'bg-ink text-white' : 'bg-sand' }}">{{ __('Brand') }}@if ($brandActive) ({{ count($activeBrands) }})@endif ▾</button>
+                        <h3 class="md:hidden text-sm font-bold uppercase tracking-wide mb-2">{{ __('Brand') }}</h3>
+                        <div x-show="desktop ? open === 'brand' : true" x-cloak class="md:absolute md:start-0 md:z-20 md:mt-2 md:w-64 md:rounded-lg md:bg-white md:shadow-lg md:border md:p-3 space-y-3 text-sm">
+                            <div class="md:max-h-[50vh] md:overflow-y-auto">
+                                @foreach ($brands as $brand)
+                                    <label class="flex items-center gap-3 min-h-[2.75rem]"><input type="checkbox" name="brand[]" value="{{ $brand->slug }}" @checked(in_array($brand->slug, $activeBrands, true)) class="rounded text-brand focus:ring-brand"> {{ $brand->localized('name') }}</label>
+                                @endforeach
+                            </div>
+                            <button class="btn-brand w-full hidden md:inline-flex">{{ __('Apply') }}</button>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Price (KWD) --}}
                 <div class="relative">
@@ -115,12 +133,13 @@
 
             <div class="ms-auto flex items-center gap-2 text-sm">
                 <label for="sort" class="text-gray-500 hidden sm:block">{{ __('Sort by') }}</label>
-                <select id="sort" name="sort" @change="$el.form.submit()" aria-label="{{ __('Sort by') }}" class="rounded-full border-0 bg-sand py-2 ps-4 pe-8 text-sm font-semibold focus:ring-brand max-w-[11rem] sm:max-w-none">
+                <select id="sort" name="sort" @change="$el.form.requestSubmit ? $el.form.requestSubmit() : $el.form.submit()" aria-label="{{ __('Sort by') }}" class="rounded-full border-0 bg-sand py-2 ps-4 pe-8 text-sm font-semibold focus:ring-brand max-w-[11rem] sm:max-w-none">
                     <option value="newest" @selected($sort === 'newest')>{{ __('Newest') }}</option>
                     <option value="price_asc" @selected($sort === 'price_asc')>{{ __('Price: Low to High') }}</option>
                     <option value="price_desc" @selected($sort === 'price_desc')>{{ __('Price: High to Low') }}</option>
                     <option value="name_asc" @selected($sort === 'name_asc')>{{ __('Name: A-Z') }}</option>
                     <option value="name_desc" @selected($sort === 'name_desc')>{{ __('Name: Z-A') }}</option>
+                    @if ($brands->isNotEmpty())<option value="brand_asc" @selected($sort === 'brand_asc')>{{ __('Brand: A-Z') }}</option>@endif
                 </select>
                 <noscript><button class="btn-brand">{{ __('Apply') }}</button></noscript>
             </div>
@@ -131,19 +150,7 @@
         </div>
 
         @if ($products->total() > 0)
-            <div class="mt-10 text-center" x-data="{ next: @js($products->nextPageUrl()), shown: {{ (int) $products->lastItem() }}, loading: false, failed: false,
-                async more() {
-                    if (this.loading || ! this.next) return;
-                    this.loading = true; this.failed = false;
-                    try {
-                        const r = await fetch(this.next, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } });
-                        if (! r.ok) throw new Error('bad response');
-                        const d = await r.json();
-                        document.getElementById('product-grid').insertAdjacentHTML('beforeend', d.html);
-                        this.next = d.next; this.shown = d.shown;
-                    } catch (e) { this.failed = true; }
-                    this.loading = false;
-                } }">
+            <div class="mt-10 text-center" x-data="showMore(@js($products->nextPageUrl()), {{ (int) $products->lastItem() }})">
                 <p class="text-sm text-gray-500" aria-live="polite">{{ __('Showing') }} <span x-text="shown">{{ (int) $products->lastItem() }}</span> {{ __('of') }} {{ $products->total() }}</p>
                 @if ($products->hasMorePages())
                     <a x-show="next" :href="next" @click.prevent="more()" class="btn-outline mt-4" :class="loading && 'opacity-60'">

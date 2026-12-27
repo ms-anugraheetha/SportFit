@@ -269,6 +269,7 @@ Alpine.data('gallery', (images) => ({
     images,
     index: 0,
     touchX: null,
+    init() { this.$watch('index', () => this.$nextTick(() => markPhotos(this.$root))); },
     get main() { return this.images[this.index] ?? null; },
     go(i) { if (this.images.length) this.index = (i + this.images.length) % this.images.length; },
     start(e) { this.touchX = e.changedTouches[0].clientX; },
@@ -473,4 +474,128 @@ document.addEventListener('submit', async (event) => {
     }
 });
 
+/**
+ * Loading placeholders ("skeletons"). They appear only after a short wait, so quick pages never flicker.
+ */
+const SKELETON_WAIT = 150;
+
+/** Product photos: pulse behind each photo that is still downloading. The box needs `data-photo`. */
+const markPhotos = (root = document) => {
+    root.querySelectorAll('[data-photo] img').forEach((img) => img.closest('[data-photo]').classList.toggle('photo-loading', !img.complete));
+};
+['load', 'error'].forEach((type) => document.addEventListener(type, (event) => {
+    if (event.target instanceof HTMLImageElement) event.target.closest('[data-photo]')?.classList.remove('photo-loading');
+}, true));
+
+/** "Show more" on the product list: adds the next page of cards, with placeholder cards while it waits. */
+Alpine.data('showMore', (next, shown) => ({
+    next,
+    shown,
+    loading: false,
+    failed: false,
+    async more() {
+        if (this.loading || ! this.next) return;
+        this.loading = true;
+        this.failed = false;
+        const grid = document.getElementById('product-grid');
+        const timer = setTimeout(() => {
+            const cards = document.getElementById('skeleton-cards');
+            if (cards) grid.append(cards.content.cloneNode(true));
+        }, SKELETON_WAIT);
+        try {
+            const response = await fetch(this.next, { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
+            if (! response.ok) throw new Error('bad response');
+            const data = await response.json();
+            grid.insertAdjacentHTML('beforeend', data.html);
+            this.next = data.next;
+            this.shown = data.shown;
+        } catch (e) {
+            this.failed = true;
+        }
+        clearTimeout(timer);
+        grid.querySelectorAll('[data-skeleton-card]').forEach((card) => card.remove());
+        markPhotos(grid);
+        this.loading = false;
+    },
+}));
+
+/**
+ * Moving to the homepage, the shop or a product page: a page-shaped placeholder covers the content below
+ * the header until the browser shows the new page. The shapes are templates in partials/page-skeletons.
+ */
+const pageSkeleton = {
+    timer: null,
+    el: null,
+    header: null,
+
+    /** Which placeholder fits this address, or null for every other page. */
+    kind(url) {
+        const path = url.pathname.replace(/\/+$/, '');
+        if (/^\/(en|ar)$/.test(path)) return 'home';
+        if (/^\/(en|ar)\/products$/.test(path)) return 'list';
+        if (/^\/(en|ar)\/products\/[^/]+$/.test(path)) return 'product';
+        return null;
+    },
+
+    start(url) {
+        this.stop();
+        const template = url.origin === window.location.origin && document.getElementById(`skeleton-${this.kind(url)}`);
+        if (template) this.timer = setTimeout(() => this.show(template), SKELETON_WAIT);
+    },
+
+    show(template) {
+        window.dispatchEvent(new CustomEvent('page-loading'));   // closes the phone menu and search box
+        // The header scrolls away with the page: bring it back, as it will be on the next page.
+        const header = this.header = document.getElementById('site-header');
+        const top = header ? header.offsetHeight : 0;
+        if (header) {
+            header.parentElement.style.minHeight = `${top}px`;   // keeps the scroll position if the visit is stopped
+            Object.assign(header.style, { position: 'fixed', left: 0, right: 0 });
+        }
+        const tabs = document.querySelector('[data-tab-bar]');
+        this.el = document.createElement('div');
+        this.el.dataset.pageSkeleton = '';
+        // Between the header and the tab bar, above purchase bars and the support button (z-index 40).
+        Object.assign(this.el.style, {
+            position: 'fixed', left: 0, right: 0, top: `${top}px`, bottom: `${tabs ? tabs.offsetHeight : 0}px`,
+            zIndex: 45, overflow: 'hidden', background: '#fff',
+        });
+        this.el.append(template.content.cloneNode(true));
+        document.body.append(this.el);
+        // If the visit is stopped or fails, the page underneath comes back.
+        this.timer = setTimeout(() => this.stop(), 15000);
+    },
+
+    stop() {
+        clearTimeout(this.timer);
+        this.el?.remove();
+        this.el = null;
+        if (this.header) {
+            this.header.parentElement.style.minHeight = '';
+            Object.assign(this.header.style, { position: '', left: '', right: '' });
+            this.header = null;
+        }
+    },
+};
+
+document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (! link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const url = new URL(link.href, window.location.href);
+    const samePage = url.pathname === window.location.pathname && url.search === window.location.search;
+    if (samePage && url.hash) return;   // a jump within this page, such as "Reviews"
+    pageSkeleton.start(url);
+});
+
+// Filters, sorting and search are GET forms.
+document.addEventListener('submit', (event) => {
+    if (event.defaultPrevented || event.target.method !== 'get') return;
+    pageSkeleton.start(new URL(event.target.action, window.location.href));
+});
+
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') pageSkeleton.stop(); });
+window.addEventListener('pageshow', () => pageSkeleton.stop());   // also when coming back with the Back button
+
 Alpine.start();
+markPhotos();

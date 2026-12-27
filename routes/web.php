@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AttributeController as AdminAttributeController;
+use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ImageController as AdminImageController;
@@ -118,6 +119,7 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\M
         // Catalogue: Owner and Product Manager
         Route::middleware('can:manage-catalogue')->group(function () {
             Route::resource('categories', AdminCategoryController::class)->except('show');
+            Route::resource('brands', AdminBrandController::class)->except('show');
             Route::resource('attributes', AdminAttributeController::class)->except('show');
             // Fixed paths first, so they are not read as a product id.
             Route::get('products/export.{format}', [AdminProductImportController::class, 'export'])->whereIn('format', ['csv', 'xlsx'])->name('products.export');

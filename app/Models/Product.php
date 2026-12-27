@@ -14,7 +14,7 @@ class Product extends Model
     use HasFactory, SoftDeletes, HasLocalizedAttributes;
 
     protected $fillable = [
-        'category_id', 'name', 'name_ar', 'slug', 'short_description', 'short_description_ar',
+        'category_id', 'brand_id', 'name', 'name_ar', 'slug', 'short_description', 'short_description_ar',
         'description', 'description_ar', 'dispatch_time', 'image_alt', 'is_available',
         'is_hidden', 'featured', 'best_seller', 'new_arrival', 'meta_title', 'meta_description',
     ];
@@ -34,6 +34,11 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
     }
 
     public function variants(): HasMany

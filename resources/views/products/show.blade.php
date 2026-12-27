@@ -16,6 +16,7 @@
     $crumbCategory = $product->category;
     $crumbParent = $crumbCategory?->parent;
     $reviewSent = session('review_sent');
+    $quotesEnabled = \App\Models\Setting::quotesEnabled();
 
     // SEO fields are English; Arabic pages use the Arabic name and short description.
     $english = app()->getLocale() === 'en';
@@ -46,7 +47,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mt-2 md:mt-4">
             {{-- Gallery --}}
             <div x-data="gallery(@js($gallery))" class="min-w-0 lg:col-span-7">
-                <div class="group relative aspect-square bg-sand flex items-center justify-center text-gray-400 overflow-hidden -mx-4 sm:mx-0 sm:rounded-2xl touch-pan-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                <div data-photo class="group relative aspect-square bg-sand flex items-center justify-center text-gray-400 overflow-hidden -mx-4 sm:mx-0 sm:rounded-2xl touch-pan-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                      @touchstart.passive="start($event)" @touchend.passive="end($event)"
                      @keydown.left.prevent="go(index + (document.documentElement.dir === 'rtl' ? 1 : -1))" @keydown.right.prevent="go(index + (document.documentElement.dir === 'rtl' ? -1 : 1))" tabindex="0" role="group" aria-roledescription="carousel" aria-label="{{ __('Product photos') }}">
                     <template x-if="main"><img :src="main" alt="{{ $name }}" class="w-full h-full object-cover" fetchpriority="high" decoding="async"></template>
@@ -169,9 +170,9 @@
                     <li class="flex gap-3 p-4">
                         <x-icon name="chat" class="w-5 h-5 shrink-0 text-brand mt-0.5" />
                         <div>
-                            <p class="font-semibold">{{ __('Buying for a gym or need advice?') }}</p>
+                            <p class="font-semibold">{{ $quotesEnabled ? __('Buying for a gym or need advice?') : __('Need advice before you buy?') }}</p>
                             <p class="flex flex-wrap gap-x-4">
-                                <a href="{{ route('enquiries.create', ['type' => 'quote', 'product' => $product->slug]) }}" class="inline-flex items-center min-h-[2.75rem] font-semibold underline underline-offset-4 hover:text-brand">{{ __('Get a quote') }}</a>
+                                @if ($quotesEnabled)<a href="{{ route('enquiries.create', ['type' => 'quote', 'product' => $product->slug]) }}" class="inline-flex items-center min-h-[2.75rem] font-semibold underline underline-offset-4 hover:text-brand">{{ __('Get a quote') }}</a>@endif
                                 <a href="{{ route('enquiries.create', ['type' => 'callback', 'product' => $product->slug]) }}" class="inline-flex items-center min-h-[2.75rem] font-semibold underline underline-offset-4 hover:text-brand">{{ __('Request a callback') }}</a>
                             </p>
                         </div>

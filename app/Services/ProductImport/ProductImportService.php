@@ -3,6 +3,7 @@
 namespace App\Services\ProductImport;
 
 use App\Jobs\RunProductImport;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
@@ -434,6 +435,7 @@ class ProductImportService
             $sheets['Categories'] = array_merge([['Category name', 'Slug', 'Use in the category column']], Category::tree()
                 ->flatMap(fn ($c) => collect([$c])->merge($c->children->each->setRelation('parent', $c)))
                 ->map(fn ($c) => [$c->name, $c->slug, $c->full_name])->all());
+            $sheets['Brands'] = array_merge([['Brand', 'Arabic name']], Brand::orderBy('name')->get()->map(fn ($b) => [$b->name, (string) $b->name_ar])->all());
             $sheets['Attributes'] = array_merge([['Attribute', 'Existing values']], ProductAttribute::with('values')->orderBy('name')->get()->map(fn ($a) => [$a->name, $a->values->pluck('value')->join(', ')])->all());
         }
 
@@ -448,13 +450,13 @@ class ProductImportService
 
         ProductVariant::query()
             ->whereHas('product')
-            ->with(['product.category.parent', 'attributeValues.attribute'])
+            ->with(['product.category.parent', 'product.brand', 'attributeValues.attribute'])
             ->orderBy('product_id')->orderBy('id')
             ->chunk(500, function ($variants) use (&$rows, $yesNo) {
                 foreach ($variants as $variant) {
                     $p = $variant->product;
                     $rows[] = [
-                        (string) $variant->sku, (string) $p->name, (string) $p->name_ar, (string) $p->slug, (string) $p->category?->full_name,
+                        (string) $variant->sku, (string) $p->name, (string) $p->name_ar, (string) $p->slug, (string) $p->category?->full_name, (string) $p->brand?->name,
                         (string) $p->short_description, (string) $p->short_description_ar, (string) $p->description, (string) $p->description_ar,
                         Money::toInput($variant->price_minor), (string) $variant->stock_quantity, (string) $variant->low_stock_threshold,
                         $variant->attributeValues->sortBy('product_attribute_id')->map(fn ($v) => $v->attribute?->name.': '.$v->value)->join(' | '),

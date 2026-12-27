@@ -10,6 +10,19 @@
             <label class="adm-label" for="max_product_images">Maximum images per product</label>
             <input id="max_product_images" name="max_product_images" type="number" min="1" max="30" value="{{ old('max_product_images', $maxImages) }}" class="mt-1 w-24 adm-input">
         </div>
+        <h2 class="font-semibold pt-2">Free delivery</h2>
+        <div><label class="adm-label" for="free_delivery_from">Free delivery from (KWD)</label>
+            <input id="free_delivery_from" name="free_delivery_from" type="text" inputmode="decimal" value="{{ old('free_delivery_from', $freeDeliveryFrom ? \App\Support\Money::toInput($freeDeliveryFrom) : '') }}" class="mt-1 w-40 adm-input" aria-describedby="free_delivery_from_help">
+            <p id="free_delivery_from_help" class="adm-help">When the products total reaches this amount, delivery is free in every area. Below it, the area fee applies. Leave empty to turn free delivery off.</p></div>
+        <h2 class="font-semibold pt-2">Quote requests</h2>
+        <div>
+            <label class="inline-flex items-center gap-2 text-sm">
+                <input type="hidden" name="quotes_enabled" value="0">
+                <input type="checkbox" name="quotes_enabled" value="1" @checked(old('quotes_enabled', $quotesEnabled)) class="adm-check">
+                Offer quotes for gyms and businesses
+            </label>
+            <p class="adm-help">Off hides "Get a quote", the Commercial links and the commercial panel on the homepage. The contact form and callbacks stay.</p>
+        </div>
         <h2 class="font-semibold pt-2">Shop details (printed on invoices)</h2>
         <div><label class="adm-label" for="shop_name">Legal / shop name</label>
             <input id="shop_name" name="shop_name" value="{{ old('shop_name', $shop['name']) }}" class="mt-1 w-full adm-input"></div>

@@ -57,7 +57,12 @@
                             title="{{ __('Please fix the items marked above first.') }}">{{ __('Checkout') }}</button>
                 @endif
             </div>
-            <p class="mt-2 text-sm text-gray-500">{{ __('Delivery fees are added at checkout.') }}</p>
+            @if ($freeDelivery)
+                <p class="mt-2 text-sm font-semibold text-green-700">{{ __('Your order has free delivery.') }}</p>
+            @else
+                @if ($missingForFreeDelivery)<p class="mt-2 text-sm font-semibold">{{ __('Add :amount more for free delivery.', ['amount' => \App\Support\Money::format($missingForFreeDelivery)]) }}</p>@endif
+                <p class="mt-2 text-sm text-gray-500">{{ __('Delivery fees are added at checkout.') }}</p>
+            @endif
         @endif
     </div>
 </x-store-layout>

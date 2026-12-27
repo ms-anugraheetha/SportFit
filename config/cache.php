@@ -135,6 +135,7 @@ return [
     // collection. Everything else is plain data. Keep this list to our own models, never vendor classes.
     'serializable_classes' => [
         Illuminate\Database\Eloquent\Collection::class,
+        App\Models\Brand::class,
         App\Models\Category::class,
         App\Models\HeroBanner::class,
         App\Models\Page::class,

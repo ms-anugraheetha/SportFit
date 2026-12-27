@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
@@ -56,7 +57,7 @@ class ProductController extends Controller
     /** Read-only overview: details, variations with stock, images and status. */
     public function show(Product $product): View
     {
-        $product->load(['category.parent', 'variants.attributeValues.attribute', 'images', 'specs']);
+        $product->load(['category.parent', 'brand', 'variants.attributeValues.attribute', 'images', 'specs']);
 
         return view('admin.products.show', compact('product'));
     }
@@ -128,6 +129,7 @@ class ProductController extends Controller
         return view('admin.products.create', [
             'product' => new Product(['is_available' => true]),
             'categories' => Category::tree(),
+            'brands' => Brand::orderBy('name')->get(),
             'specNames' => $this->specNames(),
             'attributes' => $this->attributes(),
         ]);
@@ -161,6 +163,7 @@ class ProductController extends Controller
         return view('admin.products.edit', [
             'product' => $product,
             'categories' => Category::tree(),
+            'brands' => Brand::orderBy('name')->get(),
             'specNames' => $this->specNames(),
             'attributes' => $this->attributes(),
             'maxImages' => (int) Setting::get('max_product_images', config('sportfit.images.max_per_product')),
@@ -274,6 +277,7 @@ class ProductController extends Controller
     {
         $data = $request->validate([
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
+            'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')],
             'name' => ['required', 'string', 'max:255'],
             'name_ar' => ['nullable', 'string', 'max:255'],
             'slug' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('products', 'slug')->ignore($product?->id)],

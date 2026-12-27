@@ -36,7 +36,7 @@
                     <div class="mt-auto hidden max-w-lg lg:block">
                         <div class="h-1 w-14 bg-brand"></div>
                         <p class="heading-display mt-6 text-4xl leading-tight xl:text-5xl xl:leading-tight">{{ __('Premium fitness equipment') }}</p>
-                        <p class="mt-4 text-lg text-gray-200">{{ __('Premium equipment for your home gym or your commercial facility.') }}</p>
+                        <p class="mt-4 text-lg text-gray-200">{{ \App\Models\Setting::quotesEnabled() ? __('Premium equipment for your home gym or your commercial facility.') : __('Premium equipment for your home gym.') }}</p>
                     </div>
                 </div>
             </div>

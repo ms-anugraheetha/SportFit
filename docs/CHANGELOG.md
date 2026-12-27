@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27 (client's launch changes, approved by the owner)
+
+- **Quotes off:** new Owner switch "Offer quotes for gyms and businesses" in Admin > Settings (setting `quotes_enabled`), off by default. Off hides the Commercial links, "Get a quote", the homepage commercial panel (the home gym panel fills the row) and the "commercial facility" wording, and the contact form refuses quote requests. Callbacks and the contact form stay. Old quote requests stay in the inbox.
+- **Free delivery:** the Owner sets "Free delivery from (KWD)" in Admin > Settings (setting `free_delivery_from_minor`, in fils; empty = off). When the products total reaches it, delivery is free in every area; below it the area fee applies. The rule is in `App\Support\DeliveryFee`, used by the cart, the checkout page and `CheckoutService`. The cart says how much more is needed.
+- **Brands:** `brands` table and optional `products.brand_id`, Admin > Brands (Owner and Product Manager), a Brand box on the product form, a `brand` column in the product import, template and export (the brand must exist), and a Brand filter (several can be ticked) and "Brand: A-Z" sort in the shop. The filter and sort show once a visible product has a brand. A brand used by a product, deleted ones included, cannot be deleted.
+- **Skeleton loading:** grey placeholders in the shape of the page while moving to the homepage, shop or a product page, for "Show more", and behind product photos. They wait 150 ms so quick pages do not flicker. A first visit from outside the site cannot show the page placeholder. Code: `pageSkeleton`, `showMore` and `markPhotos` in `resources/js/app.js`, shapes in `partials/page-skeletons`.
+- Offers and discounts: nothing to change, the site has none.
+- Seven new labels in `lang/en.json` and `lang/ar.json` (the business should check the Arabic). Tests: `FreeDeliveryTest`, `BrandTest`, and new cases in `QuoteRequestTest` and `ProductImportTest`.
+- Needs `php artisan migrate` (adds only, no reset). `public/build` is already rebuilt.
+
 ## 2026-12-24 (guest or login choice at checkout; for the staging deploy)
 
 - New page `/{locale}/checkout/start`: guests who press Checkout in the cart choose "Continue as guest", "Log in" or "Create an account" (approved by the owner on 2026-12-24). Log in and register return to checkout with the cart. Logged-in customers go straight to the form. "Continue as guest" on the login page still opens the form directly, so nobody chooses twice.

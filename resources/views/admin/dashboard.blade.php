@@ -193,7 +193,7 @@
                 <x-admin.stat label="Awaiting online payment" :value="$queues['awaiting_payment']" icon="lock" :href="route('admin.orders.index', ['status' => 'pending_payment'])" />
                 <x-admin.stat label="Reviews to approve" :value="$reviews" icon="star" :tone="$reviews ? 'warn' : 'default'" :href="route('admin.reviews.index')" />
                 <x-admin.stat label="New enquiries" :value="$enquiries['new']" icon="mail" :tone="$enquiries['new'] ? 'warn' : 'default'" :href="route('admin.enquiries.index', ['status' => 'new'])" />
-                <x-admin.stat label="Open quote requests" hint="New or contacted" :value="$enquiries['quotes']" icon="doc" :href="route('admin.enquiries.index', ['type' => 'quote'])" />
+                @if ($enquiries['quotes'] || \App\Models\Setting::quotesEnabled())<x-admin.stat label="Open quote requests" hint="New or contacted" :value="$enquiries['quotes']" icon="doc" :href="route('admin.enquiries.index', ['type' => 'quote'])" />@endif
                 @if ($canCatalogue)
                     <x-admin.stat label="Low-stock products" :value="$stock['low']" icon="sliders" :tone="$stock['low'] ? 'warn' : 'default'" :href="route('admin.products.index', ['stock' => 'low'])" />
                     <x-admin.stat label="Out-of-stock products" :value="$stock['out']" icon="sliders" :tone="$stock['out'] ? 'bad' : 'default'" :href="route('admin.products.index', ['stock' => 'out'])" />

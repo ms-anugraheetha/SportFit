@@ -10,7 +10,7 @@ use App\Support\Input;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
-/** Contact, callback and quote requests from the public site. */
+/** Contact, callback and quote requests from the public site. Quotes only while the Owner has them switched on. */
 class EnquiryController extends Controller
 {
     public function create(Request $request)
@@ -20,10 +20,11 @@ class EnquiryController extends Controller
             : null;
 
         $type = $request->input('type');
+        $special = Setting::quotesEnabled() ? ['callback', 'quote'] : ['callback'];
 
         return view('enquiries.create', [
             'product' => $product,
-            'type' => in_array($type, ['callback', 'quote'], true) ? $type : 'general',
+            'type' => in_array($type, $special, true) ? $type : 'general',
         ]);
     }
 
@@ -37,7 +38,7 @@ class EnquiryController extends Controller
         ]);
 
         $data = $request->validate([
-            'type' => ['required', 'in:general,callback,quote'],
+            'type' => ['required', Setting::quotesEnabled() ? 'in:general,callback,quote' : 'in:general,callback'],
             'name' => Input::nameRules(),
             'company' => ['nullable', 'string', 'max:150', 'regex:'.Input::ADDRESS_PATTERN],
             'phone' => ['required', 'string', 'regex:'.Input::INTERNATIONAL_PHONE_PATTERN],

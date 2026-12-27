@@ -3,6 +3,7 @@
     $isRtl = in_array(app()->getLocale(), config('sportfit.rtl_locales'), true);
     $cartCount = app(\App\Services\CartService::class)->count();
     $shop = \App\Models\Setting::shop();
+    $quotesEnabled = \App\Models\Setting::quotesEnabled();
     $wishlistCount = auth()->check() ? app(\App\Services\WishlistService::class)->count(auth()->user()) : 0;
     $footerPages = \App\Models\Page::footerLinks();
 @endphp
@@ -28,7 +29,7 @@
 
         <div x-data="{ menu: false, search: false,
                        closeMenu() { this.menu = false; this.$nextTick(() => this.$refs.menuBtn && this.$refs.menuBtn.focus()); } }"
-             @keydown.escape.window="menu ? closeMenu() : (search = false)"
+             @keydown.escape.window="menu ? closeMenu() : (search = false)" @page-loading.window="menu = search = false"
              x-init="$watch('menu', open => {
                          document.body.classList.toggle('overflow-hidden', open);
                          ['site-header', 'page'].forEach(id => { const el = document.getElementById(id); if (el) el.toggleAttribute('inert', open); });
@@ -51,7 +52,7 @@
                         <a href="{{ route('home') }}" class="hover:text-brand" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
                         <a href="{{ route('products.index') }}" class="hover:text-brand">{{ __('Shop') }}</a>
                         <a href="{{ route('orders.track') }}" class="hover:text-brand">{{ __('Track order') }}</a>
-                        <a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="hover:text-brand">{{ __('Commercial') }}</a>
+                        @if ($quotesEnabled)<a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="hover:text-brand">{{ __('Commercial') }}</a>@endif
                         <a href="{{ route('enquiries.create') }}" class="hover:text-brand">{{ __('Contact') }}</a>
                     </nav>
 
@@ -101,7 +102,7 @@
                         <a href="{{ route('home') }}" class="{{ $row }}" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
                         <a href="{{ route('products.index') }}" class="{{ $row }}">{{ __('Shop') }}</a>
                         <a href="{{ route('orders.track') }}" class="{{ $row }}">{{ __('Track order') }}</a>
-                        <a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="{{ $row }}">{{ __('Commercial') }}</a>
+                        @if ($quotesEnabled)<a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="{{ $row }}">{{ __('Commercial') }}</a>@endif
                         <a href="{{ route('enquiries.create') }}" class="{{ $row }}">{{ __('Contact') }}</a>
                         @foreach ($footerPages as $footerPage)
                             <a href="{{ route('pages.show', $footerPage->slug) }}" class="{{ $row }} text-sm font-medium text-gray-300">{{ $footerPage->localized('title') }}</a>
@@ -154,7 +155,7 @@
                     <div class="font-bold text-white uppercase tracking-wide text-xs">{{ __('Support') }}</div>
                     <a href="{{ route('orders.track') }}" class="block mt-2 py-1 hover:text-white">{{ __('Track order') }}</a>
                     <a href="{{ route('enquiries.create') }}" class="block py-1 hover:text-white">{{ __('Contact') }}</a>
-                    <a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="block py-1 hover:text-white">{{ __('Get a quote') }}</a>
+                    @if ($quotesEnabled)<a href="{{ route('enquiries.create', ['type' => 'quote']) }}" class="block py-1 hover:text-white">{{ __('Get a quote') }}</a>@endif
                     @foreach ($footerPages as $footerPage)
                         <a href="{{ route('pages.show', $footerPage->slug) }}" class="block py-1 hover:text-white">{{ $footerPage->localized('title') }}</a>
                     @endforeach
@@ -192,7 +193,7 @@
             @php
                 $tab = fn ($on) => 'flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[3.5rem] text-[11px] font-semibold '.($on ? 'text-brand' : 'text-gray-300');
             @endphp
-            <nav class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-ink text-white border-t border-white/10 pb-safe flex" aria-label="{{ __('Quick links') }}">
+            <nav data-tab-bar class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-ink text-white border-t border-white/10 pb-safe flex" aria-label="{{ __('Quick links') }}">
                 <a href="{{ route('home') }}" class="{{ $tab(request()->routeIs('home')) }}" @if (request()->routeIs('home')) aria-current="page" @endif><x-icon name="home" class="w-6 h-6" />{{ __('Home') }}</a>
                 <a href="{{ route('products.index') }}" class="{{ $tab(request()->routeIs('products.*')) }}" @if (request()->routeIs('products.*')) aria-current="page" @endif><x-icon name="shop" class="w-6 h-6" />{{ __('Shop') }}</a>
                 <a href="{{ auth()->check() ? route('wishlist.index') : route('login') }}" class="{{ $tab(request()->routeIs('wishlist.*')) }} relative" @if (request()->routeIs('wishlist.*')) aria-current="page" @endif>
@@ -206,5 +207,6 @@
                 <a href="{{ auth()->check() ? route('profile.edit') : route('login') }}" class="{{ $tab(request()->routeIs('profile.*', 'login', 'register', 'orders.index')) }}" @if (request()->routeIs('profile.*', 'login', 'register', 'orders.index')) aria-current="page" @endif><x-icon name="user" class="w-6 h-6" />{{ __('Account') }}</a>
             </nav>
         @endif
+        @include('partials.page-skeletons')
     </body>
 </html>

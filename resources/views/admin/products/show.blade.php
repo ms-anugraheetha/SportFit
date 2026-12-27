@@ -26,6 +26,7 @@
                 <div><dt class="text-gray-500">Name</dt><dd class="font-medium">{{ $product->name }}</dd></div>
                 <div><dt class="text-gray-500">Arabic name</dt><dd class="font-medium" dir="rtl" lang="ar">{{ $product->name_ar ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Category</dt><dd>{{ $product->category?->full_name ?? '—' }}</dd></div>
+                <div><dt class="text-gray-500">Brand</dt><dd>{{ $product->brand?->name ?? '—' }}</dd></div>
                 <div><dt class="text-gray-500">Web address (slug)</dt><dd class="break-all">{{ $product->slug }}</dd></div>
                 <div><dt class="text-gray-500">Dispatch time</dt><dd>{{ $product->dispatch_time ?: '—' }}</dd></div>
                 <div>

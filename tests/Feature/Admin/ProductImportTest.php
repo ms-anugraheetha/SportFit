@@ -396,7 +396,7 @@ class ProductImportTest extends AdminTestCase
         $rows = $this->readDownload($this->get('/admin/products/export.xlsx')->assertOk(), 'xlsx');
         $this->assertSame('sku', $rows[0][0]);
         $this->assertSame(['ROW-1', 'Rower'], array_slice($rows[1], 0, 2));
-        $this->assertSame('123.450', $rows[1][9]);
+        $this->assertSame('123.450', $rows[1][array_search('price', $rows[0], true)]);
 
         $csv = $this->get('/admin/products/export.csv')->assertOk()->streamedContent();
         $import = $this->previewAndRun($this->upload(UploadedFile::fake()->createWithContent('export.csv', $csv)));
@@ -434,5 +434,24 @@ class ProductImportTest extends AdminTestCase
         $this->get('/admin/product-imports')->assertOk()->assertSee('products.csv')->assertSee('Finished');
         $this->get("/admin/product-imports/{$import->id}?show=created")->assertOk()->assertSee('A-1');
         $this->get('/admin')->assertOk()->assertSee('Import products');
+    }
+
+    public function test_brand_column_is_matched_by_name_and_must_exist(): void
+    {
+        $brand = \App\Models\Brand::create(['name' => 'Axox', 'name_ar' => 'أكسوكس', 'slug' => 'axox']);
+        $header = 'sku,product_name,category,brand,price';
+
+        $this->previewAndRun($this->upload($this->csv(['B-1,Bike,Cardio,AXOX,10', 'B-2,Rower,Cardio,أكسوكس,10', 'B-3,Sled,Cardio,,10', 'B-4,Rack,Cardio,Unknown,10'], $header)));
+
+        $brandOf = fn (string $sku) => ProductVariant::where('sku', $sku)->first()?->product->brand_id;
+        $this->assertSame($brand->id, $brandOf('B-1'));
+        $this->assertSame($brand->id, $brandOf('B-2'));
+        $this->assertNull($brandOf('B-3'));
+        $this->assertFalse(ProductVariant::where('sku', 'B-4')->exists());
+
+        $rows = $this->readDownload($this->get('/admin/products/export.csv')->assertOk(), 'csv');
+        $column = array_search('brand', $rows[0], true);
+        $this->assertSame('Axox', $rows[1][$column]);
+        $this->assertSame('10.000', $rows[1][array_search('price', $rows[0], true)]);
     }
 }

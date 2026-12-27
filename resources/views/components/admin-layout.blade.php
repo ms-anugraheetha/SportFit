@@ -54,6 +54,7 @@
                             $item('admin.products.index', 'admin.products.*', 'box', 'Products'),
                             $item('admin.product-imports.index', 'admin.product-imports.*', 'upload', 'Import products'),
                             $item('admin.categories.index', 'admin.categories.*', 'tag', 'Categories'),
+                            $item('admin.brands.index', 'admin.brands.*', 'award', 'Brands'),
                             $item('admin.attributes.index', 'admin.attributes.*', 'sliders', 'Attributes'),
                         ];
                     }

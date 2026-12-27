@@ -11,6 +11,40 @@ use Tests\Feature\Admin\AdminTestCase;
 
 class QuoteRequestTest extends AdminTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Setting::put('quotes_enabled', '1');
+    }
+
+    public function test_quotes_are_off_until_the_owner_switches_them_on(): void
+    {
+        Setting::where('setting_key', 'quotes_enabled')->delete();
+        \App\Support\StorefrontCache::flush();
+        $this->variant($this->product('Treadmill'));
+
+        foreach (['/en', '/en/products/treadmill', '/en/contact', '/en/login'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('type=quote')->assertDontSee('Get a quote')->assertDontSee('ommercial facility')->assertDontSee('Commercial gym solutions');
+        }
+        $this->get('/en/products/treadmill')->assertSee('Request a callback');
+        $this->get('/en/contact?type=quote')->assertOk()->assertDontSee('name="company"', false);
+        $this->post('/en/contact', $this->payload())->assertSessionHasErrors('type');
+        $this->assertSame(0, Enquiry::count());
+
+        $this->actingAs($this->staff(Role::Owner))->put('/admin/settings', ['max_product_images' => 8, 'quotes_enabled' => 1])->assertSessionHasNoErrors();
+        $this->get('/en')->assertSee('Get a quote')->assertSee('Commercial gym solutions');
+    }
+
+    public function test_old_quote_requests_stay_in_the_inbox_when_quotes_are_off(): void
+    {
+        Mail::fake();
+        $this->post('/en/contact', $this->payload());
+        Setting::put('quotes_enabled', '0');
+
+        $this->actingAs($this->staff(Role::OrderStaff))->get('/admin/enquiries')->assertSee('Layla Hassan');
+        $this->get('/admin')->assertOk()->assertSee('Open quote requests');
+    }
+
     private function payload(array $extra = []): array
     {
         return $extra + [

@@ -48,7 +48,7 @@
                 <li>One row per variation. An existing SKU updates it; a new SKU creates it.</li>
                 <li>A blank cell leaves the current value unchanged.</li>
                 <li>Arabic text works in both formats. For CSV, save as "CSV UTF-8" in Excel.</li>
-                <li>Categories, subcategories and attributes must exist first. For a subcategory, use its name or "Main > Sub" (for example Cardio > Treadmills). New attribute values (for example a new colour) are added.</li>
+                <li>Categories, subcategories, brands and attributes must exist first. For a subcategory, use its name or "Main > Sub" (for example Cardio > Treadmills). New attribute values (for example a new colour) are added.</li>
                 <li>Images are added on each product's page.</li>
             </ul>
         </aside>

@@ -3,7 +3,7 @@
 ## Product and catalogue
 - Product variations: configurable attributes (size, colour, weight, etc.). Each variation has its own SKU, price and stock. Admins manage attributes and variations.
 - Pricing: line total = unit price x quantity. No bulk discounts.
-- Bulk / gym buyers use the enquiry route: contact customer service, or leave a phone number and details for a callback. Admins manage and respond. No automated quotations or PDFs for now.
+- Bulk / gym buyers use the enquiry route (the quote form is switched off since 2026-12-27): contact customer service, or leave a phone number and details for a callback. Admins manage and respond. No automated quotations or PDFs for now.
 - Product images: admins and Product Managers can upload, edit, delete, reorder and choose the main image. Limit 8 per product (configurable).
 - Out-of-stock products stay visible with an "Out of Stock" label. Purchasing disabled, no backorders.
 - Bulk import (approved 2026-12-20): CSV and Excel (.xlsx) through `openspout/openspout`. One row per variation; SKU is the unique key (existing SKU updates, new SKU creates). Blank cells leave values unchanged. Rows with the same product slug (or name) form one product. Categories and attributes must exist; new attribute values are created. Images are not imported. Preview before saving; the import runs on the queue worker; files are private and kept 30 days. Admin screens stay English; Arabic product content is supported.
@@ -55,10 +55,17 @@
 ## Step 4 (checkout), approved 2026-12-12
 - Kuwait's six governorates and main areas are seeded as a draft list; the business verifies it and sets each area's fee (all start at 0.000).
 - New-order staff email goes to an Owner-editable setting; if empty, the Owner's login email.
-- No free-delivery threshold and no minimum order: the fee is always set by area.
+- No minimum order. The fee is set by area (free delivery from an Owner-set amount was added 2026-12-27, see below).
 - Saved addresses (approved 2026-12-23, replaces "pre-fill from the last order instead of a saved-addresses feature"): logged-in customers keep up to 10 addresses (`sportfit.max_saved_addresses`) with an optional label and one default, and pick one at checkout or type a new one and tick "Save this address". With nothing saved, checkout is still pre-filled from the last order. Guest checkout is unchanged. Orders keep their own copy of the address. An address in a disabled area stays saved, but the customer must choose an active area.
 - Guests find orders by private link, or by order number + email.
 - Guests pressing Checkout first choose guest, log in or create an account (approved 2026-12-24). Guest checkout stays allowed; logged-in customers skip the choice.
+
+## Launch scope from the client (approved by the owner 2026-12-27)
+- No quotes for gyms, businesses or home gyms for at least the first 6 months: the quote form and Commercial links are hidden by an Owner switch, not deleted. Callbacks stay.
+- Free delivery from an amount the Owner sets, in every area. Empty means off. This replaces "No free-delivery threshold" in Step 4; there is still no minimum order.
+- No offers or discounts for at least the first 6 months.
+- Brands are in: optional on a product, with a shop filter and sort. This replaces "Brands are left out for now".
+- Skeleton placeholders while pages, "Show more" and product photos load.
 
 ## Step 5 (orders admin, reviews, enquiries, invoices), approved 2026-12-12
 - Tracking number is free text (no courier integration).
@@ -72,7 +79,7 @@
 - Wrong-amount payments are never auto-confirmed.
 
 ## Frontend design (approved 2026-12-12, plan accepted by the owner)
-- Brands are left out for now. No mobile-specific designs. Product, cart, checkout and order pages only get the new colours and fonts.
+- Brands were left out at first (added 2026-12-27, see "Launch scope from the client"). No mobile-specific designs. Product, cart, checkout and order pages only get the new colours and fonts.
 - "Type" filter means category. Support pages (Delivery, Installation, Warranty, FAQs, About) are a fixed set the Owner edits in English and Arabic; they start as hidden drafts. Quote requests reuse the enquiries inbox.
 - Phone rule at checkout: Kuwait number, 8 digits, starting 2, 5, 6 or 9 (country code optional). No postal code is collected.
 

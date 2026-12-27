@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -13,13 +14,15 @@ class ProductController extends Controller
 {
     private const PER_PAGE = 12;
 
-    private const SORTS = ['newest', 'price_asc', 'price_desc', 'name_asc', 'name_desc'];
+    private const SORTS = ['newest', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'brand_asc'];
 
     public function index(Request $request)
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:200'],
+            'brand' => ['nullable', 'array', 'max:50'],
+            'brand.*' => ['nullable', 'string', 'max:120'],
             'sort' => ['nullable', 'string', 'in:'.implode(',', self::SORTS)],
             'availability' => ['nullable', 'in:in_stock'],
             'min_price' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
@@ -38,13 +41,21 @@ class ProductController extends Controller
             }]);
 
         // A main category also shows its subcategories' products. An unknown or hidden category shows nothing.
+        $categoryIds = null;
         if (filled($filters['category'] ?? null)) {
             if ($activeCategory) {
                 $ids = $activeCategory->isSubcategory() ? collect() : $activeCategory->children->pluck('id');
-                $query->whereIn('category_id', $ids->push($activeCategory->id)->all());
+                $categoryIds = $ids->push($activeCategory->id)->all();
+                $query->whereIn('category_id', $categoryIds);
             } else {
                 $query->whereRaw('1 = 0');
             }
+        }
+
+        // Brands: any of the ticked ones. An unknown brand matches nothing.
+        $activeBrands = array_values(array_unique(array_filter($filters['brand'] ?? [], 'filled')));
+        if ($activeBrands) {
+            $query->whereIn('brand_id', Brand::select('id')->whereIn('slug', $activeBrands));
         }
 
         if (filled($filters['search'] ?? null)) {
@@ -82,6 +93,9 @@ class ProductController extends Controller
         match ($sort) {
             'name_asc' => $query->orderBy('name', 'asc'),
             'name_desc' => $query->orderBy('name', 'desc'),
+            // Products without a brand come last.
+            'brand_asc' => $query->orderByRaw('case when brand_id is null then 1 else 0 end')
+                ->orderBy(Brand::select('name')->whereColumn('brands.id', 'products.brand_id'))->orderBy('name')->orderBy('id'),
             'price_asc' => $query->orderBy($lowestPrice, 'asc')->orderBy('id'),
             'price_desc' => $query->orderBy($lowestPrice, 'desc')->orderBy('id'),
             default => $query->latest()->orderByDesc('id'),
@@ -98,7 +112,13 @@ class ProductController extends Controller
             ]);
         }
 
-        return view('products.index', compact('products', 'categories', 'activeCategory', 'sort'));
+        // Only brands found in this category, plus any ticked one so it can always be unticked.
+        $brands = Brand::storefrontList($categoryIds);
+        if ($missing = array_diff($activeBrands, $brands->pluck('slug')->all())) {
+            $brands = $brands->concat(Brand::storefrontList()->whereIn('slug', $missing))->sortBy('name')->values();
+        }
+
+        return view('products.index', compact('products', 'categories', 'activeCategory', 'brands', 'activeBrands', 'sort'));
     }
 
     public function show(string $slug)

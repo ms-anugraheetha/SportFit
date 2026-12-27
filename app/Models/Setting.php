@@ -47,6 +47,20 @@ class Setting extends Model
         ];
     }
 
+    /** Quote requests ("Get a quote", the Commercial links). Off unless the Owner switches them on in Settings. */
+    public static function quotesEnabled(): bool
+    {
+        return static::get('quotes_enabled') === '1';
+    }
+
+    /** Products total (in fils) from which delivery is free in every area, or null when there is no free delivery. */
+    public static function freeDeliveryFrom(): ?int
+    {
+        $amount = (int) static::get('free_delivery_from_minor');
+
+        return $amount > 0 ? $amount : null;
+    }
+
     /** WhatsApp chat link for the support button, or null when no number is set. */
     public static function whatsappUrl(): ?string
     {

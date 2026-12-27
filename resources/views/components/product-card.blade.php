@@ -9,7 +9,7 @@
     $single = $variants->count() === 1 ? $variants->first() : null;
 @endphp
 <article class="group relative flex flex-col bg-sand rounded-lg overflow-hidden">
-    <a href="{{ route('products.show', $product->slug) }}" class="block aspect-square bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden" tabindex="-1" aria-hidden="true">
+    <a href="{{ route('products.show', $product->slug) }}" data-photo class="relative block aspect-square bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden" tabindex="-1" aria-hidden="true">
         @if ($product->primary_image)
             <img src="{{ $product->primary_image->url }}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition">
         @else

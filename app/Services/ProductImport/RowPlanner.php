@@ -2,6 +2,7 @@
 
 namespace App\Services\ProductImport;
 
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
@@ -37,6 +38,9 @@ final class RowPlanner
     /** @var array<string, int> lower-case category slug, name or "parent > child" name => id */
     private array $categories = [];
 
+    /** @var array<string, int> lower-case brand name => id */
+    private array $brands = [];
+
     /** @var array<string, array{id: int, name: string, values: array<string, int>}> lower-case attribute name => attribute */
     private array $attributes = [];
 
@@ -56,6 +60,14 @@ final class RowPlanner
             $this->categories[mb_strtolower(trim((string) $category->name))] ??= $category->id;
             if ($category->parent) {
                 $this->categories[self::categoryKey($category->parent->name.'>'.$category->name)] = $category->id;
+            }
+        }
+
+        // English names first, so an Arabic name never hides another brand's English one.
+        $brands = Brand::query()->get(['id', 'name', 'name_ar']);
+        foreach (['name', 'name_ar'] as $column) {
+            foreach ($brands->whereNotNull($column) as $brand) {
+                $this->brands[mb_strtolower(trim($brand->{$column}))] ??= $brand->id;
             }
         }
 
@@ -308,6 +320,11 @@ final class RowPlanner
             $id ? $plan->product['category_id'] = $id : $plan->fail("Category \"{$category}\" does not exist. Add it under Categories first.");
         }
 
+        if (($brand = $get('brand')) !== '') {
+            $id = $this->brands[mb_strtolower($brand)] ?? null;
+            $id ? $plan->product['brand_id'] = $id : $plan->fail("Brand \"{$brand}\" does not exist. Add it under Brands first.");
+        }
+
         foreach (['available' => 'is_available', 'featured' => 'featured', 'best_seller' => 'best_seller', 'new_arrival' => 'new_arrival'] as $key => $column) {
             $this->readBool($plan, $get($key), $key, fn ($v) => $plan->product[$column] = $v);
         }
@@ -401,7 +418,7 @@ final class RowPlanner
     private static function columnLabel(string $column): string
     {
         return [
-            'name' => 'name', 'name_ar' => 'Arabic name', 'category_id' => 'category', 'is_available' => 'available',
+            'name' => 'name', 'name_ar' => 'Arabic name', 'category_id' => 'category', 'brand_id' => 'brand', 'is_available' => 'available',
             'is_hidden' => 'visibility', 'price_minor' => 'price', 'stock_quantity' => 'stock',
             'low_stock_threshold' => 'low-stock level', 'is_active' => 'variation active',
         ][$column] ?? str_replace('_', ' ', $column);

@@ -21,6 +21,15 @@
         </select>
     </div>
     <div>
+        <label class="adm-label" for="brand_id">Brand <span class="text-gray-400">(optional, add new ones under Brands)</span></label>
+        <select id="brand_id" name="brand_id" class="mt-1 w-full adm-input">
+            <option value="">No brand</option>
+            @foreach ($brands as $brand)
+                <option value="{{ $brand->id }}" @selected(old('brand_id', $product->brand_id) == $brand->id)>{{ $brand->name }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="md:col-span-2">
         <label class="adm-label" for="slug">URL slug <span class="text-gray-400">(optional, made from the name)</span></label>
         <input id="slug" name="slug" type="text" value="{{ old('slug', $product->slug) }}" class="mt-1 w-full adm-input">
     </div>

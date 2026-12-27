@@ -15,6 +15,7 @@ final class ImportColumns
         'product_name_ar' => ['Product name (Arabic)', 'Optional.', ['name_ar', 'arabic_name', 'title_ar']],
         'product_slug' => ['Product slug', 'Optional. Rows with the same slug become variations of one product; a slug that already exists adds the variation to that product. Blank: made from the name.', ['slug', 'handle', 'url_key']],
         'category' => ['Category', 'Required for a new product. English name or slug of an existing category or subcategory, or "Main > Sub" (e.g. Cardio > Treadmills).', ['category_name', 'category_slug', 'type']],
+        'brand' => ['Brand', 'Optional. English or Arabic name of an existing brand (Admin > Brands).', ['brand_name', 'manufacturer', 'make']],
         'short_description' => ['Short description', 'Optional, up to 500 characters.', ['summary', 'short_description_en']],
         'short_description_ar' => ['Short description (Arabic)', 'Optional, up to 500 characters.', ['summary_ar']],
         'description' => ['Description', 'Optional, up to 10,000 characters.', ['description_en', 'long_description', 'body']],
@@ -35,7 +36,7 @@ final class ImportColumns
     ];
 
     public const PRODUCT_FIELDS = [
-        'product_name', 'product_name_ar', 'category', 'short_description', 'short_description_ar', 'description',
+        'product_name', 'product_name_ar', 'category', 'brand', 'short_description', 'short_description_ar', 'description',
         'description_ar', 'available', 'visible', 'featured', 'best_seller', 'new_arrival', 'dispatch_time',
         'meta_title', 'meta_description',
     ];

@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\DeliveryFee;
 use Illuminate\Database\UniqueConstraintViolationException;
 use App\Services\Payments\PaymentManager;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +100,7 @@ class CheckoutService
             }
 
             $subtotal = $items->sum(fn ($i) => $locked[$i->product_variant_id]->price_minor * $i->quantity);
-            $fee = $area->fee_minor;
+            $fee = DeliveryFee::for($area, $subtotal);
 
             $order = Order::create([
                 'order_number' => $this->newOrderNumber(),

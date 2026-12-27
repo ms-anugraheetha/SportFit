@@ -1,5 +1,10 @@
 # Implementation status (2026-12-24)
 
+## Client's launch changes (2026-12-27, on branch `claude/project-thread-bsbba1`, awaiting the owner's check)
+- Done: quotes switch (off), free delivery amount, brands (admin, product form, import, shop filter and sort), skeleton loading. Full test suite on PHP 8.4: 393 passed, 1 skipped (a PostgreSQL-only check). Migration and rollback checked on PostgreSQL 17; pages checked in a headless browser on phone and desktop sizes, English and Arabic.
+- Needs from the owner: `php artisan migrate` (adds only), check in the browser, merge into `sportfit-kw`.
+- Needs from the business: the free delivery amount in KWD, the brand of each product, a review of the Arabic wording.
+
 ## Combined for the first staging deploy (2026-12-24, approved by the owner; deploy planned for 2026-12-25)
 - Login and account pages, guest or login choice at checkout, account security and saved addresses are combined and tested together. Not committed or pushed until the owner has run the tests and given an OK.
 - Needs the owner: `docker compose exec app php artisan migrate` (adds two columns and an index to `addresses`, no reset), `docker compose exec app npm run build`, `docker compose restart worker`, `docker compose exec app php artisan test`.
@@ -106,7 +111,7 @@
 - NOT verified by running: PHP tests could not be run in the assistant's environment. Only the Vite production build and structural checks (bracket/Blade balance, route names, JSON) were run.
 - Needs `migrate:fresh --seed` (owner approval; SportFit dev DB only) because baseline migrations changed.
 - Open / blocked on the business: support page text (policies are the owner's to write), real category images, Kuwait area list and fees, Arabic wording review, footer contact details (Owner Settings), invoice layout and Arabic invoice, payment gateway choice and driver, deployment plan (hosting, email provider, scheduler, Cloudflare R2).
-- Known limits: no postal-code field (Kuwait addresses use area, block, street, building); brands strip excluded by decision; product page layout and cart/order pages only received colours and fonts; guest heart uses a GET that adds to the wishlist (harmless, but a state-changing GET); the "Type" filter is the category list; public/build must be rebuilt (`npm run build`) after pulling these changes.
+- Known limits: no postal-code field (Kuwait addresses use area, block, street, building); product page layout and cart/order pages only received colours and fonts; guest heart uses a GET that adds to the wishlist (harmless, but a state-changing GET); the "Type" filter is the category list; public/build must be rebuilt (`npm run build`) after pulling these changes.
 
 ## Admin and account frontend (code written 2026-12-12, awaiting manual verification, not committed)
 - Done: admin design system and layout, permission-aware sidebar, dashboard widgets, all admin modules restyled, row-action menus, pagination view, storefront account area (profile, orders, wishlist navigation, read-only delivery address), `AdminProfileUiTest`.

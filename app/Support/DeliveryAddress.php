@@ -48,8 +48,8 @@ class DeliveryAddress
         ];
     }
 
-    /** Settings for the `checkout` Alpine component (area search box and inline messages). */
-    public static function formConfig(int|string|null $areaId, array $errors): array
+    /** Settings for the `checkout` Alpine component (area search box and inline messages). `$freeDelivery`: the order qualifies, so every area is free. */
+    public static function formConfig(int|string|null $areaId, array $errors, bool $freeDelivery = false): array
     {
         $arabic = app()->getLocale() === 'ar';
 
@@ -59,8 +59,8 @@ class DeliveryAddress
                 'name' => $a->localized('name'),
                 'alt' => $arabic ? $a->name : ($a->name_ar ?: $a->name),
                 'gov' => $a->localized('governorate'),
-                'fee' => $a->fee_minor,
-                'feeText' => Money::format($a->fee_minor),
+                'fee' => $freeDelivery ? 0 : $a->fee_minor,
+                'feeText' => $freeDelivery ? __('Free') : Money::format($a->fee_minor),
             ])->values(),
             'area' => $areaId,
             'errors' => (object) array_map(fn ($messages) => $messages[0], $errors),

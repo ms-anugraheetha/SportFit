@@ -22,7 +22,7 @@
                                 @if ($i === 0) @include('partials.hero-text', ['banner' => $slide, 'tag' => 'h1']) @else @include('partials.hero-text', ['banner' => $slide, 'tag' => 'h2']) @endif
                             @else
                                 <h1 class="heading-display text-3xl sm:text-4xl md:text-6xl leading-[1.05]">{{ __('Build a stronger you') }}</h1>
-                                <p class="mt-3 md:mt-4 text-base md:text-lg text-gray-300">{{ __('Premium equipment for your home gym or your commercial facility.') }}</p>
+                                <p class="mt-3 md:mt-4 text-base md:text-lg text-gray-300">{{ \App\Models\Setting::quotesEnabled() ? __('Premium equipment for your home gym or your commercial facility.') : __('Premium equipment for your home gym.') }}</p>
                                 <div class="mt-6 md:mt-8 flex flex-wrap gap-3">
                                     <a href="{{ route('products.index') }}" class="btn-brand">{{ __('Shop now') }}</a>
                                     <a href="#categories" class="btn-outline text-white">{{ __('View categories') }}</a>
@@ -69,13 +69,18 @@
         $shelfItem = 'shrink-0 snap-start w-[46%] sm:w-[31%] lg:w-[calc((100%-4.5rem)/4)] [&>article]:h-full';
     @endphp
 
-    {{-- Promo panels: home and commercial, side by side from tablet up and about one screen tall; stacked on phones. --}}
-    <section class="container-page mt-4 md:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" aria-label="{{ __('Home and commercial gyms') }}">
-        @foreach ([
-            ['images/promo/home-gym.webp', __('For your home'), __('Create your home gym'), __('Everything you need to train at home, delivered across Kuwait.'), route('products.index'), __('Shop home gym'), 'btn-brand'],
-            ['images/promo/commercial-gym.webp', __('For your business'), __('Commercial gym solutions'), __('Equipment and advice for gyms, hotels and corporate facilities.'), route('enquiries.create', ['type' => 'quote']), __('Get a quote'), 'btn-outline text-white hover:bg-white hover:text-ink'],
-        ] as [$photo, $eyebrow, $heading, $text, $url, $button, $buttonClass])
-            <article class="group relative isolate overflow-hidden rounded-2xl flex items-end h-[calc(50svh-3rem)] min-h-[18rem] md:h-[calc(100svh-8rem)] md:min-h-[34rem] md:max-h-[56rem] bg-ink text-white">
+    {{-- Promo panels: home and commercial, side by side from tablet up and about one screen tall; stacked on phones.
+         The commercial panel shows only while quote requests are on (Admin > Settings); otherwise the home panel fills the row. --}}
+    @php
+        $quotesEnabled = \App\Models\Setting::quotesEnabled();
+        $panels = [['images/promo/home-gym.webp', __('For your home'), __('Create your home gym'), __('Everything you need to train at home, delivered across Kuwait.'), route('products.index'), __('Shop home gym'), 'btn-brand']];
+        if ($quotesEnabled) {
+            $panels[] = ['images/promo/commercial-gym.webp', __('For your business'), __('Commercial gym solutions'), __('Equipment and advice for gyms, hotels and corporate facilities.'), route('enquiries.create', ['type' => 'quote']), __('Get a quote'), 'btn-outline text-white hover:bg-white hover:text-ink'];
+        }
+    @endphp
+    <section class="container-page mt-4 md:mt-8 grid grid-cols-1 {{ $quotesEnabled ? 'md:grid-cols-2' : '' }} gap-4 md:gap-6" aria-label="{{ $quotesEnabled ? __('Home and commercial gyms') : __('For your home') }}">
+        @foreach ($panels as [$photo, $eyebrow, $heading, $text, $url, $button, $buttonClass])
+            <article class="group relative isolate overflow-hidden rounded-2xl flex items-end h-[calc(50svh-3rem)] min-h-[18rem] {{ $quotesEnabled ? 'md:h-[calc(100svh-8rem)] md:min-h-[34rem] md:max-h-[56rem]' : 'md:h-[34rem]' }} bg-ink text-white">
                 <img src="{{ asset($photo) }}" alt="" loading="lazy" decoding="async" width="1400" height="1400" class="absolute inset-0 -z-10 w-full h-full object-cover transition duration-700 group-hover:scale-105">
                 <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/35 to-black/0" aria-hidden="true"></div>
                 <div class="w-full p-6 sm:p-8 lg:p-12">

@@ -116,6 +116,23 @@
     .adm-table tbody tr:hover { @apply bg-sand/40; }
 }
 
+/* Loading placeholders: grey shapes that pulse. Reduced motion (end of this file) keeps them still. */
+.skeleton {
+    background-color: #E3E0DD;
+    border-radius: 0.5rem;
+    animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+.photo-loading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: #E3E0DD;
+    animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+@keyframes skeletonPulse {
+    50% { opacity: 0.45; }
+}
+
 /* Hide Alpine-controlled elements until Alpine has started */
 [x-cloak] {
     display: none !important;

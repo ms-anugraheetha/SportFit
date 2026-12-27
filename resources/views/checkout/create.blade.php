@@ -1,6 +1,6 @@
 @php
     $fields = ['full_name', 'phone', 'email', 'area_id', 'block', 'street', 'building', 'landmark', 'notes', 'payment_method'];
-    $checkoutConfig = \App\Support\DeliveryAddress::formConfig(old('area_id', $prefill['area_id']), $errors->getMessages()) + [
+    $checkoutConfig = \App\Support\DeliveryAddress::formConfig(old('area_id', $prefill['area_id']), $errors->getMessages(), \App\Support\DeliveryFee::isFree($subtotal)) + [
         'subtotal' => $subtotal,
         'saved' => $saved->map(fn ($a) => ['id' => $a->id] + $a->formValues())->values(),
     ];
