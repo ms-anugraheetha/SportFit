@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use App\Models\User;
 use App\Support\Input;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +17,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'staffEmail' => Setting::get('staff_order_email'),
-            'fallbackEmail' => User::where('role', 'owner')->orderBy('id')->value('email'),
+            'fallbackEmail' => Setting::ownerEmail(),
             'maxImages' => Setting::get('max_product_images', config('sportfit.images.max_per_product')),
             'shop' => Setting::shop(),
             'whatsapp' => Setting::get('shop_whatsapp'),

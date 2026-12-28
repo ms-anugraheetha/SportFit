@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Staff accounts (2026-12-28, on branch `claude/project-thread-bd6vaq`, awaiting the owner's check)
+- Done: Owner-only Staff page, emailed link or temporary password, access switch (see CHANGELOG). Full test suite on PHP 8.4 (SQLite): 404 passed, 1 skipped (a PostgreSQL-only check). Migration checked on PostgreSQL 16; pages checked in a headless browser on phone and desktop sizes. Real email delivery not tested.
+- Needs from the owner: merge into `sportfit-kw`, `php artisan migrate` (adds one column), check in the browser. The emailed link needs the email provider.
+
 ## Client's launch changes (2026-12-27, on branch `claude/project-thread-bsbba1`, awaiting the owner's check)
 - Done: quotes switch (off), free delivery amount, brands (admin, product form, import, shop filter and sort), skeleton loading. Full test suite on PHP 8.4: 393 passed, 1 skipped (a PostgreSQL-only check). Migration and rollback checked on PostgreSQL 17; pages checked in a headless browser on phone and desktop sizes, English and Arabic.
 - Needs from the owner: `php artisan migrate` (adds only), check in the browser, merge into `sportfit-kw`.

@@ -1,7 +1,8 @@
-@props(['name', 'label', 'autocomplete' => 'current-password', 'hint' => null])
+@props(['name', 'label', 'autocomplete' => 'current-password', 'hint' => null, 'errorBag' => 'default'])
 {{-- Password box with a show/hide button, used on the account pages (needs x-auth-layout's scripts) --}}
 @php
-    $invalid = $errors->has($name);
+    $bag = $errors->getBag($errorBag);
+    $invalid = $bag->has($name);
     $describedBy = trim(($hint ? $name.'-hint ' : '').($invalid ? $name.'-error' : '')) ?: null;
 @endphp
 <div x-data="{ show: false }">
@@ -17,5 +18,5 @@
         </button>
     </div>
     @if ($hint)<p id="{{ $name }}-hint" class="mt-2 text-sm text-gray-600">{{ $hint }}</p>@endif
-    <x-input-error :id="$name.'-error'" :messages="$errors->get($name)" class="mt-2" />
+    <x-input-error :id="$name.'-error'" :messages="$bag->get($name)" class="mt-2" />
 </div>

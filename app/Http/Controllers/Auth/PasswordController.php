@@ -15,14 +15,20 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        // A temporary password chosen by the Owner has to be replaced, not kept.
+        $isNew = $user->must_change_password ? ['different:current_password'] : [];
+
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', PasswordRules::for($request->user()), 'confirmed'],
-        ], PasswordRules::messages());
+            'password' => ['required', PasswordRules::for($user), 'confirmed', ...$isNew],
+        ], PasswordRules::messages() + ['password.different' => 'Choose a password that is not the temporary one.']);
 
-        $request->user()->update([
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'must_change_password' => false,
+        ])->save();
 
         return back()->with('status', 'password-updated');
     }

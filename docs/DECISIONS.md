@@ -19,6 +19,7 @@
 - Customers: email + password, guest checkout allowed. Design so phone numbers and SMS login can be added later.
 - Admin roles: Owner (full access, all settings), Product Manager (products, categories, inventory, pricing), Order Staff (orders and customer enquiries, can view customer details). Sensitive settings restricted to Owner.
 - Admin panel: custom-built in Blade (not Filament). Everything customisable from it.
+- Staff accounts (approved 2026-12-28): the Owner adds staff, changes roles and switches access off in Admin > Staff. New staff choose their password from an emailed link; until email is set up, the Owner sets a temporary password.
 
 ## Checkout, delivery and orders
 - Payments: a gateway handling all payment types, connected later (provider not chosen). Cash on delivery available at launch.

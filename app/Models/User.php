@@ -6,6 +6,8 @@ use App\Enums\Role;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +19,14 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable, SoftDeletes;
+
+    public const ACTIVE = 'active';
+
+    /** Access switched off by the Owner. */
+    public const INACTIVE = 'inactive';
+
+    /** Password links for new staff (config/auth.php): same as a reset link, but it works for days. */
+    public const INVITE_BROKER = 'staff_invites';
 
     protected $fillable = [
         'first_name',
@@ -40,6 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'role' => Role::class,
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
         ];
     }
 
@@ -65,6 +76,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasRole(Role ...$roles): bool
     {
         return $this->role !== null && in_array($this->role, $roles, true);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status !== self::INACTIVE;
+    }
+
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNull('status')->orWhere('status', '!=', self::INACTIVE));
+    }
+
+    /** New staff who have not chosen a password yet have a longer-lived link. */
+    public function passwordBroker(): string
+    {
+        return $this->role !== null && $this->password === null ? self::INVITE_BROKER : config('auth.defaults.passwords');
     }
 
     public function addresses(): HasMany

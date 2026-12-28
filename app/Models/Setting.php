@@ -29,11 +29,16 @@ class Setting extends Model
         StorefrontCache::flush();
     }
 
-    /** Where staff alerts go: the Owner-set address, otherwise the first Owner's login email. */
+    /** Where staff alerts go: the Owner-set address, otherwise the login email of the first Owner with access. */
     public static function staffEmail(): ?string
     {
         return static::get('staff_order_email')
-            ?: User::where('role', 'owner')->orderBy('id')->value('email');
+            ?: static::ownerEmail();
+    }
+
+    public static function ownerEmail(): ?string
+    {
+        return User::where('role', 'owner')->active()->orderBy('id')->value('email');
     }
 
     /** Shop details printed on invoices (Owner edits them in Settings). */

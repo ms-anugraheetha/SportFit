@@ -63,6 +63,7 @@
                             $item('admin.banners.index', 'admin.banners.*', 'image', 'Homepage banners'),
                             $item('admin.pages.index', 'admin.pages.*', 'doc', 'Support pages'),
                             $item('admin.areas.index', 'admin.areas.*', 'pin', 'Delivery areas'),
+                            $item('admin.staff.index', 'admin.staff.*', 'lock', 'Staff'),
                             $item('admin.settings.edit', 'admin.settings.*', 'cog', 'Settings'),
                         ];
                     }
