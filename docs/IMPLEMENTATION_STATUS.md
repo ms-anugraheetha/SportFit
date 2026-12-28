@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Language button on phones (2026-12-28, on branch `claude/project-thread-3dgw28`, awaiting the owner's check)
+- Done: language name instead of the globe in the phone header (see CHANGELOG). Full test suite on PHP 8.4 (SQLite): 408 passed, 1 skipped (a PostgreSQL-only check). Header checked in a headless browser from 320 to 1280 px, English and Arabic, guest and staff.
+- Needs from the owner: merge into `sportfit-kw`, deploy to staging.
+
 ## Homepage selling points redesign (2026-12-28, merged into `sportfit-kw`)
 - Done: see CHANGELOG. Full test suite on PHP 8.4 (SQLite); checked in a headless browser from 320 to 1440 px, English and Arabic.
 - Needs from the owner: deploy to staging.

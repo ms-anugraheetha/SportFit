@@ -43,6 +43,16 @@ class LocaleTest extends TestCase
             ->assertSee('href="'.url('/ar/products').'?sort=name_asc"', false);
     }
 
+    public function test_phone_header_names_the_other_language_without_a_globe(): void
+    {
+        foreach (['/en/products' => 'العربية', '/ar/products' => 'English'] as $page => $name) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('~<span class="md:hidden">\s*(<a .*?</a>)~s', $html, $match));
+            $this->assertSame($name, trim(strip_tags($match[1])));
+            $this->assertStringNotContainsString('<svg', $match[1]);
+        }
+    }
+
     public function test_root_remembers_the_last_language_used(): void
     {
         $this->get('/ar/products');
