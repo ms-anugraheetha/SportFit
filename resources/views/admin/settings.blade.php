@@ -23,7 +23,7 @@
             </label>
             <p class="adm-help">Off hides "Get a quote", the Commercial links and the home and commercial gym panels on the homepage. The contact form and callbacks stay.</p>
         </div>
-        <h2 class="font-semibold pt-2">Shop details (on invoices, in the footer and on the contact page)</h2>
+        <h2 class="font-semibold pt-2">Shop details (on invoices and in the footer; phone and email also on the contact page)</h2>
         <div><label class="adm-label" for="shop_name">Legal / shop name</label>
             <input id="shop_name" name="shop_name" value="{{ old('shop_name', $shop['name']) }}" class="mt-1 w-full adm-input"></div>
         <div><label class="adm-label" for="shop_address">Address</label>

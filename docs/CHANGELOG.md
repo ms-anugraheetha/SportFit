@@ -9,6 +9,16 @@
 - Admin > Settings: only the WhatsApp heading changed. New label "Continue" in English and Arabic; "How can we help?" is no longer used and was removed.
 - Tests updated in `SupportButtonTest`. No migration. `public/build` is already rebuilt.
 
+## 2026-12-28 (contact page redesigned, owner's reference)
+
+- The contact page is now a large heading on a sand background with two fold-out sections (plus and minus buttons): "Send a message" (the form) and "Contact details" (phone, WhatsApp, email). The address is no longer on this page; it stays in the footer and on invoices. On desktop the heading is on the left and the sections on the right. Layout idea from the owner's reference; colours, font and wording are SportFit's.
+- Form: the same fields and rules as before, in white boxes with the label inside. Required fields are marked with *.
+- Sections start closed. The form starts open for callback, quote and product links and after a mistake. Once sent, it closes and the thank-you note shows under the heading.
+- The Continue button in the support panel opens the form section (`#send-message`). `#contact-details` opens the other section.
+- Admin > Settings: only the "Shop details" heading changed, to say which details appear on the contact page.
+- Code: `<x-contact-section>`, `<x-contact-field>`, `contactSections` in `app.js`, `:sand="true"` on `<x-store-layout>` (sand page down to the footer). `<x-contact-details>` is replaced by the sections.
+- Tests: `ContactPageTest`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (support menu with two options, owner request)
 
 - The menu of the round support button now has two options only: "Send a message" (the contact form) and "Contact details". Both open the contact page; the second jumps to the details. WhatsApp and Call us are no longer in the menu itself.
