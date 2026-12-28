@@ -119,6 +119,7 @@
                         </div>
                     @endif
 
+                    <x-form-expired class="mb-4" />
                     {{ $slot }}
                 </div>
             </main>

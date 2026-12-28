@@ -206,3 +206,6 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\M
         });
     });
 
+// Wrong addresses. Without this route they skip the session, so the "not found" page would show an empty cart
+// and a logged-in customer as a guest.
+Route::fallback(fn () => abort(404));

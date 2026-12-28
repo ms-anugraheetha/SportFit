@@ -45,6 +45,7 @@
             <div class="relative -mt-6 flex flex-1 flex-col rounded-t-3xl bg-white pb-safe lg:mt-0 lg:rounded-none">
                 <div class="hidden justify-end px-12 pt-8 lg:flex"><x-language-switch /></div>
                 <main class="mx-auto w-full max-w-md px-5 pb-10 pt-9 lg:my-auto lg:px-0 lg:py-12">
+                    <x-form-expired class="mb-6" />
                     {{ $slot }}
                 </main>
             </div>
