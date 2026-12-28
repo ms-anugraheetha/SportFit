@@ -37,6 +37,21 @@ class AdminAccessTest extends TestCase
         }
     }
 
+    public function test_the_shop_links_to_the_admin_panel_for_staff_only(): void
+    {
+        $link = 'href="'.route('admin.dashboard').'"';
+
+        // Once in the desktop header and once in the phone menu
+        foreach (Role::cases() as $role) {
+            $html = $this->actingAs($this->userWithRole($role))->get('/en')->assertOk()->getContent();
+            $this->assertSame(2, substr_count($html, $link), $role->value);
+        }
+
+        $this->actingAs($this->userWithRole(null))->get('/en')->assertOk()->assertDontSee($link, false);
+        auth()->logout();
+        $this->get('/en')->assertOk()->assertDontSee($link, false);
+    }
+
     public function test_role_is_not_mass_assignable(): void
     {
         $user = User::factory()->create();
