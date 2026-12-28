@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 (support button opens a two-tab panel, owner request)
+
+- The round support button now dims the page and opens a dark panel with a Close button and two tabs, after the owner's reference screenshots. "Contact details" shows the shop's phone, WhatsApp and email, each tappable, and each only when it is filled in under Admin > Settings. "Send a message" has one line and a Continue button that opens the contact page. This replaces the small white menu.
+- With no contact details filled in, the panel opens on "Send a message".
+- Built as a native `<dialog>` (`<x-support-button>`, `supportPanel` in `app.js`): keyboard focus stays inside, Escape and a tap outside close it, arrow keys switch tabs, and the page behind does not scroll.
+- Admin > Settings: only the WhatsApp heading changed. New label "Continue" in English and Arabic; "How can we help?" is no longer used and was removed.
+- Tests updated in `SupportButtonTest`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (support menu with two options, owner request)
 
 - The menu of the round support button now has two options only: "Send a message" (the contact form) and "Contact details". Both open the contact page; the second jumps to the details. WhatsApp and Call us are no longer in the menu itself.

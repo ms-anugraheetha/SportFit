@@ -16,9 +16,9 @@ class SupportButtonTest extends AdminTestCase
         $this->variant($product);
 
         foreach (['', '/products', '/products/'.$product->slug, '/cart', '/contact'] as $page) {
-            $this->get('/en'.$page)->assertOk()->assertSee('data-support', false)->assertSee('How can we help?');
+            $this->get('/en'.$page)->assertOk()->assertSee('data-support', false)->assertSee('id="support-panel"', false);
         }
-        $this->get('/ar')->assertOk()->assertSee('data-support', false)->assertSee('كيف يمكننا مساعدتك؟');
+        $this->get('/ar')->assertOk()->assertSee('data-support', false)->assertSee('بيانات التواصل');
     }
 
     public function test_button_is_hidden_on_both_checkout_pages(): void
@@ -33,15 +33,37 @@ class SupportButtonTest extends AdminTestCase
         }
     }
 
-    public function test_menu_has_two_options_the_contact_form_and_the_contact_details(): void
+    private function panel(string $url = '/en'): string
     {
-        Setting::put('shop_whatsapp', '+96550000000');
-        $contact = route('enquiries.create', ['locale' => 'en']);
-        $menu = Str::between($this->get('/en')->getContent(), 'id="support-menu"', 'aria-controls="support-menu"');
+        return Str::between($this->get($url)->assertOk()->getContent(), '<dialog', '</dialog>');
+    }
 
-        $this->assertSame(2, substr_count($menu, '<a '));
-        $this->assertStringContainsString('href="'.$contact.'"', $menu);
-        $this->assertStringContainsString('href="'.$contact.'#contact-details"', $menu);
+    public function test_panel_has_a_tab_for_the_details_and_one_that_leads_to_the_contact_form(): void
+    {
+        $panel = $this->panel();
+
+        $this->assertSame(2, substr_count($panel, 'role="tab"'));
+        $this->assertStringContainsString('href="'.route('enquiries.create', ['locale' => 'en']).'#send-message"', $panel);
+        $this->assertStringNotContainsString('<form', $panel);
+        $this->assertStringContainsString('متابعة', $this->panel('/ar'));
+    }
+
+    public function test_panel_shows_only_the_details_that_are_set_and_starts_on_the_message_tab_without_any(): void
+    {
+        $this->get('/en')->assertSee("supportPanel('message')", false);
+        $this->assertStringContainsString('Contact details coming soon.', $this->panel());
+
+        Setting::put('shop_whatsapp', '+96550000000');
+        Setting::put('shop_email', 'help@sportfit.test');
+        $this->get('/en')->assertSee("supportPanel('details')", false);
+        $this->assertStringNotContainsString('tel:', $this->panel());
+
+        Setting::put('shop_phone', '+965 2200 0000');
+        $panel = $this->panel();
+        foreach (['href="tel:+96522000000"', 'href="https://wa.me/96550000000"', 'href="mailto:help@sportfit.test"'] as $link) {
+            $this->assertStringContainsString($link, $panel);
+        }
+        $this->assertStringNotContainsString('coming soon', $panel);
     }
 
     public function test_contact_page_shows_only_the_details_that_are_set(): void
