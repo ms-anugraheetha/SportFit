@@ -143,23 +143,22 @@
         </section>
     @endif
 
-    {{-- Benefits: a calm sand panel. One compact row on phones, four columns with descriptions from tablet up. --}}
+    {{-- Benefits: line icons between two hairlines, no panel. One row of four on phones, two by two with
+         descriptions on tablets and small laptops, four columns with thin dividers on desktop. --}}
     <section class="container-page {{ $sectionGap }}" aria-label="{{ __('Why SportFit') }}">
-        <ul class="rounded-2xl bg-sand px-3 py-5 md:px-10 md:py-10 flex flex-nowrap items-start justify-between gap-3 overflow-x-auto scrollbar-none md:grid md:grid-cols-4 md:gap-8 md:overflow-visible">
+        <ul class="border-y border-ink/10 py-6 grid grid-cols-4 gap-2 md:grid-cols-2 md:gap-x-10 md:gap-y-10 md:py-10 xl:grid-cols-4 xl:gap-0 xl:py-12">
             @foreach ([
                 ['award', __('Quality'), __('Premium quality'), __('Equipment built to last, from trusted makers.')],
                 ['truck', __('Fast delivery'), __('Fast delivery across Kuwait'), __('Delivered to your door in every area.')],
                 ['wrench', __('Installation'), __('Installation support'), __('Help getting your equipment set up.')],
                 ['chat', __('Expert advice'), __('Expert guidance'), __('Talk to us before you buy.')],
             ] as [$icon, $short, $head, $text])
-                <li class="flex-1 min-w-[4.75rem] flex flex-col items-center text-center gap-1.5 md:flex-row md:items-start md:text-start md:gap-4 md:min-w-0">
-                    <span class="shrink-0 inline-flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-brand shadow-sm">
-                        <x-icon :name="$icon" class="w-5 h-5 md:w-6 md:h-6" />
-                    </span>
-                    <span class="md:hidden text-[11px] font-semibold leading-tight whitespace-nowrap">{{ $short }}</span>
+                <li class="flex flex-col items-center text-center gap-2.5 md:flex-row md:items-start md:text-start md:gap-5 xl:flex-col xl:px-8 xl:border-s xl:border-ink/10 xl:first:border-s-0 xl:first:ps-0">
+                    <x-icon :name="$icon" class="shrink-0 w-7 h-7 md:w-8 md:h-8 text-brand [stroke-width:1.5]" />
+                    <span class="md:hidden text-[11px] font-semibold leading-tight">{{ $short }}</span>
                     <div class="hidden md:block">
-                        <h3 class="font-bold text-sm uppercase tracking-wide">{{ $head }}</h3>
-                        <p class="mt-1 text-sm text-gray-600">{{ $text }}</p>
+                        <h3 class="font-bold text-base leading-snug">{{ $head }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-gray-600 text-pretty">{{ $text }}</p>
                     </div>
                 </li>
             @endforeach

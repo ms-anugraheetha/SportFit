@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 (homepage selling points redesigned, owner request)
+
+- The strip with Premium quality, Fast delivery, Installation support and Expert guidance is no longer a grey panel with white icon circles. It is now white between two thin lines, with larger, finer red line icons and titles in normal case instead of capitals.
+- Desktop (1280 px and wider): four columns with thin dividers, icon above the text, first column in line with the section headings. Tablets and small laptops: two by two. Phones: still one row of four short labels, which now always fits without sideways scrolling.
+- Wording (English and Arabic), icons and position on the page unchanged. Only `home.blade.php`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (admin link in the desktop header, owner request)
 
 - Staff who are logged in now see an "Admin" button in the shop's desktop header, beside the language switch (`store-layout`). Before, only the phone menu had the link. On narrow windows (768 to 1023 px) it is an icon only, and the menu links sit closer together for staff so they fit. Customers and guests do not see it.
