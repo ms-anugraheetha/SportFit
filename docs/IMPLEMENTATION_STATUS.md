@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## No mention of gym setup (2026-12-28, on branch `claude/project-thread-bsbba1`, awaiting the owner's check)
+- Done: contact page intro reworded in English and Arabic (see CHANGELOG).
+- Needs from the owner: merge into `sportfit-kw`, deploy to staging.
+
 ## Language button on phones (2026-12-28, on branch `claude/project-thread-3dgw28`, awaiting the owner's check)
 - Done: language name instead of the globe in the phone header (see CHANGELOG). Full test suite on PHP 8.4 (SQLite): 408 passed, 1 skipped (a PostgreSQL-only check). Header checked in a headless browser from 320 to 1280 px, English and Arabic, guest and staff.
 - Needs from the owner: merge into `sportfit-kw`, deploy to staging.

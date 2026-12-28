@@ -7,7 +7,7 @@
     $intro = match ($type) {
         'callback' => __('Leave your number and we will call you back.'),
         'quote' => __('Tell us about your gym or facility and what you need. We will get back to you with a quote.'),
-        default => __('Questions about equipment, delivery or setting up a gym? Write to us.'),
+        default => __('Questions about equipment or delivery? Write to us.'),
     };
 @endphp
 <x-store-layout :title="$heading">

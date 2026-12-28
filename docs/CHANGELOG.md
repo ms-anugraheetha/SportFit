@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (no mention of gym setup, owner request)
+
+- The contact page intro no longer mentions setting up a gym. It now reads "Questions about equipment or delivery? Write to us.", and the Arabic drops the same words. This applies whether quotes are on or off.
+- A test in `QuoteRequestTest` reads the shop's main pages in both languages and fails if they mention commercial work, quotes or gym setup while quotes are off. No migration, no build needed.
+
 ## 2026-12-28 (language button on phones, owner request)
 
 - The phone header showed a globe alone for the language switch, which was not clear. It now shows the language's name in a small box, like the desktop button: "العربية" on the English site, "English" on the Arabic site. The touch area is still 44 px high.
