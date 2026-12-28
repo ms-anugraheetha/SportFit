@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (admin link in the desktop header, owner request)
+
+- Staff who are logged in now see an "Admin" button in the shop's desktop header, beside the language switch (`store-layout`). Before, only the phone menu had the link. On narrow windows (768 to 1023 px) it is an icon only, and the menu links sit closer together for staff so they fit. Customers and guests do not see it.
+- Test added in `AdminAccessTest`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (green success messages redesigned, owner request)
 
 - **Admin:** success messages ("Order ... is now Shipped.") are no longer a green box. They are a dark card with a red check mark that slides up from the bottom, like the shop's pop-up (`<x-admin.toast>`). It stays 5 to 10 seconds depending on the length, waits while the pointer or focus is on it, and has a close button.
