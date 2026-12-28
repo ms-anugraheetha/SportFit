@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Models\Review;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -55,28 +56,92 @@ class ReviewTest extends OrderTestCase
         $this->assertSame(0, Review::count());
     }
 
-    public function test_verified_buyer_needs_a_delivered_order_with_that_product(): void
+    public function test_verified_buyer_needs_a_delivered_order_from_the_logged_in_customer(): void
     {
         [$order, $variant] = $this->placeOrder('sara@example.com');
         $product = $variant->product;
         $staff = $this->staff(Role::OrderStaff);
+        $sara = User::factory()->create(['email' => 'sara@example.com']);
 
         // Order only placed, not delivered: not verified.
+        $this->actingAs($sara);
         $this->submit($product);
         $first = Review::firstOrFail();
         $this->assertFalse($first->verified_purchase);
 
         // Delivered after the review was written: the badge is decided at approval.
         $this->actingAs($staff)->post("/admin/orders/{$order->id}/status", ['status' => 'delivered']);
-        $this->actingAs($staff)->post("/admin/reviews/{$first->id}/approve");
-        $this->assertTrue($first->fresh()->verified_purchase);
+        $this->assertTrue($this->approved($first, $staff)->verified_purchase);
         $this->get('/en/products/'.$product->slug)->assertSee('Verified Buyer');
+    }
 
-        // Someone else's email is never verified.
-        $this->submit($product, ['reviewer_email' => 'stranger@example.com']);
-        $stranger = Review::latest('id')->first();
-        $this->actingAs($staff)->post("/admin/reviews/{$stranger->id}/approve");
-        $this->assertFalse($stranger->fresh()->verified_purchase);
+    public function test_typing_a_buyers_email_does_not_earn_the_badge(): void
+    {
+        [$order, $variant] = $this->placeOrder('sara@example.com');
+        $staff = $this->staff(Role::OrderStaff);
+        $this->actingAs($staff)->post("/admin/orders/{$order->id}/status", ['status' => 'delivered']);
+
+        $unverified = User::factory()->unverified()->create(['email' => 'sara@example.com']);
+        foreach ([null, User::factory()->create(), $unverified] as $visitor) {
+            $visitor ? $this->actingAs($visitor) : auth()->logout();
+            $this->submit($variant->product);
+            $review = Review::latest('id')->first();
+            $this->assertFalse($review->verified_purchase);
+            $this->assertFalse($this->approved($review, $staff)->verified_purchase);
+        }
+
+        // An order placed while logged in counts, whatever email was typed at checkout.
+        $order->update(['user_id' => $unverified->id, 'email' => 'other@example.com']);
+        $this->actingAs($unverified);
+        $this->submit($variant->product);
+        $this->assertTrue(Review::latest('id')->first()->verified_purchase);
+    }
+
+    private function approved(Review $review, User $staff): Review
+    {
+        $this->actingAs($staff)->post("/admin/reviews/{$review->id}/approve");
+
+        return $review->fresh();
+    }
+
+    public function test_hidden_data_is_removed_from_photos(): void
+    {
+        Storage::fake('public');
+        $product = $this->product('Private Bench');
+        $this->variant($product, ['sku' => 'PR-1']);
+
+        $image = imagecreatetruecolor(30, 20);
+        ob_start();
+        imagejpeg($image);
+        $jpeg = ob_get_clean();
+        ob_start();
+        imagepng($image);
+        $png = ob_get_clean();
+
+        // Rotated phone photo: Exif with the rotation flag (6) and a GPS marker, plus a comment and data after the end.
+        $exif = "Exif\0\0II*\0".pack('V', 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, 6, 0).pack('V', 0).'GPS-SECRET';
+        $jpeg = "\xFF\xD8\xFF\xE1".pack('n', strlen($exif) + 2).$exif."\xFF\xFE".pack('n', 12).'GPS-SECRET'.substr($jpeg, 2).'GPS-SECRET';
+        $text = "Comment\0GPS-SECRET";
+        $png = substr($png, 0, 33).pack('N', strlen($text)).'tEXt'.$text.pack('N', crc32('tEXt'.$text)).substr($png, 33);
+
+        $this->submit($product, ['images' => [
+            UploadedFile::fake()->createWithContent('a.jpg', $jpeg), UploadedFile::fake()->createWithContent('b.png', $png),
+        ]])->assertSessionHasNoErrors();
+
+        $paths = Review::firstOrFail()->images()->orderBy('id')->pluck('image');
+        $this->assertStringEndsWith('.jpg', $paths[0]);
+        $this->assertStringEndsWith('.png', $paths[1]);
+        foreach ($paths as $path) {
+            $stored = Storage::disk('public')->get($path);
+            $this->assertStringNotContainsString('GPS-SECRET', $stored);
+            $this->assertSame([30, 20], array_slice(getimagesizefromstring($stored), 0, 2));
+            $this->assertNotFalse(imagecreatefromstring($stored));
+        }
+        $this->assertStringContainsString(pack('nnNn', 0x0112, 3, 1, 6), Storage::disk('public')->get($paths[0]), 'rotation is kept');
+
+        // Looks like a picture but is cut off in the header: refused, and no half-saved review stays behind.
+        $this->submit($product, ['images' => [UploadedFile::fake()->createWithContent('c.png', substr($png, 0, 40))]])->assertSessionHasErrors('images');
+        $this->assertSame(1, Review::count());
     }
 
     public function test_rejected_reviews_are_not_shown_and_moderation_is_staff_only(): void

@@ -268,7 +268,7 @@
                         <div>
                             <label class="block text-sm font-semibold" for="reviewer_email">{{ __('Email') }}</label>
                             <input id="reviewer_email" name="reviewer_email" type="email" required dir="ltr" value="{{ old('reviewer_email', auth()->user()?->email) }}" class="{{ $input }}" aria-describedby="email-note">
-                            <p id="email-note" class="text-xs text-gray-500 mt-1.5">{{ __('Not shown. Used to confirm you bought this product.') }}</p>
+                            <p id="email-note" class="text-xs text-gray-500 mt-1.5">{{ auth()->check() ? __('Not shown on the site.') : __('Not shown on the site. Bought this product? Log in first to get the Verified Buyer badge.') }}</p>
                         </div>
                     </div>
                     <div>

@@ -72,7 +72,7 @@
 
 ## Step 5 (orders admin, reviews, enquiries, invoices), approved 2026-12-12
 - Tracking number is free text (no courier integration).
-- Reviews: up to 3 photos, JPG/PNG, 2 MB each. Moderation by Owner and Order Staff. Verified Buyer is decided from a delivered order with the reviewer's email, re-checked at approval.
+- Reviews: up to 3 photos, JPG/PNG, 2 MB each. Moderation by Owner and Order Staff. Verified Buyer needs a logged-in reviewer (changed 2026-12-28, approved by the owner as a security fix): a delivered order with the product, placed from their account or with their verified email, re-checked at approval. Guests can still review, without the badge.
 - Invoice number = order number. Invoice is English; Arabic later if the business wants it. Delivered as a print-friendly page (Print / Save as PDF) so no new package is needed; a real PDF can be added later.
 - Enquiries and callbacks go to the same staff email as new orders.
 

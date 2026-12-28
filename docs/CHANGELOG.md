@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 (security review fixes, approved by the owner)
+
+- **Login email:** changing it on the profile page now needs the current password. The box appears only when the email is edited. The old address gets a warning email in the customer's language (`EmailChangedNotification`). Same for customers and staff.
+- **Staff accounts** can no longer be deleted from the profile page, so the shop always keeps an Owner. The Owner switches staff off in Admin > Staff. Customers can still delete their account.
+- **Review photos:** GPS position, camera details and comments are removed on upload (`App\Support\PhotoMetadata`). The picture is not re-compressed; rotation and colour profile are kept. Photos uploaded before this change are not touched.
+- **Verified Buyer badge** needs a logged-in customer with a delivered order for the product, placed from their account or with their verified email. A typed email no longer counts. Guests can still review, without the badge. Badges already given stay. The note under the email box says so.
+- **Packages:** egulias/email-validator 4.0.7, league/commonmark 2.12.0, nesbot/carbon 3.17.0, nette/utils 4.1.7. `composer audit` is clean.
+- Tests: `ProfileTest`, `ReviewTest`. No migration. New labels in English and Arabic.
+
 ## 2026-12-28 (simpler admin dashboard, owner request)
 
 - The dashboard now has five blocks in this order: To do, Sales, Best sellers, Sales by category, Latest orders. On a phone it is less than half as long as before.

@@ -94,10 +94,12 @@
                     @include('profile.partials.update-password-form')
                 </section>
 
-                {{-- Danger zone --}}
+                {{-- Danger zone. Staff accounts are switched off by the Owner instead. --}}
+                @if ($user->role === null)
                 <section id="delete" class="rounded-lg border border-brand/30 bg-white p-4 md:p-6" aria-labelledby="delete-title">
                     @include('profile.partials.delete-user-form')
                 </section>
+                @endif
             </div>
         </div>
     </div>

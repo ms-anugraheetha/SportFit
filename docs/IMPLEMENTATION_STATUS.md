@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Security review fixes (2026-12-28, approved by the owner, waiting for merge)
+- Done: password needed to change a login email, staff cannot delete their own account, hidden data removed from review photos, Verified Buyer only for logged-in buyers, four PHP packages updated (see CHANGELOG).
+- Needs from the owner: merge, `docker compose exec app composer install` (new package versions), `docker compose restart worker`, deploy to staging, check the new Arabic labels.
+
 ## Support button panel (2026-12-28, merge approved by the owner)
 - Done: headset icon on the button, and a dark panel with "Contact details" and "Send a message" tabs (see CHANGELOG). Full test suite in the assistant's sandbox (PHP 8.3, SQLite). Checked in a headless browser at 320, 390 and 1440 px, in Arabic at 390 px, and with a keyboard. Not tried on a real iPhone.
 - Needs from the owner: deploy to staging, and enter the phone, email and WhatsApp number in Admin > Settings.
@@ -71,7 +75,7 @@
 ## Security review fixes (2026-12-24, approved by the owner, before staging)
 - Done: reset links always use `APP_URL`, forwarded headers trusted only from `TRUSTED_PROXIES`, npm packages updated. Full suite run in the assistant's sandbox (PHP 8.3 with Symfony 7.4, SQLite): 334 passed, 1 skipped. Vite build passes.
 - Needs the owner: `docker compose exec app npm install`, `npm run build`, and the test suite. After the staging deploy, check that `APP_URL` is the address the site opens on.
-- Open: the "Verified Buyer" badge trusts the email typed in the review form.
+- The "Verified Buyer" badge no longer trusts the email typed in the review form (fixed 2026-12-28, see above).
 
 ## Support button (2026-12-24, approved by the owner)
 - Done: button and menu on shop pages, hidden on checkout, WhatsApp number in Settings. Full suite in the assistant's sandbox (PHP 8.3, SQLite), together with the login, guest checkout, account security and saved addresses changes: 377 passed, 1 skipped. Checked in a headless browser at 320, 390 and 1440 px, and in Arabic at 390 px.
