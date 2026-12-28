@@ -18,6 +18,14 @@
 - Also changed because of this: staff alert emails without an address in Settings skip an Owner whose access is off; `<x-password-field>` accepts a named error bag.
 - Tests: `StaffTest`. Needs `php artisan migrate` (adds one column, no reset). `public/build` is already rebuilt.
 
+## 2026-12-28 (invoice redesign)
+
+- `invoices/show` (customer and admin links) is now a plain white document: logo on white, shop details on the right, one row for invoice number, date and payment, "Bill to" and "Deliver to" side by side, a lighter item table and a black total. The black header band, the sand boxes and the red labels are gone. The option or SKU sits under the item name, and Qty comes before Price.
+- The delivery address is grouped as on the order page (block, street and building on one line). Area and governorate print once when they have the same name.
+- Print and PDF: the browser no longer adds its date, page title and web address, which showed the customer's private order link. Long orders repeat the column titles and keep margins on every page.
+- Phones: each item is two lines, name first, then quantity x price and the total.
+- New file `public/images/sportfit-logo-on-light.svg` (same logo, "FIT" in black). Amounts unchanged. No migration, no `npm run build`. Test added in `InvoiceTest`.
+
 ## 2026-12-28 (homepage promo panels hidden for launch)
 
 - The "Create your home gym" panel now shows only while quotes are on (Admin > Settings), like the commercial panel. With quotes off, the homepage goes straight from the banner to Shop by Category. The help text under the quotes switch says so. Test updated in `SubcategoryTest`. No migration.
