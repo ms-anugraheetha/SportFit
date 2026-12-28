@@ -10,6 +10,10 @@
 - Seven new labels in `lang/en.json` and `lang/ar.json` (the business should check the Arabic). Tests: `FreeDeliveryTest`, `BrandTest`, and new cases in `QuoteRequestTest` and `ProductImportTest`.
 - Needs `php artisan migrate` (adds only, no reset). `public/build` is already rebuilt.
 
+## 2026-12-26 (first staging deploy: health check over IPv6; pushed 2026-12-28)
+
+- The first Railway deploy built and migrated, but its health check failed: Railway connects to the container over IPv6 and nginx listened on IPv4 only. `docker/entrypoint.sh` now adds an IPv6 `listen` line to the production nginx config when the host has IPv6 (nginx refuses to start with that line where it does not). Local development is not affected. Staging has been running with this fix since 2026-12-26.
+
 ## 2026-12-24 (guest or login choice at checkout; for the staging deploy)
 
 - New page `/{locale}/checkout/start`: guests who press Checkout in the cart choose "Continue as guest", "Log in" or "Create an account" (approved by the owner on 2026-12-24). Log in and register return to checkout with the cart. Logged-in customers go straight to the form. "Continue as guest" on the login page still opens the form directly, so nobody chooses twice.

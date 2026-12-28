@@ -1,9 +1,12 @@
 # Implementation status (2026-12-24)
 
-## Client's launch changes (2026-12-27, on branch `claude/project-thread-bsbba1`, awaiting the owner's check)
+## Client's launch changes (2026-12-27, merged into `sportfit-kw`, on staging since 2026-12-28)
 - Done: quotes switch (off), free delivery amount, brands (admin, product form, import, shop filter and sort), skeleton loading. Full test suite on PHP 8.4: 393 passed, 1 skipped (a PostgreSQL-only check). Migration and rollback checked on PostgreSQL 17; pages checked in a headless browser on phone and desktop sizes, English and Arabic.
-- Needs from the owner: `php artisan migrate` (adds only), check in the browser, merge into `sportfit-kw`.
 - Needs from the business: the free delivery amount in KWD, the brand of each product, a review of the Arabic wording.
+
+## First staging deploy (2026-12-26, online)
+- Railway Trial, set up in the dashboard and deployed with `railway up` for `web`, `worker` and `scheduler` (the client's account has no access to the GitHub repository, so a push does not update staging). The health check first failed on IPv6; the fix in `docker/entrypoint.sh` works on staging.
+- Emails are written to the log on staging (`MAIL_MAILER=log`): Railway blocks SMTP below the Pro plan.
 
 ## Combined for the first staging deploy (2026-12-24, approved by the owner; deploy planned for 2026-12-25)
 - Login and account pages, guest or login choice at checkout, account security and saved addresses are combined and tested together. Not committed or pushed until the owner has run the tests and given an OK.
