@@ -52,12 +52,6 @@ class Setting extends Model
         ];
     }
 
-    /** Opening hours for the contact page in the visitor's language: Arabic falls back to English. Null when not set. */
-    public static function shopHours(): ?string
-    {
-        return (app()->getLocale() === 'ar' ? static::get('shop_hours_ar') : null) ?: static::get('shop_hours');
-    }
-
     /** Quote requests ("Get a quote", the Commercial links). Off unless the Owner switches them on in Settings. */
     public static function quotesEnabled(): bool
     {

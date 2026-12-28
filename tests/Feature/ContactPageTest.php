@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Models\Setting;
 use Illuminate\Support\Str;
 use Tests\Feature\Admin\AdminTestCase;
@@ -22,8 +21,8 @@ class ContactPageTest extends AdminTestCase
 
     public function test_sections_start_closed_in_both_languages(): void
     {
-        foreach (['/en/contact' => ['Send a message', 'Contact details', 'Find us'], '/ar/contact' => ['أرسل رسالة', 'بيانات التواصل', 'موقعنا']] as $url => $titles) {
-            foreach (['send-message', 'contact-details', 'find-us'] as $i => $id) {
+        foreach (['/en/contact' => ['Send a message', 'Contact details'], '/ar/contact' => ['أرسل رسالة', 'بيانات التواصل']] as $url => $titles) {
+            foreach (['send-message', 'contact-details'] as $i => $id) {
                 $section = $this->section($id, $url);
                 $this->assertFalse($this->isOpen($section), "$url $id");
                 $this->assertStringContainsString($titles[$i], $section);
@@ -46,44 +45,21 @@ class ContactPageTest extends AdminTestCase
         $this->assertFalse($this->isOpen(Str::between($page, '<details id="send-message"', '</details>')));
     }
 
-    public function test_sections_show_only_the_details_that_are_set(): void
+    public function test_contact_details_show_only_what_is_set(): void
     {
-        foreach (['contact-details', 'find-us'] as $id) {
-            $this->assertStringContainsString('Contact details coming soon.', $this->section($id));
-            $this->assertStringNotContainsString('<a ', $this->section($id));
-        }
+        $empty = $this->section('contact-details');
+        $this->assertStringContainsString('Contact details coming soon.', $empty);
+        $this->assertStringNotContainsString('<a ', $empty);
 
         Setting::put('shop_whatsapp', '+96550000000');
-        Setting::put('shop_phone', '+965 2200 0000');
         Setting::put('shop_email', 'help@sportfit.test');
-        Setting::put('shop_address', 'Block 1, Shuwaikh');
+        $this->assertStringNotContainsString('tel:', $this->section('contact-details'));
 
+        Setting::put('shop_phone', '+965 2200 0000');
         $details = $this->section('contact-details');
-        $find = $this->section('find-us');
         foreach (['href="https://wa.me/96550000000"', '+96550000000</bdi>', 'href="tel:+96522000000"', 'href="mailto:help@sportfit.test"'] as $expected) {
             $this->assertStringContainsString($expected, $details);
         }
-        foreach (['Block 1, Shuwaikh', 'query=Block%201%2C%20Shuwaikh"'] as $expected) {
-            $this->assertStringContainsString($expected, $find);
-        }
-        $this->assertStringNotContainsString('tel:', $find);
-        $this->assertStringNotContainsString('coming soon', $details.$find);
-        $this->assertStringNotContainsString('Opening hours', $find);
-    }
-
-    public function test_owner_sets_opening_hours_and_arabic_falls_back_to_english(): void
-    {
-        $save = fn (array $hours) => $this->actingAs($this->staff(Role::Owner))
-            ->put('/admin/settings', ['max_product_images' => 8, 'shop_phone' => '2200 0000'] + $hours)->assertSessionHasNoErrors();
-
-        $save(['shop_hours' => 'Saturday to Thursday: 9:00 to 21:00']);
-        foreach (['/en/contact', '/ar/contact'] as $url) {
-            $this->assertStringContainsString('Saturday to Thursday', $this->section('find-us', $url));
-        }
-
-        $save(['shop_hours' => 'Saturday to Thursday: 9:00 to 21:00', 'shop_hours_ar' => 'السبت إلى الخميس']);
-        $this->assertStringContainsString('السبت إلى الخميس', $this->section('find-us', '/ar/contact'));
-        $this->assertStringContainsString('Saturday to Thursday', $this->section('find-us'));
-        $this->get('/admin/settings')->assertSee('السبت إلى الخميس');
+        $this->assertStringNotContainsString('coming soon', $details);
     }
 }

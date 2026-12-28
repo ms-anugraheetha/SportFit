@@ -23,7 +23,7 @@
             </label>
             <p class="adm-help">Off hides "Get a quote", the Commercial links and the home and commercial gym panels on the homepage. The contact form and callbacks stay.</p>
         </div>
-        <h2 class="font-semibold pt-2">Shop details (on invoices, in the footer and on the contact page)</h2>
+        <h2 class="font-semibold pt-2">Shop details (on invoices and in the footer; phone and email also on the contact page)</h2>
         <div><label class="adm-label" for="shop_name">Legal / shop name</label>
             <input id="shop_name" name="shop_name" value="{{ old('shop_name', $shop['name']) }}" class="mt-1 w-full adm-input"></div>
         <div><label class="adm-label" for="shop_address">Address</label>
@@ -38,13 +38,6 @@
         <div><label class="adm-label" for="shop_whatsapp">WhatsApp number</label>
             <input id="shop_whatsapp" name="shop_whatsapp" type="tel" value="{{ old('shop_whatsapp', $whatsapp) }}" class="mt-1 w-full adm-input" aria-describedby="shop_whatsapp_help">
             <p id="shop_whatsapp_help" class="adm-help">Opens a WhatsApp chat with this number. Leave empty to hide WhatsApp.</p></div>
-        <h2 class="font-semibold pt-2">Opening hours (on the contact page)</h2>
-        <div><label class="adm-label" for="shop_hours">Opening hours in English</label>
-            <textarea id="shop_hours" name="shop_hours" rows="2" maxlength="300" class="mt-1 w-full adm-input" aria-describedby="shop_hours_help">{{ old('shop_hours', $hours) }}</textarea>
-            <p id="shop_hours_help" class="adm-help">For example "Saturday to Thursday: 9:00 to 21:00". Leave empty to hide the hours.</p></div>
-        <div><label class="adm-label" for="shop_hours_ar">Opening hours in Arabic</label>
-            <textarea id="shop_hours_ar" name="shop_hours_ar" rows="2" maxlength="300" dir="rtl" class="mt-1 w-full adm-input" aria-describedby="shop_hours_ar_help">{{ old('shop_hours_ar', $hoursAr) }}</textarea>
-            <p id="shop_hours_ar_help" class="adm-help">Leave empty to show the English text on the Arabic page.</p></div>
         <button type="submit" class="adm-btn adm-btn-primary">Save</button>
     </form>
 </x-admin-layout>

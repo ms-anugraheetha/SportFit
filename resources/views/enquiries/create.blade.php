@@ -14,7 +14,6 @@
     $shop = \App\Models\Setting::shop();
     $tel = \App\Models\Setting::telUrl();
     $whatsapp = \App\Models\Setting::whatsappUrl();
-    $hours = \App\Models\Setting::shopHours();
     $row = 'flex items-start gap-3 border-t border-ink/15 py-4';
 @endphp
 <x-store-layout :title="$heading" :sand="true">
@@ -73,30 +72,6 @@
                 @unless ($tel || $whatsapp || $shop['email'])
                     <p>{{ __('Contact details coming soon.') }}</p>
                 @endunless
-            </x-contact-section>
-
-            <x-contact-section id="find-us" :title="__('Find us')">
-                @if ($shop['address'] || $hours)
-                    <p class="pb-4 text-lg font-bold">{{ $shop['name'] }}</p>
-                    @if ($shop['address'])
-                        <div class="{{ $row }}">
-                            <x-icon name="pin" class="w-5 h-5 mt-0.5 shrink-0 text-brand" />
-                            <div class="min-w-0">
-                                <p class="whitespace-pre-line">{{ $shop['address'] }}</p>
-                                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($shop['address']) }}" target="_blank" rel="noopener"
-                                   class="inline-flex min-h-[2.75rem] items-center font-semibold underline underline-offset-4 hover:text-brand">{{ __('Open in Google Maps') }}</a>
-                            </div>
-                        </div>
-                    @endif
-                    @if ($hours)
-                        <div class="{{ $row }}">
-                            <x-icon name="clock" class="w-5 h-5 mt-0.5 shrink-0 text-brand" />
-                            <p class="min-w-0 whitespace-pre-line"><span class="sr-only">{{ __('Opening hours') }}: </span>{{ $hours }}</p>
-                        </div>
-                    @endif
-                @else
-                    <p>{{ __('Contact details coming soon.') }}</p>
-                @endif
             </x-contact-section>
         </div>
     </div>
