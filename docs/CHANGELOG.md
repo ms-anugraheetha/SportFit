@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 (error alerts through Sentry, plan approved by the owner)
+
+- An email goes out when a page crashes, a background job (such as an order email) gives up after its last try, a product import stops, or a payment check fails. **Off until `SENTRY_LARAVEL_DSN` is set**; setup steps are in `DEPLOYMENT.md`.
+- Every 5 minutes the scheduler queues a small `Heartbeat` job that the worker runs. If either stops, Sentry alerts after two missed signals.
+- Wrong links, form mistakes and wrong passwords send nothing. A job that will be tried again is not reported yet. The same error is sent at most 20 times an hour.
+- **Privacy:** forms, cookies, headers, IP addresses, user details and database values are switched off. Emails, phone numbers and private link codes are removed from error texts. A test makes checkout crash and checks that no customer detail is in the message.
+- Code: `config/sentry.php`, `App\Support\ErrorReport`, `App\Jobs\Heartbeat`. Tests: `ErrorAlertsTest`. New package `sentry/sentry-laravel` 4.32. No migration.
+
 ## 2026-12-29 (search engine basics, plan approved by the owner)
 
 - **Sitemap** at `/sitemap.xml`: home, shop, contact, categories with visible products, visible products and published support pages, in English and Arabic. Cached for up to an hour and refreshed after any admin save. `robots.txt` is now a route and points to it (not on staging).

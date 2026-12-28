@@ -3,7 +3,8 @@
 ## Error pages, search basics and error alerts (2026-12-29, plan approved by the owner)
 - Done: branded error pages (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic, with the database missing and in maintenance mode.
 - Done: search engine basics (see CHANGELOG). Not yet checked with Google's own tools, which need the public site.
-- Next, as its own pull request: error alerts through Sentry's free plan.
+- Done: error alerts through Sentry (see CHANGELOG). Tested without a real Sentry account, so the first real email is still to be checked on staging.
+- Needs from the owner for the alerts: `docker compose exec app composer install`, a free Sentry account and its key in Railway (steps in `DEPLOYMENT.md`).
 - At launch: add sportfitkw.com to Google Search Console and submit `/sitemap.xml`. Needs access to the domain's DNS settings.
 - Needs from the owner: merge, deploy to staging, and have the business check the Arabic wording and the home page description.
 
