@@ -1,8 +1,12 @@
 # Implementation status (2026-12-24)
 
-## Homepage selling points redesign (2026-12-28, on branch `claude/project-thread-zfxwb9`, awaiting the owner's check)
+## Homepage selling points redesign (2026-12-28, merged into `sportfit-kw`)
 - Done: see CHANGELOG. Full test suite on PHP 8.4 (SQLite); checked in a headless browser from 320 to 1440 px, English and Arabic.
-- Needs from the owner: merge into `sportfit-kw`, deploy to staging.
+- Needs from the owner: deploy to staging.
+
+## Admin link in the desktop header (2026-12-28, merged into `sportfit-kw`)
+- Done: "Admin" button for staff in the shop's desktop header (see CHANGELOG). Full test suite on PHP 8.4 (SQLite): 407 passed, 1 skipped (a PostgreSQL-only check). Header checked in a headless browser from phone to desktop widths, English and Arabic.
+- Needs from the owner: deploy to staging.
 
 ## Success messages redesign (2026-12-28, on branch `claude/project-thread-5fkga4`, awaiting the owner's check)
 - Done: no green message boxes left in admin or shop (see CHANGELOG). Full test suite run on PHP 8.4 (SQLite); pages checked in a headless browser on phone and desktop, English and Arabic.

@@ -48,7 +48,7 @@
                     </div>
 
 
-                        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold" aria-label="{{ __('Main') }}">
+                        <nav class="hidden md:flex items-center {{ auth()->user()?->can('access-admin') ? 'gap-3 lg:gap-8' : 'gap-8' }} text-sm font-semibold" aria-label="{{ __('Main') }}">
                         <a href="{{ route('home') }}" class="hover:text-brand" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
                         <a href="{{ route('products.index') }}" class="hover:text-brand">{{ __('Shop') }}</a>
                         <a href="{{ route('orders.track') }}" class="hover:text-brand">{{ __('Track order') }}</a>
@@ -58,6 +58,12 @@
 
                     <div class="flex items-center gap-1 md:gap-2 text-sm">
                         <span class="md:hidden"><x-language-switch tone="dark" :icon-only="true" /></span>
+                        {{-- Staff only. Phones have the same link in the menu. Icon alone below lg, where the header is tight. --}}
+                        @can('access-admin')
+                            <a href="{{ route('admin.dashboard') }}" class="hidden md:inline-flex touch-target lg:h-auto lg:py-1 lg:px-2 gap-1.5 lg:rounded lg:border border-white/20 text-gray-300 hover:text-white" aria-label="Admin" title="Admin">
+                                <x-icon name="dashboard" /><span class="hidden lg:inline">Admin</span>
+                            </a>
+                        @endcan
                         <span class="hidden md:inline-flex"><x-language-switch tone="dark" /></span>
                         <button type="button" class="touch-target hover:text-brand" @click="search = !search; $nextTick(() => search && $refs.q && $refs.q.focus())" :aria-expanded="search" aria-controls="site-search" aria-label="{{ __('Search') }}">
                             <x-icon name="search" />
