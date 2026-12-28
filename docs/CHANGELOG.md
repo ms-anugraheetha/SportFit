@@ -1,11 +1,11 @@
 # Changelog
 
-## 2026-12-28 (contact details in the support menu, owner request)
+## 2026-12-28 (support menu with two options, owner request)
 
-- The small menu of the round support button now also shows the shop's email and address, under WhatsApp and Call us. "Send a message" still opens the contact form page (the owner does not want a form inside the menu).
-- Each contact detail shows only when it is filled in under Admin > Settings. Rows are a little shorter (44 px) so the menu stays small.
-- Admin > Settings: only the help text and the "Shop details" heading changed, to say where the details appear.
-- New label "Address" in English and Arabic. Test added in `SupportButtonTest`. No migration. `public/build` is already rebuilt.
+- The menu of the round support button now has two options only: "Send a message" (the contact form) and "Contact details". Both open the contact page; the second jumps to the details. WhatsApp and Call us are no longer in the menu itself.
+- The contact page has a new "Contact details" box under the form: WhatsApp, phone, email and address (`<x-contact-details>`). Each shows only when it is filled in under Admin > Settings; if none is, it says "Contact details coming soon.", like the footer.
+- Admin > Settings: only headings and help text changed, to say where the details appear.
+- New labels "Contact details" and "Address" in English and Arabic. Tests updated in `SupportButtonTest`. No migration. `public/build` is already rebuilt.
 
 ## 2026-12-28 (no mention of gym setup, owner request)
 

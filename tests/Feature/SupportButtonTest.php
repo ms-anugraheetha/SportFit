@@ -33,30 +33,34 @@ class SupportButtonTest extends AdminTestCase
         }
     }
 
-    public function test_whatsapp_and_call_show_only_when_their_numbers_are_set(): void
+    public function test_menu_has_two_options_the_contact_form_and_the_contact_details(): void
     {
-        $this->get('/en')->assertSee('Send a message')->assertDontSee('wa.me', false)->assertDontSee('href="tel:', false);
+        Setting::put('shop_whatsapp', '+96550000000');
+        $contact = route('enquiries.create', ['locale' => 'en']);
+        $menu = Str::between($this->get('/en')->getContent(), 'id="support-menu"', 'aria-controls="support-menu"');
+
+        $this->assertSame(2, substr_count($menu, '<a '));
+        $this->assertStringContainsString('href="'.$contact.'"', $menu);
+        $this->assertStringContainsString('href="'.$contact.'#contact-details"', $menu);
+    }
+
+    public function test_contact_page_shows_only_the_details_that_are_set(): void
+    {
+        $details = fn () => Str::between($this->get('/en/contact')->assertOk()->getContent(), 'id="contact-details"', '</section>');
+
+        $this->assertStringContainsString('Contact details coming soon.', $details());
+        $this->assertStringNotContainsString('<a ', $details());
 
         Setting::put('shop_whatsapp', '+96550000000');
         Setting::put('shop_phone', '+965 2200 0000');
-
-        $this->get('/en')->assertSee('href="https://wa.me/96550000000"', false)->assertSee('href="tel:+96522000000"', false);
-    }
-
-    public function test_menu_shows_the_contact_details_that_are_set_and_links_to_the_contact_form(): void
-    {
-        $menu = fn () => Str::between($this->get('/en')->getContent(), 'id="support-menu"', 'aria-controls="support-menu"');
-
-        $this->assertStringNotContainsString('mailto:', $menu());
-        $this->assertStringNotContainsString('Address', $menu());
-
         Setting::put('shop_email', 'help@sportfit.test');
         Setting::put('shop_address', 'Block 1, Shuwaikh');
 
-        $this->assertStringContainsString('href="mailto:help@sportfit.test"', $menu());
-        $this->assertStringContainsString('Block 1, Shuwaikh', $menu());
-        $this->assertStringContainsString('href="'.route('enquiries.create', ['locale' => 'en']).'"', $menu());
-        $this->assertStringNotContainsString('<form', $menu());
+        foreach (['href="https://wa.me/96550000000"', 'href="tel:+96522000000"', 'href="mailto:help@sportfit.test"', 'Block 1, Shuwaikh'] as $expected) {
+            $this->assertStringContainsString($expected, $details());
+        }
+        $this->assertStringNotContainsString('coming soon', $details());
+        $this->get('/ar/contact')->assertOk()->assertSee('بيانات التواصل');
     }
 
     public function test_numbers_are_turned_into_working_links(): void

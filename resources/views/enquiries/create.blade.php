@@ -64,5 +64,7 @@
             </div>
             <button type="submit" class="btn-brand">{{ __('Send') }}</button>
         </form>
+
+        <x-contact-details class="mt-10" />
     </div>
 </x-store-layout>

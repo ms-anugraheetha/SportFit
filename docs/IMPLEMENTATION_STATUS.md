@@ -1,7 +1,7 @@
 # Implementation status (2026-12-24)
 
-## Contact details in the support menu (2026-12-28, on branch `claude/project-thread-0sle8v`, awaiting the owner's check)
-- Done: email and address rows in the support menu (see CHANGELOG). Full test suite in the assistant's sandbox (PHP 8.3, SQLite). Checked in a headless browser at 320, 390 and 1440 px, and in Arabic at 390 px.
+## Support menu with two options (2026-12-28, on branch `claude/project-thread-0sle8v`, awaiting the owner's check)
+- Done: two-option menu, contact details box on the contact page (see CHANGELOG). Full test suite in the assistant's sandbox (PHP 8.3, SQLite). Checked in a headless browser at 320, 390 and 1440 px, and in Arabic at 390 px.
 - Needs from the owner: merge into `sportfit-kw`, deploy to staging, and enter the phone, email, address and WhatsApp number in Admin > Settings.
 
 ## No mention of gym setup (2026-12-28, on branch `claude/project-thread-bsbba1`, awaiting the owner's check)

@@ -95,7 +95,7 @@
 - Storefront views must use logical direction classes (ms/me/ps/pe/start/end); a test enforces this.
 
 ## Support button (approved by the owner 2026-12-24)
-- A round button on the shop pages opens a small menu with the shop's contact details (WhatsApp, phone, email, address) and a link to the contact form page. No form inside the menu (owner, 2026-12-28). It is not shown on checkout.
+- A round button on the shop pages opens a small menu with two options: "Send a message" and "Contact details", both on the contact page (owner, 2026-12-28). No form inside the menu. It is not shown on checkout.
 - The WhatsApp option is only a link that opens a chat. WhatsApp notifications are still a future enhancement.
 
 ## Dashboard (2026-12-13, applied by the architect; NEEDS OWNER APPROVAL)
