@@ -70,28 +70,29 @@
     @endphp
 
     {{-- Promo panels: home and commercial, side by side from tablet up and about one screen tall; stacked on phones.
-         The commercial panel shows only while quote requests are on (Admin > Settings); otherwise the home panel fills the row. --}}
-    @php
-        $quotesEnabled = \App\Models\Setting::quotesEnabled();
-        $panels = [['images/promo/home-gym.webp', __('For your home'), __('Create your home gym'), __('Everything you need to train at home, delivered across Kuwait.'), route('products.index'), __('Shop home gym'), 'btn-brand']];
-        if ($quotesEnabled) {
-            $panels[] = ['images/promo/commercial-gym.webp', __('For your business'), __('Commercial gym solutions'), __('Equipment and advice for gyms, hotels and corporate facilities.'), route('enquiries.create', ['type' => 'quote']), __('Get a quote'), 'btn-outline text-white hover:bg-white hover:text-ink'];
-        }
-    @endphp
-    <section class="container-page mt-4 md:mt-8 grid grid-cols-1 {{ $quotesEnabled ? 'md:grid-cols-2' : '' }} gap-4 md:gap-6" aria-label="{{ $quotesEnabled ? __('Home and commercial gyms') : __('For your home') }}">
-        @foreach ($panels as [$photo, $eyebrow, $heading, $text, $url, $button, $buttonClass])
-            <article class="group relative isolate overflow-hidden rounded-2xl flex items-end h-[calc(50svh-3rem)] min-h-[18rem] {{ $quotesEnabled ? 'md:h-[calc(100svh-8rem)] md:min-h-[34rem] md:max-h-[56rem]' : 'md:h-[34rem]' }} bg-ink text-white">
-                <img src="{{ asset($photo) }}" alt="" loading="lazy" decoding="async" width="1400" height="1400" class="absolute inset-0 -z-10 w-full h-full object-cover transition duration-700 group-hover:scale-105">
-                <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/35 to-black/0" aria-hidden="true"></div>
-                <div class="w-full p-6 sm:p-8 lg:p-12">
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/70">{{ $eyebrow }}</p>
-                    <h2 class="mt-2 heading-display text-2xl sm:text-3xl lg:text-5xl leading-[1.05] max-w-md">{{ $heading }}</h2>
-                    <p class="mt-3 text-sm md:text-base text-gray-200 max-w-sm">{{ $text }}</p>
-                    <a href="{{ $url }}" class="{{ $buttonClass }} mt-5 md:mt-7">{{ $button }}</a>
-                </div>
-            </article>
-        @endforeach
-    </section>
+         Both show only while quote requests are on (Admin > Settings). Hidden for launch (owner, 2026-12-28). --}}
+    @if (\App\Models\Setting::quotesEnabled())
+        @php
+            $panels = [
+                ['images/promo/home-gym.webp', __('For your home'), __('Create your home gym'), __('Everything you need to train at home, delivered across Kuwait.'), route('products.index'), __('Shop home gym'), 'btn-brand'],
+                ['images/promo/commercial-gym.webp', __('For your business'), __('Commercial gym solutions'), __('Equipment and advice for gyms, hotels and corporate facilities.'), route('enquiries.create', ['type' => 'quote']), __('Get a quote'), 'btn-outline text-white hover:bg-white hover:text-ink'],
+            ];
+        @endphp
+        <section class="container-page mt-4 md:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" aria-label="{{ __('Home and commercial gyms') }}">
+            @foreach ($panels as [$photo, $eyebrow, $heading, $text, $url, $button, $buttonClass])
+                <article class="group relative isolate overflow-hidden rounded-2xl flex items-end h-[calc(50svh-3rem)] min-h-[18rem] md:h-[calc(100svh-8rem)] md:min-h-[34rem] md:max-h-[56rem] bg-ink text-white">
+                    <img src="{{ asset($photo) }}" alt="" loading="lazy" decoding="async" width="1400" height="1400" class="absolute inset-0 -z-10 w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/35 to-black/0" aria-hidden="true"></div>
+                    <div class="w-full p-6 sm:p-8 lg:p-12">
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/70">{{ $eyebrow }}</p>
+                        <h2 class="mt-2 heading-display text-2xl sm:text-3xl lg:text-5xl leading-[1.05] max-w-md">{{ $heading }}</h2>
+                        <p class="mt-3 text-sm md:text-base text-gray-200 max-w-sm">{{ $text }}</p>
+                        <a href="{{ $url }}" class="{{ $buttonClass }} mt-5 md:mt-7">{{ $button }}</a>
+                    </div>
+                </article>
+            @endforeach
+        </section>
+    @endif
 
     {{-- Categories: two per row on phones, four on desktop --}}
     @if ($categories->isNotEmpty())
