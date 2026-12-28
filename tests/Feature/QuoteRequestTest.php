@@ -35,6 +35,23 @@ class QuoteRequestTest extends AdminTestCase
         $this->get('/en')->assertSee('Get a quote')->assertSee('Commercial gym solutions');
     }
 
+    public function test_shop_never_mentions_gym_setup_or_commercial_work_while_quotes_are_off(): void
+    {
+        Setting::put('quotes_enabled', '0');
+        $this->variant($this->product('Treadmill'));
+
+        foreach (['en', 'ar'] as $locale) {
+            foreach (['', '/products', '/products/treadmill', '/cart', '/track-order', '/contact', '/contact?type=callback', '/login', '/register'] as $path) {
+                // Words the customer reads only: file names such as commercial-gym.webp do not count.
+                $html = preg_replace('#<(script|style)\b.*?</\1>#si', ' ', $this->get("/{$locale}{$path}")->assertOk()->getContent());
+                $text = html_entity_decode(strip_tags($html));
+                $this->assertDoesNotMatchRegularExpression('/commercial|\bquotes?\b|setting up|your business|facilit|منشأ|تجاري(?!ة:)|عرض سعر|تجهيز صالة|صالات/iu', $text, "/{$locale}{$path}");
+            }
+        }
+        $this->get('/en/contact')->assertSee('Questions about equipment or delivery? Write to us.');
+        $this->get('/ar/contact')->assertSee('أسئلة عن المعدات أو التوصيل؟ راسلنا.');
+    }
+
     public function test_old_quote_requests_stay_in_the_inbox_when_quotes_are_off(): void
     {
         Mail::fake();
