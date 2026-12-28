@@ -29,11 +29,10 @@ Alpine.data('contactSections', () => ({
     },
 
     reveal() {
-        const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
-        if (! target || ! this.$root.contains(target)) return;
-        const sections = target.matches('[data-contact-section]') ? [target] : target.querySelectorAll('[data-contact-section]');
-        sections.forEach((section) => { section.open = true; });
-        target.scrollIntoView();
+        const section = window.location.hash && document.getElementById(window.location.hash.slice(1));
+        if (! section || ! section.matches('[data-contact-section]')) return;
+        section.open = true;
+        section.scrollIntoView();
     },
 }));
 

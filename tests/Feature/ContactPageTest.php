@@ -22,8 +22,8 @@ class ContactPageTest extends AdminTestCase
 
     public function test_sections_start_closed_in_both_languages(): void
     {
-        foreach (['/en/contact' => ['Send a message', 'Call us', 'Find us'], '/ar/contact' => ['أرسل رسالة', 'اتصل بنا', 'موقعنا']] as $url => $titles) {
-            foreach (['send-message', 'call-us', 'find-us'] as $i => $id) {
+        foreach (['/en/contact' => ['Send a message', 'Contact details', 'Find us'], '/ar/contact' => ['أرسل رسالة', 'بيانات التواصل', 'موقعنا']] as $url => $titles) {
+            foreach (['send-message', 'contact-details', 'find-us'] as $i => $id) {
                 $section = $this->section($id, $url);
                 $this->assertFalse($this->isOpen($section), "$url $id");
                 $this->assertStringContainsString($titles[$i], $section);
@@ -48,7 +48,7 @@ class ContactPageTest extends AdminTestCase
 
     public function test_sections_show_only_the_details_that_are_set(): void
     {
-        foreach (['call-us', 'find-us'] as $id) {
+        foreach (['contact-details', 'find-us'] as $id) {
             $this->assertStringContainsString('Contact details coming soon.', $this->section($id));
             $this->assertStringNotContainsString('<a ', $this->section($id));
         }
@@ -58,15 +58,16 @@ class ContactPageTest extends AdminTestCase
         Setting::put('shop_email', 'help@sportfit.test');
         Setting::put('shop_address', 'Block 1, Shuwaikh');
 
-        $call = $this->section('call-us');
+        $details = $this->section('contact-details');
         $find = $this->section('find-us');
-        foreach (['href="https://wa.me/96550000000"', 'href="tel:+96522000000"'] as $expected) {
-            $this->assertStringContainsString($expected, $call);
+        foreach (['href="https://wa.me/96550000000"', '+96550000000</bdi>', 'href="tel:+96522000000"', 'href="mailto:help@sportfit.test"'] as $expected) {
+            $this->assertStringContainsString($expected, $details);
         }
-        foreach (['Block 1, Shuwaikh', 'query=Block%201%2C%20Shuwaikh"', 'href="tel:+96522000000"', 'href="mailto:help@sportfit.test"'] as $expected) {
+        foreach (['Block 1, Shuwaikh', 'query=Block%201%2C%20Shuwaikh"'] as $expected) {
             $this->assertStringContainsString($expected, $find);
         }
-        $this->assertStringNotContainsString('coming soon', $call.$find);
+        $this->assertStringNotContainsString('tel:', $find);
+        $this->assertStringNotContainsString('coming soon', $details.$find);
         $this->assertStringNotContainsString('Opening hours', $find);
     }
 
@@ -77,13 +78,12 @@ class ContactPageTest extends AdminTestCase
 
         $save(['shop_hours' => 'Saturday to Thursday: 9:00 to 21:00']);
         foreach (['/en/contact', '/ar/contact'] as $url) {
-            $this->assertStringContainsString('Saturday to Thursday', $this->section('call-us', $url));
             $this->assertStringContainsString('Saturday to Thursday', $this->section('find-us', $url));
         }
 
         $save(['shop_hours' => 'Saturday to Thursday: 9:00 to 21:00', 'shop_hours_ar' => 'السبت إلى الخميس']);
-        $this->assertStringContainsString('السبت إلى الخميس', $this->section('call-us', '/ar/contact'));
-        $this->assertStringContainsString('Saturday to Thursday', $this->section('call-us'));
+        $this->assertStringContainsString('السبت إلى الخميس', $this->section('find-us', '/ar/contact'));
+        $this->assertStringContainsString('Saturday to Thursday', $this->section('find-us'));
         $this->get('/admin/settings')->assertSee('السبت إلى الخميس');
     }
 }
