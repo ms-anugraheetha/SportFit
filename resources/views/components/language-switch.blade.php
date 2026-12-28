@@ -1,18 +1,25 @@
-@props(['tone' => 'light', 'iconOnly' => false])
+@props(['tone' => 'light', 'compact' => false])
 @php
     $route = \Illuminate\Support\Facades\Route::current();
     $inStorefront = $route && $route->getName() && str_starts_with($route->uri(), '{locale}');
     $current = app()->getLocale();
     $other = $current === 'ar' ? 'en' : 'ar';
+    $name = $other === 'ar' ? 'العربية' : 'English';
+    $colours = $tone === 'dark' ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900';
+    $border = $tone === 'dark' ? 'border-white/20' : 'border-gray-300';
 @endphp
 
 @if ($inStorefront)
     <a href="{{ route($route->getName(), array_merge($route->parameters(), ['locale' => $other]), true) . (request()->getQueryString() ? '?'.request()->getQueryString() : '') }}"
        hreflang="{{ $other }}"
        lang="{{ $other }}"
-       @if ($iconOnly) aria-label="{{ $other === 'ar' ? 'العربية' : 'English' }}" title="{{ $other === 'ar' ? 'العربية' : 'English' }}" @endif
-       class="inline-flex items-center justify-center gap-1.5 text-sm {{ $iconOnly ? 'touch-target' : 'rounded px-2 min-h-[2.75rem] md:min-h-0 md:py-1 border' }} {{ $tone === 'dark' ? 'text-gray-300 hover:text-white '.($iconOnly ? '' : 'border-white/20') : 'text-gray-600 hover:text-gray-900 '.($iconOnly ? '' : 'border-gray-300') }}">
-        <x-icon name="globe" class="w-5 h-5" />
-        @unless ($iconOnly)<span>{{ $other === 'ar' ? 'العربية' : 'English' }}</span>@endunless
+       class="{{ $compact ? 'touch-target' : 'inline-flex items-center justify-center gap-1.5 rounded px-2 min-h-[2.75rem] md:min-h-0 md:py-1 border '.$border }} text-sm {{ $colours }}">
+        @if ($compact)
+            {{-- Phone header: the name alone, in a slim box inside a full-height touch area. --}}
+            <span class="rounded border {{ $border }} px-2 py-1">{{ $name }}</span>
+        @else
+            <x-icon name="globe" class="w-5 h-5" />
+            <span>{{ $name }}</span>
+        @endif
     </a>
 @endif
