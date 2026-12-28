@@ -34,7 +34,7 @@
 
 ## Notifications
 - Email collected for every order (guests too). Customers get an order confirmation and an email on every status change. Staff are emailed on new orders. Orders and callback requests appear in the admin panel.
-- Email: Gmail SMTP for testing, provider configurable for production. SMS and WhatsApp are future enhancements.
+- Email (approved 2026-12-28, replaces "Gmail SMTP for testing only"): Gmail SMTP for staging and the live site, with Railway on the Pro plan because lower plans block SMTP. The provider stays configurable through the `MAIL_*` variables. SMS and WhatsApp are future enhancements.
 
 ## Reliability
 - Idempotency across order, payment, webhook, stock and refund flows: checkout idempotency keys with DB unique constraints, unique gateway event IDs, stock reserved once per order, refund tracking with provider references, deduplicated status history and emails.

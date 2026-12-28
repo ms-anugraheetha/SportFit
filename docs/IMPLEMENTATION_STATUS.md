@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Email sending (2026-12-28, Gmail with Railway Pro chosen by the owner)
+- Done: decision and setup steps written down (see `DEPLOYMENT.md`, "Before the first real order"). No code change needed.
+- Needs from the owner: Railway Pro, a Gmail app password, the mail variables on `web`, `worker` and `scheduler`, a redeploy, and a test email.
+
 ## Security review fixes (2026-12-28, approved by the owner, waiting for merge)
 - Done: password needed to change a login email, staff cannot delete their own account, hidden data removed from review photos, Verified Buyer only for logged-in buyers, four PHP packages updated (see CHANGELOG).
 - Needs from the owner: merge, `docker compose exec app composer install` (new package versions), `docker compose restart worker`, deploy to staging, check the new Arabic labels.
