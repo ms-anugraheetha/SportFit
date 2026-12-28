@@ -27,6 +27,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use Illuminate\Http\Request;
@@ -38,6 +39,10 @@ Route::get('/', function (Request $request) {
 
     return redirect('/'.$locale);
 });
+
+// For search engines. No session or cookies needed.
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->withoutMiddleware('web')->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->withoutMiddleware('web')->name('robots');
 
 // Storefront: every page lives under /en/... or /ar/...
 Route::prefix('{locale}')

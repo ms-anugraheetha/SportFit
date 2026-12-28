@@ -128,6 +128,7 @@ class ProductController extends Controller
             ->where('is_available', true)
             ->with([
                 'category.parent',
+                'brand',
                 'specs',
                 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('price_minor')->with('attributeValues'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),

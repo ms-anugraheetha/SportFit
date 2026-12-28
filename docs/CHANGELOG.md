@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 (search engine basics, plan approved by the owner)
+
+- **Sitemap** at `/sitemap.xml`: home, shop, contact, categories with visible products, visible products and published support pages, in English and Arabic. Cached for up to an hour and refreshed after any admin save. `robots.txt` is now a route and points to it (not on staging).
+- **English and Arabic linked:** public pages name their main address (canonical) and their other language (hreflang). Filtered and sorted lists point to the plain category.
+- **Kept out of search:** every page except home, shop, categories, products, contact and support pages sends `X-Robots-Tag: noindex`, and so do search results. New pages are private until added to `Seo::PUBLIC_ROUTES`.
+- **Product data for Google** (JSON-LD): name, photos, brand, price in KWD, stock and approved ratings. Products with several variations give a price range.
+- **Link previews** for WhatsApp and social media: product photo, name and description; other pages use `public/images/share.jpg`.
+- **Descriptions** for the home page, shop and categories (the category's own description when it has one).
+- Fixed: the "Search engine description" in Admin > Pages was never used. Arabic support pages now use the Arabic title and text instead of the English search title.
+- Code: `App\Support\Seo`, `SitemapController`. Tests: `SearchEngineTest`. No migration, no new package. Three new labels in English and Arabic.
+
 ## 2026-12-29 (branded error pages, plan approved by the owner)
 
 - **Not found (404):** a shop page with the normal header, a search box and links to the shop and home. Wrong addresses go through a new fallback route, so the cart and login still show correctly there.

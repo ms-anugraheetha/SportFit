@@ -21,12 +21,18 @@
     // SEO fields are English; Arabic pages use the Arabic name and short description.
     $english = app()->getLocale() === 'en';
     $pageTitle = $english && $product->meta_title ? $product->meta_title : $name;
-    $pageDescription = $english && $product->meta_description ? $product->meta_description : $product->localized('short_description');
+    $pageDescription = $english && $product->meta_description ? $product->meta_description : ($product->localized('short_description') ?: $product->localized('description'));
+    $productJson = \App\Support\Seo::productJson($product, route('products.show', $product->slug));
 
     $input = 'mt-1.5 w-full min-h-[2.75rem] rounded-xl border-gray-300 bg-white focus:border-ink focus:ring-ink';
     $heart = 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z';
 @endphp
-<x-store-layout :title="$pageTitle" :description="$pageDescription" :bottom-nav="false">
+<x-store-layout :title="$pageTitle" :description="$pageDescription" :image="$gallery->first()" :bottom-nav="false">
+    <x-slot:head>
+        @if ($productJson)
+            <script type="application/ld+json">{!! $productJson !!}</script>
+        @endif
+    </x-slot:head>
     {{-- "Added to cart" and similar: a short pop-up above the sticky purchase bar on phones. The review thank-you stays in the reviews section. --}}
     @if (session('success') && ! $reviewSent)
         <x-toast :message="session('success')" bottom="bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-8" />

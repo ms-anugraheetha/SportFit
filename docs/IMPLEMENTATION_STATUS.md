@@ -2,8 +2,10 @@
 
 ## Error pages, search basics and error alerts (2026-12-29, plan approved by the owner)
 - Done: branded error pages (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic, with the database missing and in maintenance mode.
-- Next, each as its own pull request: search basics (sitemap, language links, product data), then error alerts through Sentry's free plan.
-- Needs from the owner: merge, deploy to staging, and have the business check the Arabic wording.
+- Done: search engine basics (see CHANGELOG). Not yet checked with Google's own tools, which need the public site.
+- Next, as its own pull request: error alerts through Sentry's free plan.
+- At launch: add sportfitkw.com to Google Search Console and submit `/sitemap.xml`. Needs access to the domain's DNS settings.
+- Needs from the owner: merge, deploy to staging, and have the business check the Arabic wording and the home page description.
 
 ## Arabic footer phone number (2026-12-28, merge approved by the owner)
 - Done: the number sits on the right with the other contact details on Arabic pages (see CHANGELOG). Checked in a headless browser at 390 px, Arabic and English.

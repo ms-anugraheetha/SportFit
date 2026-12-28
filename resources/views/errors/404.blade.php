@@ -1,7 +1,7 @@
 @if (request()->is('admin', 'admin/*'))
     <x-error-page title="Page not found" message="This page doesn't exist, or the item was deleted." />
 @else
-    <x-store-layout :title="__('Page not found')">
+    <x-store-layout :title="__('Page not found')" :index="false">
         <div class="container-page py-12 md:py-20 text-center">
             <h1 class="heading-display text-2xl md:text-3xl">{{ __('Page not found') }}</h1>
             <p class="mt-4 mx-auto max-w-md text-gray-600">{{ __("We can't find that page. It may have moved, or the product is no longer sold.") }}</p>

@@ -1,5 +1,8 @@
 @php
     $title = $activeCategory ? $activeCategory->localized('name') : (request('search') ? __('Search results') : __('All products'));
+    $pageDescription = $activeCategory
+        ? ($activeCategory->localized('description') ?: __('Shop :category in Kuwait at SportFit. Prices in KWD, delivered to your door.', ['category' => $activeCategory->localized('name')]))
+        : __('Browse all SportFit fitness equipment in Kuwait. Prices in KWD, delivered to your door.');
     $priceActive = filled(request('min_price')) || filled(request('max_price'));
     $stockActive = request('availability') === 'in_stock';
     $brandActive = $activeBrands !== [];
@@ -9,7 +12,7 @@
     $typeUrl = fn (?string $slug) => route('products.index', array_filter(array_merge(request()->except(['category', 'page']), ['category' => $slug]), fn ($v) => filled($v)));
     $typeLink = fn (bool $current) => 'flex items-center gap-3 min-h-[2.75rem] rounded-md px-2 hover:bg-sand '.($current ? 'font-bold text-brand' : '');
 @endphp
-<x-store-layout :title="$title" :flash="true">
+<x-store-layout :title="$title" :description="$pageDescription" :flash="true">
     <div class="container-page py-5 md:py-8">
         <nav class="text-xs text-gray-500 mb-4" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}" class="hover:text-brand">{{ __('Home') }}</a> /
