@@ -16,7 +16,7 @@
         <p class="text-sm text-gray-600 mb-6">{{ $intro }}</p>
 
         @if (session('success'))
-            <div class="bg-green-100 text-green-800 px-4 py-3 rounded mb-6" role="status">{{ session('success') }}</div>
+            <x-success-note class="mb-6">{{ session('success') }}</x-success-note>
         @endif
 
         <form method="POST" action="{{ route('enquiries.store') }}" class="space-y-4">

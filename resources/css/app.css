@@ -133,6 +133,15 @@
     50% { opacity: 0.45; }
 }
 
+/* Time left on the admin success message */
+.toast-time {
+    transform-origin: left;
+    animation: toastTime linear forwards;
+}
+@keyframes toastTime {
+    to { transform: scaleX(0); }
+}
+
 /* Hide Alpine-controlled elements until Alpine has started */
 [x-cloak] {
     display: none !important;
