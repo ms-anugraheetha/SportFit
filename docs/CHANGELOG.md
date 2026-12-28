@@ -2,7 +2,7 @@
 
 ## 2026-12-28 (homepage promo panels hidden for launch)
 
-- The "Create your home gym" panel now shows only while quotes are on (Admin > Settings), like the commercial panel. With quotes off, the homepage goes straight from the banner to Shop by Category. Test updated in `SubcategoryTest`. No migration.
+- The "Create your home gym" panel now shows only while quotes are on (Admin > Settings), like the commercial panel. With quotes off, the homepage goes straight from the banner to Shop by Category. The help text under the quotes switch says so. Test updated in `SubcategoryTest`. No migration.
 
 ## 2026-12-27 (client's launch changes, approved by the owner)
 

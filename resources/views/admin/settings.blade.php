@@ -21,7 +21,7 @@
                 <input type="checkbox" name="quotes_enabled" value="1" @checked(old('quotes_enabled', $quotesEnabled)) class="adm-check">
                 Offer quotes for gyms and businesses
             </label>
-            <p class="adm-help">Off hides "Get a quote", the Commercial links and the commercial panel on the homepage. The contact form and callbacks stay.</p>
+            <p class="adm-help">Off hides "Get a quote", the Commercial links and the home and commercial gym panels on the homepage. The contact form and callbacks stay.</p>
         </div>
         <h2 class="font-semibold pt-2">Shop details (printed on invoices)</h2>
         <div><label class="adm-label" for="shop_name">Legal / shop name</label>
