@@ -38,6 +38,13 @@ class ActionCenter
         ];
     }
 
+    /** The newest orders, whatever their status. */
+    public function latestOrders(int $limit = 5): \Illuminate\Support\Collection
+    {
+        return Order::query()->latest('id')->limit($limit)
+            ->get(['id', 'order_number', 'shipping_full_name', 'total_minor', 'order_status', 'created_at']);
+    }
+
     /**
      * Orders that look wrong or stuck, using only recorded data:
      *  - paid_cancelled: an online payment was received but the order is cancelled, so a manual refund is due;

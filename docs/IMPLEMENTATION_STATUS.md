@@ -171,6 +171,7 @@
 - Hero video (2026-12-20): built-in stock clip in `public/videos/` plays when the banner has no picture or video of its own, no play/pause button (owner's choice); video on by default. Needs from the owner: `npm run build`, restart nginx, `php artisan test --filter=HeroStockVideoTest`, then check the homepage on a phone and desktop (clip plays, loops smoothly, Arabic layout).
 
 ## Admin dashboard (2026-12-13, not committed)
+- Simplified 2026-12-28 (owner request): To do, Sales, Best sellers, Sales by category, Latest orders. This replaces the layout described below; `CustomerReport`, `ActivityFeed`, `InventoryReport::unsold`, `SalesReport::statusMix` and the chart groupings are kept but no longer shown. Awaiting the owner's review.
 - Implemented: KPI cards, comparisons, action centre, inventory and customer insights, recent activity, and charts (revenue and orders line charts with day/week/month grouping, order-status donut, revenue by category, top sellers) with loading, empty and error states.
 - Automated tests: `DashboardTest` last run (before the chart work): 3 of 19 failed, all three since fixed in code and not yet re-run. Chart tests are written, not yet run.
 - Manual verification pending: look at the dashboard on a phone and desktop for every period and grouping; Postgres weekly/monthly grouping (tests run on SQLite).

@@ -50,12 +50,14 @@
     $bestAt = $first && ! $empty ? array_search(max($first['values']), $first['values']) : null;
 @endphp
 <figure class="m-0" dir="ltr">
-    {{-- Legend --}}
+    {{-- Legend: only needed to tell several lines apart --}}
+    @if (count($ordered) > 1)
     <ul class="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-gray-600" aria-label="Chart legend">
         @foreach ($ordered as $s)
             <li class="flex items-center gap-2"><span class="inline-block w-5" style="border-top: 2px {{ empty($s['previous']) ? 'solid' : 'dashed' }} {{ $s['color'] }}; {{ empty($s['previous']) ? '' : 'opacity: .55' }}" aria-hidden="true"></span>{{ $s['name'] }}</li>
         @endforeach
     </ul>
+    @endif
     <div class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" tabindex="0" role="group"
          aria-label="{{ $title }}. Use the left and right arrow keys to read each value."
          x-data="{ i: null, pts: {{ \Illuminate\Support\Js::from($pts) }},
@@ -123,7 +125,7 @@
         <div class="relative ms-11 {{ $hasRight ? 'me-11' : '' }} h-4" aria-hidden="true">
             @foreach ($labels as $i => $label)
                 @if ($i % $labelStep === 0)
-                    <span class="absolute text-[11px] leading-none text-gray-500 whitespace-nowrap {{ $i === 0 ? '' : '-translate-x-1/2' }}" style="left: {{ $xs($i) }}%">{{ $label }}</span>
+                    <span class="absolute text-[11px] leading-none text-gray-500 whitespace-nowrap -translate-x-1/2" style="left: {{ $xs($i) }}%">{{ $label }}</span>
                 @endif
             @endforeach
         </div>
@@ -131,7 +133,7 @@
     </div>
     <figcaption class="mt-2 text-xs text-gray-500">
         @if ($bestAt !== null) Highest {{ strtolower($first['name']) }}: <strong class="tabular-nums">{{ $full($first['kind'], $first['values'][$bestAt]) }}</strong> ({{ $tips[$bestAt] ?? $labels[$bestAt] }}). @endif
-        @if (isset($scales['left']) && $scales['left']['kind'] === 'money') Money axis in KWD. @endif {{ $note }}
+        @if (count($ordered) > 1 && isset($scales['left']) && $scales['left']['kind'] === 'money') Money axis in KWD. @endif {{ $note }}
     </figcaption>
     <table class="sr-only">
         <caption>{{ $title }}</caption>
