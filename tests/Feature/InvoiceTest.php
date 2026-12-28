@@ -18,6 +18,7 @@ class InvoiceTest extends OrderTestCase
             ->assertSee($order->order_number)
             ->assertSee('SportFit Kuwait Co.')
             ->assertSee('+965 1234 5678')
+            ->assertSee('Block 4, Street 12, House 7')
             ->assertSee(\App\Support\Money::format($order->total_minor));
 
         $this->get('/en/order/'.str_repeat('z', 40).'/invoice')->assertNotFound();

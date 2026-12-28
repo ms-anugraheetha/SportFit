@@ -106,7 +106,7 @@
 
 ## Step 5: Orders admin, reviews, enquiries, invoices (code written, awaiting first test run)
 - Done: admin order screens and status changes, customers, review submission + moderation + Verified Buyer + ratings, enquiries/callbacks inbox, printable invoices, shop-details settings, tests.
-- Open: invoice layout/format still to be confirmed with the business (logo, wording, Arabic version); a real PDF download would need a PDF library; Arabic strings need business review.
+- Open: invoice layout/format (redesigned 2026-12-28) still to be confirmed with the business (wording, Arabic version); a real PDF download would need a PDF library; Arabic strings need business review.
 - Next: Step 6 (online payments once a gateway is chosen, 30-minute stock holds, reconcile job, idempotency tests for payments and webhooks).
 
 ## Step 6: Online payments (code written, awaiting first test run)
