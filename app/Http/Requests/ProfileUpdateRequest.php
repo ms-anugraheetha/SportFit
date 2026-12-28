@@ -35,7 +35,10 @@ class ProfileUpdateRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['current_password.required' => __('Enter your current password to change your email address.')];
+        return [
+            'current_password.required' => __('Enter your current password to change your email address.'),
+            'current_password.current_password' => __('This password is not correct.'),
+        ];
     }
 
     private function changesEmail(): bool

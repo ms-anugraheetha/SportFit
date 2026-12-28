@@ -75,7 +75,7 @@ class ProfileTest extends TestCase
         $change = ['first_name' => 'Test', 'last_name' => 'User', 'email' => 'new@example.com'];
 
         $this->actingAs($user)->patch('/en/profile', $change)->assertSessionHasErrors('current_password');
-        $this->patch('/en/profile', $change + ['current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+        $this->patch('/ar/profile', $change + ['current_password' => 'wrong'])->assertSessionHasErrors(['current_password' => 'كلمة المرور غير صحيحة.']);
         $this->assertSame('old@example.com', $user->fresh()->email);
         Notification::assertNothingSent();
 
