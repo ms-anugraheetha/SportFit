@@ -12,6 +12,31 @@ Alpine.data('viewport', () => ({
 }));
 
 /**
+ * Contact page: opens the section named in the address (#send-message, #contact-details), also when a link to it
+ * is pressed on the page itself. After a refused form, moves to the first field to correct.
+ */
+Alpine.data('contactSections', () => ({
+    init() {
+        this.reveal();
+        window.addEventListener('hashchange', () => this.reveal());
+        // The same link pressed twice does not change the address, so there is no hashchange.
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest('a[href*="#"]');
+            if (link && link.pathname === window.location.pathname && link.hash === window.location.hash) this.reveal();
+        });
+        const invalid = this.$root.querySelector('[aria-invalid="true"]');
+        if (invalid) invalid.focus();
+    },
+
+    reveal() {
+        const section = window.location.hash && document.getElementById(window.location.hash.slice(1));
+        if (! section || ! section.matches('[data-contact-section]')) return;
+        section.open = true;
+        section.scrollIntoView();
+    },
+}));
+
+/**
  * Homepage hero: a carousel of image and video slides.
  * - Videos are muted, inline, load only when their slide is about to show, and pause when hidden.
  * - Reduced motion or data-saver: no autoplay, the poster image is shown instead.

@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'flash' => false, 'bottomNav' => true])
+@props(['title' => null, 'description' => null, 'flash' => false, 'bottomNav' => true, 'sand' => false])
 @php
     $isRtl = in_array(app()->getLocale(), config('sportfit.rtl_locales'), true);
     $cartCount = app(\App\Services\CartService::class)->count();
@@ -131,7 +131,7 @@
         </div>
 
         <div id="page" class="flex-1 flex flex-col {{ $bottomNav ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
-        <main id="main" class="flex-1">
+        <main id="main" class="flex-1 {{ $sand ? 'bg-sand' : '' }}">
             {{-- Success messages slide up as a small toast; errors stay on the page. --}}
             @if ($flash && session('success'))
                 <x-toast :message="session('success')" />
@@ -146,7 +146,7 @@
             <x-toast :listen="true" :bottom="$bottomNav ? null : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-8'" />
         </main>
 
-        <footer class="bg-ink text-gray-300 mt-12 md:mt-16">
+        <footer class="bg-ink text-gray-300 {{ $sand ? '' : 'mt-12 md:mt-16' }}">
             <div class="container-page py-10 md:py-12 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 text-sm">
                 <div class="col-span-2 lg:col-span-1">
                     <img src="{{ asset('images/sportfit-logo.svg') }}" alt="{{ config('app.name') }}" class="h-14 md:h-16 w-auto -ms-1">

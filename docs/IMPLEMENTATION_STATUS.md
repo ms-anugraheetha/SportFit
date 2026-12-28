@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Contact page redesign (2026-12-28, on branch `claude/project-thread-ny07zg`, awaiting the owner's check)
+- Done: two fold-out sections, support menu links open the right one (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic.
+- Needs from the owner: merge into `sportfit-kw`, deploy to staging, enter the phone, WhatsApp number and email in Admin > Settings, and check the Arabic wording.
+
 ## Support menu with two options (2026-12-28, on branch `claude/project-thread-0sle8v`, awaiting the owner's check)
 - Done: two-option menu, contact details box on the contact page (see CHANGELOG). Full test suite in the assistant's sandbox (PHP 8.3, SQLite). Checked in a headless browser at 320, 390 and 1440 px, and in Arabic at 390 px.
 - Needs from the owner: merge into `sportfit-kw`, deploy to staging, and enter the phone, email, address and WhatsApp number in Admin > Settings.

@@ -1,6 +1,6 @@
 @props(['bottom'])
 {{-- Round support button in the bottom corner. Opens a small menu with two options: the contact form, and the
-     shop's contact details (both on the contact page).
+     shop's contact details. Both open their section of the contact page.
      `bottom` keeps it above whatever is fixed to the bottom of the page on phones. --}}
 @php
     $row = 'flex items-center gap-3 min-h-[3.25rem] px-4 font-semibold hover:bg-sand';
@@ -10,7 +10,7 @@
     <div id="support-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms
          class="w-64 rounded-2xl bg-white pb-2 text-ink text-sm shadow-xl ring-1 ring-ink/10 overflow-hidden">
         <p class="px-4 pt-4 pb-2 font-extrabold text-base">{{ __('How can we help?') }}</p>
-        <a href="{{ route('enquiries.create') }}" @click="open = false" class="{{ $row }}">
+        <a href="{{ route('enquiries.create') }}#send-message" @click="open = false" class="{{ $row }}">
             <x-icon name="chat" class="w-5 h-5 shrink-0 text-brand" />{{ __('Send a message') }}
         </a>
         <a href="{{ route('enquiries.create') }}#contact-details" @click="open = false" class="{{ $row }}">
