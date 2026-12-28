@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Seo;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +26,9 @@ class SecurityHeaders
         // Staging and other non-public copies must never appear in search results.
         if (! config('sportfit.search_indexing')) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        } elseif (! Seo::isPublic($request) && ! $response->isRedirection()) {
+            // Cart, checkout, account, orders, admin and search results. A redirect says nothing itself.
+            $response->headers->set('X-Robots-Tag', 'noindex');
         }
 
         // Private order pages and the account area must never be stored by shared caches.

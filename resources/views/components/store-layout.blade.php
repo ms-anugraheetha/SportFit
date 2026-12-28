@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'flash' => false, 'bottomNav' => true, 'sand' => false])
+@props(['title' => null, 'description' => null, 'flash' => false, 'bottomNav' => true, 'sand' => false, 'image' => null, 'index' => true])
 @php
     $isRtl = in_array(app()->getLocale(), config('sportfit.rtl_locales'), true);
     $cartCount = app(\App\Services\CartService::class)->count();
@@ -6,6 +6,8 @@
     $quotesEnabled = \App\Models\Setting::quotesEnabled();
     $wishlistCount = auth()->check() ? app(\App\Services\WishlistService::class)->count(auth()->user()) : 0;
     $footerPages = \App\Models\Page::footerLinks();
+    $description = \App\Support\Seo::text($description);
+    $addresses = $index ? \App\Support\Seo::addresses(request()) : null;   // null on private and error pages
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -16,7 +18,24 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         @include('partials.favicons')
         <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
-        @if ($description)<meta name="description" content="{{ \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', $description)), 300) }}">@endif
+        @if ($description)<meta name="description" content="{{ $description }}">@endif
+        @if ($addresses)
+            <link rel="canonical" href="{{ $addresses[app()->getLocale()] }}">
+            @foreach ($addresses as $language => $address)
+                <link rel="alternate" hreflang="{{ $language }}" href="{{ $address }}">
+            @endforeach
+            <link rel="alternate" hreflang="x-default" href="{{ $addresses[config('sportfit.default_locale')] }}">
+            {{-- Preview when the link is shared (WhatsApp, Instagram...) --}}
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="{{ config('app.name') }}">
+            <meta property="og:title" content="{{ $title ?: config('app.name') }}">
+            @if ($description)<meta property="og:description" content="{{ $description }}">@endif
+            <meta property="og:url" content="{{ $addresses[app()->getLocale()] }}">
+            <meta property="og:image" content="{{ $image ? url($image) : asset('images/share.jpg') }}">
+            <meta property="og:locale" content="{{ $isRtl ? 'ar_KW' : 'en_US' }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
+        {{ $head ?? '' }}
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700,800,900&display=swap" rel="stylesheet" />
         @if ($isRtl)

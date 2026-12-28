@@ -1,4 +1,4 @@
-<x-store-layout :flash="true">
+<x-store-layout :flash="true" :description="__('Shop fitness equipment in Kuwait: treadmills, weights, benches and accessories, delivered to your door.')">
     {{-- Hero: one banner. Its picture (or the stock gym photo) is the background; see partials/hero-media to switch to video. --}}
     @php $slides = $banners->isNotEmpty() ? $banners : collect([null]); @endphp
     <section class="relative bg-ink text-white overflow-hidden h-[calc(100svh-7rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[25rem] md:h-[calc(100svh-5rem-env(safe-area-inset-top))] md:min-h-[32rem]"
