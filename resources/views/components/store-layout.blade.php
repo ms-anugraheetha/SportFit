@@ -184,13 +184,13 @@
         {{-- Support button on every shop page except checkout. On phones it sits above the tab bar, the cart total or the purchase bar. --}}
         @unless (request()->routeIs('checkout.*'))
             @php
-                $supportBottom = match (true) {
-                    ! $bottomNav => 'bottom-[calc(6rem+env(safe-area-inset-bottom))]',
-                    request()->routeIs('cart.*') => 'bottom-[calc(9.75rem+env(safe-area-inset-bottom))]',
-                    default => 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]',
+                [$supportBottom, $supportRoom] = match (true) {
+                    ! $bottomNav => ['bottom-[calc(6rem+env(safe-area-inset-bottom))]', 'max-h-[calc(100svh-14.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]'],
+                    request()->routeIs('cart.*') => ['bottom-[calc(9.75rem+env(safe-area-inset-bottom))]', 'max-h-[calc(100svh-18.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]'],
+                    default => ['bottom-[calc(4.5rem+env(safe-area-inset-bottom))]', 'max-h-[calc(100svh-13rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]'],
                 };
             @endphp
-            <x-support-button :bottom="$supportBottom.' md:bottom-8'" />
+            <x-support-button :bottom="$supportBottom.' md:bottom-8'" :room="$supportRoom.' md:max-h-[calc(100svh-13rem)]'" />
         @endunless
         </div>
 

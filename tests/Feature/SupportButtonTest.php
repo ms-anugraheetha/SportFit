@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Mail\NewEnquiryStaffMail;
+use App\Models\Enquiry;
 use App\Models\Setting;
 use App\Services\CartService;
+use Illuminate\Support\Facades\Mail;
 use Tests\Feature\Admin\AdminTestCase;
 
 class SupportButtonTest extends AdminTestCase
@@ -40,6 +43,41 @@ class SupportButtonTest extends AdminTestCase
         Setting::put('shop_phone', '+965 2200 0000');
 
         $this->get('/en')->assertSee('href="https://wa.me/96550000000"', false)->assertSee('href="tel:+96522000000"', false);
+    }
+
+    public function test_menu_shows_the_contact_details_that_are_set(): void
+    {
+        $this->get('/en')->assertDontSee('href="mailto:', false);
+
+        Setting::put('shop_email', 'help@sportfit.test');
+        Setting::put('shop_address', 'Block 1, Shuwaikh');
+
+        $menu = explode('data-support', $this->get('/en')->getContent())[1];
+        $this->assertStringContainsString('href="mailto:help@sportfit.test"', $menu);
+        $this->assertStringContainsString('Block 1, Shuwaikh', $menu);
+    }
+
+    public function test_message_form_in_the_menu_reaches_staff_without_leaving_the_page(): void
+    {
+        Mail::fake();
+        Setting::put('staff_order_email', 'orders@shop.test');
+        $this->get('/en')->assertSee('id="support-message"', false)->assertSee('action="'.route('enquiries.store', ['locale' => 'en']).'"', false);
+
+        $this->postJson('/en/contact', ['type' => 'general', 'name' => 'Omar', 'phone' => '5551 2345', 'message' => 'Do you deliver to Jahra?', 'website' => ''])
+            ->assertOk()->assertJson(['message' => 'Thank you! We will get back to you soon.']);
+
+        $this->assertSame('Do you deliver to Jahra?', Enquiry::sole()->message);
+        Mail::assertQueued(NewEnquiryStaffMail::class, fn ($mail) => $mail->hasTo('orders@shop.test'));
+    }
+
+    public function test_message_form_reports_mistakes_field_by_field(): void
+    {
+        $this->postJson('/en/contact', ['type' => 'general', 'name' => 'Omar', 'phone' => '12', 'message' => 'Hi'])
+            ->assertStatus(422)->assertJsonPath('errors.phone.0', 'Please enter a valid phone number.');
+        $this->postJson('/ar/contact', ['type' => 'general', 'name' => 'Omar', 'phone' => '55512345', 'message' => ' '])
+            ->assertStatus(422)->assertJsonPath('errors.message.0', 'يرجى كتابة رسالتك.');
+
+        $this->assertSame(0, Enquiry::count());
     }
 
     public function test_numbers_are_turned_into_working_links(): void

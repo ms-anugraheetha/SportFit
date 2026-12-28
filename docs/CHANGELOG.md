@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 (message form and contact details in the support menu, owner request)
+
+- The round support button now opens a panel with the shop's contact details (WhatsApp, phone, email, address) and a short form: name, phone, message. Before, "Send a message" was a link to the contact page. A sent message lands in Admin > Enquiries and in the staff email, like the contact page, and the customer stays on the page they were on.
+- Each contact detail shows only when it is filled in under Admin > Settings. No commercial or quote wording in the panel.
+- Mistakes are shown under the field; if sending fails, what was typed stays in the form. Logged-in customers see their name filled in.
+- `EnquiryController@store` answers JSON when asked; the contact page works as before. New Alpine component `supportMenu` in `app.js`.
+- Admin > Settings: only the help text and the "Shop details" heading changed, to say where the details appear.
+- New labels in `lang/en.json` and `lang/ar.json` (the business should check the Arabic). Three tests added in `SupportButtonTest`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (language button on phones, owner request)
 
 - The phone header showed a globe alone for the language switch, which was not clear. It now shows the language's name in a small box, like the desktop button: "العربية" on the English site, "English" on the Arabic site. The touch area is still 44 px high.

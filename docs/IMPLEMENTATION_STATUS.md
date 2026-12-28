@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Message form in the support menu (2026-12-28, on branch `claude/project-thread-0sle8v`, awaiting the owner's check)
+- Done: contact details and a short message form in the support menu (see CHANGELOG). Full test suite in the assistant's sandbox (PHP 8.3, SQLite): 411 passed, 1 skipped (a PostgreSQL-only check). Form sent in a headless browser at 320, 390 and 1440 px, and in Arabic at 390 px. Not tried on a real iPhone keyboard.
+- Needs from the owner: merge into `sportfit-kw`, deploy to staging, and enter the phone, email, address and WhatsApp number in Admin > Settings.
+
 ## Language button on phones (2026-12-28, on branch `claude/project-thread-3dgw28`, awaiting the owner's check)
 - Done: language name instead of the globe in the phone header (see CHANGELOG). Full test suite on PHP 8.4 (SQLite): 408 passed, 1 skipped (a PostgreSQL-only check). Header checked in a headless browser from 320 to 1280 px, English and Arabic, guest and staff.
 - Needs from the owner: merge into `sportfit-kw`, deploy to staging.

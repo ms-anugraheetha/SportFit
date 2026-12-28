@@ -23,7 +23,7 @@
             </label>
             <p class="adm-help">Off hides "Get a quote", the Commercial links and the home and commercial gym panels on the homepage. The contact form and callbacks stay.</p>
         </div>
-        <h2 class="font-semibold pt-2">Shop details (printed on invoices)</h2>
+        <h2 class="font-semibold pt-2">Shop details (on invoices, in the footer and in the support menu)</h2>
         <div><label class="adm-label" for="shop_name">Legal / shop name</label>
             <input id="shop_name" name="shop_name" value="{{ old('shop_name', $shop['name']) }}" class="mt-1 w-full adm-input"></div>
         <div><label class="adm-label" for="shop_address">Address</label>
@@ -37,7 +37,7 @@
         <h2 class="font-semibold pt-2">Support button (round button on the shop)</h2>
         <div><label class="adm-label" for="shop_whatsapp">WhatsApp number</label>
             <input id="shop_whatsapp" name="shop_whatsapp" type="tel" value="{{ old('shop_whatsapp', $whatsapp) }}" class="mt-1 w-full adm-input" aria-describedby="shop_whatsapp_help">
-            <p id="shop_whatsapp_help" class="adm-help">Opens a WhatsApp chat with this number. Leave empty to hide WhatsApp. "Call us" uses the Phone above.</p></div>
+            <p id="shop_whatsapp_help" class="adm-help">Opens a WhatsApp chat with this number. Leave empty to hide WhatsApp. The phone, email and address in the support menu come from Shop details above; empty ones are hidden.</p></div>
         <button type="submit" class="adm-btn adm-btn-primary">Save</button>
     </form>
 </x-admin-layout>
