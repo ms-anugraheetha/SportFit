@@ -21,6 +21,8 @@ class SettingsController extends Controller
             'maxImages' => Setting::get('max_product_images', config('sportfit.images.max_per_product')),
             'shop' => Setting::shop(),
             'whatsapp' => Setting::get('shop_whatsapp'),
+            'hours' => Setting::get('shop_hours'),
+            'hoursAr' => Setting::get('shop_hours_ar'),
             'freeDeliveryFrom' => Setting::freeDeliveryFrom(),
             'quotesEnabled' => Setting::quotesEnabled(),
         ]);
@@ -40,6 +42,8 @@ class SettingsController extends Controller
             'shop_phone' => ['nullable', 'string', 'max:50'],
             'shop_email' => ['nullable', 'email', 'max:255'],
             'shop_whatsapp' => ['nullable', 'string', 'regex:'.Input::INTERNATIONAL_PHONE_PATTERN],
+            'shop_hours' => ['nullable', 'string', 'max:300'],
+            'shop_hours_ar' => ['nullable', 'string', 'max:300'],
             'free_delivery_from' => ['nullable', 'decimal:0,3', 'min:0.001', 'max:100000'],
             'quotes_enabled' => ['nullable', 'boolean'],
         ], [
@@ -49,7 +53,7 @@ class SettingsController extends Controller
 
         Setting::put('staff_order_email', $data['staff_order_email'] ?? null);
         Setting::put('max_product_images', (string) $data['max_product_images']);
-        foreach (['shop_name', 'shop_address', 'shop_phone', 'shop_email', 'shop_whatsapp'] as $key) {
+        foreach (['shop_name', 'shop_address', 'shop_phone', 'shop_email', 'shop_whatsapp', 'shop_hours', 'shop_hours_ar'] as $key) {
             Setting::put($key, $data[$key] ?? null);
         }
 
