@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\LogOutDisabledAccounts;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -25,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
 
         // Language must be set before auth redirects build login URLs.
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, LogOutDisabledAccounts::class]);
         // Global, so it also covers redirects issued by auth before the web group's own middleware runs.
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: SetLocale::class);

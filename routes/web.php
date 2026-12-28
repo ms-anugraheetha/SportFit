@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ImageController as AdminImageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImportController as AdminProductImportController;
+use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\Admin\VariantController as AdminVariantController;
 use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
 use App\Http\Controllers\Admin\AreaController as AdminAreaController;
@@ -109,8 +110,14 @@ Route::prefix('{locale}')
 // Payment gateway notifications (no language prefix, no CSRF: see bootstrap/app.php).
 Route::post('/webhooks/payments', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
 
+// Staff with a temporary password choose their own here. The form posts to the normal `password.update`.
+Route::get('/admin/password', fn (Request $request) => $request->user()->must_change_password
+    ? view('admin.password')
+    : redirect()->route('admin.dashboard')
+)->middleware(['auth', 'role:owner,product_manager,order_staff'])->name('admin.password.edit');
+
 // Admin panel: English only, no language prefix.
-Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\Middleware\FlushStorefrontCache::class])
+Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\Middleware\RequireOwnPassword::class, \App\Http\Middleware\FlushStorefrontCache::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -175,8 +182,13 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\M
             Route::get('customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
         });
 
-        // Homepage banners: Owner only
+        // Homepage banners, support pages, delivery areas, staff and settings: Owner only
         Route::middleware('can:manage-settings')->group(function () {
+            Route::resource('staff', AdminStaffController::class)->except('show', 'destroy')->parameters(['staff' => 'staff']);
+            Route::patch('staff/{staff}/access', [AdminStaffController::class, 'access'])->name('staff.access');
+            Route::post('staff/{staff}/link', [AdminStaffController::class, 'sendLink'])->middleware('throttle:20,1')->name('staff.link');
+            Route::put('staff/{staff}/password', [AdminStaffController::class, 'password'])->name('staff.password');
+
             Route::resource('banners', AdminHeroBannerController::class)->except('show');
 
             Route::get('pages', [AdminPageController::class, 'index'])->name('pages.index');

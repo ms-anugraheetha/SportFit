@@ -16,4 +16,14 @@ enum Role: string
             self::OrderStaff => 'Order Staff',
         };
     }
+
+    /** What the role can do, shown where the Owner picks one. */
+    public function description(): string
+    {
+        return match ($this) {
+            self::Owner => 'Everything, including settings, sales figures and staff.',
+            self::ProductManager => 'Products, categories, brands, prices and stock.',
+            self::OrderStaff => 'Orders, customers, reviews and enquiries.',
+        };
+    }
 }

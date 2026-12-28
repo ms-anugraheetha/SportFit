@@ -39,19 +39,21 @@ class NewPasswordController extends Controller
 
         // Staff need a longer password. Checked only for a genuine link, so the error never reveals a staff account.
         $account = Password::getUser($request->only('email'));
-        if ($account instanceof User && Password::tokenExists($account, $request->token)) {
+        $broker = Password::broker($account?->passwordBroker());
+        if ($account instanceof User && $broker->tokenExists($account, $request->token)) {
             $request->validate(['password' => [PasswordRules::for($account)]], PasswordRules::messages());
         }
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
+        $status = $broker->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
+                    'must_change_password' => false,
                 ])->save();
 
                 event(new PasswordReset($user));

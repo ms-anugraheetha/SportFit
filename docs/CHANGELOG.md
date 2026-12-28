@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-28 (staff accounts, approved by the owner)
+
+- **Admin > Staff**, Owner only: add a person (name, email, role), edit them, switch their access off or on. Accounts are never deleted, so order history keeps its names. Code: `StaffController`, `StaffService`, `resources/views/admin/staff`.
+- **First password:** an emailed link that works for 3 days (`staff_invites` in `config/auth.php`), or a temporary password the Owner gives them. The link option shows only when the site can send email (`App\Support\MailStatus`: not with `MAIL_MAILER=log`). The edit page can send a new link or set a new temporary password for someone who is locked out.
+- **Temporary passwords** must be replaced at `/admin/password` before the admin panel opens (`users.must_change_password`, `RequireOwnPassword`).
+- **Access off** (`users.status = inactive`): login is refused with the normal "wrong details" message and open sessions end on the next page (`LogOutDisabledAccounts`).
+- Owners cannot change their own role or access, and one Owner with access always remains. An email that already has a customer account cannot be used for staff.
+- Also changed because of this: staff alert emails without an address in Settings skip an Owner whose access is off; `<x-password-field>` accepts a named error bag.
+- Tests: `StaffTest`. Needs `php artisan migrate` (adds one column, no reset). `public/build` is already rebuilt.
+
 ## 2026-12-28 (homepage promo panels hidden for launch)
 
 - The "Create your home gym" panel now shows only while quotes are on (Admin > Settings), like the commercial panel. With quotes off, the homepage goes straight from the banner to Shop by Category. The help text under the quotes switch says so. Test updated in `SubcategoryTest`. No migration.
