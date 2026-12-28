@@ -474,55 +474,6 @@ document.addEventListener('submit', async (event) => {
     }
 });
 
-/** Support button: opens its panel and sends the message form in the background. The server checks everything. */
-Alpine.data('supportMenu', (messages) => ({
-    open: false,
-    sending: false,
-    sent: '',
-    problem: '',
-    errors: {},
-
-    // After a message is sent, opening the panel again shows an empty form.
-    init() { this.$watch('open', (open) => { if (open) this.sent = ''; }); },
-
-    async send(form) {
-        if (this.sending) return;
-        this.problem = '';
-        this.errors = {};
-        for (const el of form.querySelectorAll('[required]')) if (! el.value.trim()) this.errors[el.name] = messages.required;
-        if (this.showFirstError(form)) return;
-
-        this.sending = true;
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: new FormData(form),
-                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                credentials: 'same-origin',
-            });
-            const data = await response.json().catch(() => ({}));
-            if (response.ok) {
-                form.reset();
-                this.sent = data.message;
-            } else if (response.status === 422 && data.errors) {
-                this.errors = Object.fromEntries(Object.entries(data.errors).map(([name, list]) => [name, list[0]]));
-                if (! this.showFirstError(form)) this.problem = messages.failed;
-            } else {
-                this.problem = { 419: messages.expired, 429: messages.busy }[response.status] || messages.failed;
-            }
-        } catch (e) {
-            this.problem = messages.failed; // offline: what they typed stays in the form
-        }
-        this.sending = false;
-    },
-
-    showFirstError(form) {
-        const first = [...form.querySelectorAll('[required]')].find((el) => this.errors[el.name]);
-        if (first) this.$nextTick(() => first.focus());
-        return !! first;
-    },
-}));
-
 /**
  * Loading placeholders ("skeletons"). They appear only after a short wait, so quick pages never flicker.
  */

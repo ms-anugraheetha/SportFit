@@ -9,7 +9,6 @@ use App\Models\Setting;
 use App\Support\Input;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\ValidationException;
 
 /** Contact, callback and quote requests from the public site. Quotes only while the Owner has them switched on. */
 class EnquiryController extends Controller
@@ -55,7 +54,7 @@ class EnquiryController extends Controller
 
         // A general enquiry or a quote needs something written; a callback only needs the number.
         if ($data['type'] !== 'callback' && blank($data['message'] ?? null)) {
-            throw ValidationException::withMessages([
+            return back()->withInput()->withErrors([
                 'message' => $data['type'] === 'quote' ? __('Please tell us what you need.') : __('Please write your message.'),
             ]);
         }
@@ -74,11 +73,6 @@ class EnquiryController extends Controller
 
         if ($staff = Setting::staffEmail()) {
             Mail::to($staff)->queue(new NewEnquiryStaffMail($enquiry));
-        }
-
-        // The form in the support menu posts in the background and shows this message itself.
-        if ($request->expectsJson()) {
-            return response()->json(['message' => __('Thank you! We will get back to you soon.')]);
         }
 
         return redirect()->route('enquiries.create', $enquiry->type === 'general' ? [] : ['type' => $enquiry->type])
