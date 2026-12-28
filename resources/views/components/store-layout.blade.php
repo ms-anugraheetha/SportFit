@@ -170,7 +170,7 @@
                     <div class="font-bold text-white uppercase tracking-wide text-xs">{{ __('Contact') }}</div>
                     @if ($shop['phone'] || $shop['email'] || $shop['address'])
                         @if ($shop['address'])<p class="mt-3">{{ $shop['address'] }}</p>@endif
-                        @if ($shop['phone'])<p class="mt-2" dir="ltr">{{ $shop['phone'] }}</p>@endif
+                        @if ($shop['phone'])<p class="mt-2"><bdi dir="ltr">{{ $shop['phone'] }}</bdi></p>@endif
                         @if ($shop['email'])<p class="mt-2">{{ $shop['email'] }}</p>@endif
                     @else
                         <p class="mt-3">{{ __('Contact details coming soon.') }}</p>

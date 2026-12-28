@@ -33,6 +33,16 @@ class SupportButtonTest extends AdminTestCase
         }
     }
 
+    public function test_footer_phone_follows_the_page_direction_and_keeps_its_digits_in_order(): void
+    {
+        Setting::put('shop_phone', '+965 5000 0000');
+
+        foreach (['/en', '/ar'] as $page) {
+            $footer = Str::between($this->get($page)->assertOk()->getContent(), '<footer', '</footer>');
+            $this->assertStringContainsString('<p class="mt-2"><bdi dir="ltr">+965 5000 0000</bdi></p>', $footer);
+        }
+    }
+
     private function panel(string $url = '/en'): string
     {
         return Str::between($this->get($url)->assertOk()->getContent(), '<dialog', '</dialog>');

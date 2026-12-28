@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (Arabic footer phone number, owner request)
+
+- The shop phone number in the footer now lines up on the right with the address and email on Arabic pages. It used to sit on the left, partly under the round support button on phones. The digits still read left to right. English is unchanged.
+- One line in `store-layout.blade.php`. Test in `SupportButtonTest`. No migration, no new labels, no rebuild needed.
+
 ## 2026-12-28 (email service decided, documentation only)
 
 - Emails go through Gmail SMTP on staging and the live site, with Railway on the Pro plan (owner's decision). `DECISIONS.md` and the email steps in `DEPLOYMENT.md` updated. No code change: the Gmail settings were already supported.
