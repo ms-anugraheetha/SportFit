@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 (homepage selling points redesigned, owner request)
+
+- The strip with Premium quality, Fast delivery, Installation support and Expert guidance is no longer a grey panel with white icon circles. It is now white between two thin lines, with larger, finer red line icons and titles in normal case instead of capitals.
+- Desktop (1280 px and wider): four columns with thin dividers, icon above the text, first column in line with the section headings. Tablets and small laptops: two by two. Phones: still one row of four short labels, which now always fits without sideways scrolling.
+- Wording (English and Arabic), icons and position on the page unchanged. Only `home.blade.php`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (green success messages redesigned, owner request)
 
 - **Admin:** success messages ("Order ... is now Shipped.") are no longer a green box. They are a dark card with a red check mark that slides up from the bottom, like the shop's pop-up (`<x-admin.toast>`). It stays 5 to 10 seconds depending on the length, waits while the pointer or focus is on it, and has a close button.

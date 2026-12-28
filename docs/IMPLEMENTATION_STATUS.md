@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Homepage selling points redesign (2026-12-28, on branch `claude/project-thread-zfxwb9`, awaiting the owner's check)
+- Done: see CHANGELOG. Full test suite on PHP 8.4 (SQLite); checked in a headless browser from 320 to 1440 px, English and Arabic.
+- Needs from the owner: merge into `sportfit-kw`, deploy to staging.
+
 ## Success messages redesign (2026-12-28, on branch `claude/project-thread-5fkga4`, awaiting the owner's check)
 - Done: no green message boxes left in admin or shop (see CHANGELOG). Full test suite run on PHP 8.4 (SQLite); pages checked in a headless browser on phone and desktop, English and Arabic.
 - Needs from the owner: merge into `sportfit-kw`, deploy to staging.
