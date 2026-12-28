@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 (email service decided, documentation only)
+
+- Emails go through Gmail SMTP on staging and the live site, with Railway on the Pro plan (owner's decision). `DECISIONS.md` and the email steps in `DEPLOYMENT.md` updated. No code change: the Gmail settings were already supported.
+
 ## 2026-12-28 (security review fixes, approved by the owner)
 
 - **Login email:** changing it on the profile page now needs the current password. The box appears only when the email is edited. The old address gets a warning email in the customer's language (`EmailChangedNotification`). Same for customers and staff.
