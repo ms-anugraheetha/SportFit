@@ -1,6 +1,7 @@
-# Rendered at start by docker/entrypoint.sh (only ${PORT} is substituted). Dev uses default.conf instead.
+# Rendered at start by docker/entrypoint.sh (only ${PORT} and ${LISTEN_IPV6} are substituted). Dev uses default.conf instead.
 server {
     listen ${PORT};
+    ${LISTEN_IPV6}
     server_name _;
 
     # Gzip (inside server{} so it never clashes with the defaults in Alpine's own nginx.conf)

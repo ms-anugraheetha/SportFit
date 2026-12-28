@@ -25,7 +25,11 @@ if [ "$1" = "web" ]; then
     MAX_SPARE=$(( PHP_FPM_MAX_CHILDREN / 2 )); [ "$MAX_SPARE" -lt 1 ] && MAX_SPARE=1
     MIN_SPARE=$(( MAX_SPARE / 2 )); [ "$MIN_SPARE" -lt 1 ] && MIN_SPARE=1
     export PHP_FPM_MAX_SPARE="$MAX_SPARE" PHP_FPM_MIN_SPARE="$MIN_SPARE" PHP_FPM_START_SERVERS="$MIN_SPARE"
-    envsubst '${PORT}' < /etc/nginx/web.conf.template > /etc/nginx/http.d/default.conf
+    # Railway's health check reaches the container over IPv6. nginx refuses to start if told to
+    # listen on IPv6 where the host has none, so add that line only when IPv6 is available.
+    if [ -e /proc/net/if_inet6 ]; then LISTEN_IPV6="listen [::]:${PORT};"; else LISTEN_IPV6=""; fi
+    export LISTEN_IPV6
+    envsubst '${PORT} ${LISTEN_IPV6}' < /etc/nginx/web.conf.template > /etc/nginx/http.d/default.conf
     exec supervisord -c /etc/supervisord.conf
 fi
 
