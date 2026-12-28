@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Arabic footer phone number (2026-12-28, waiting for the owner's check)
+- Done: the number sits on the right with the other contact details on Arabic pages (see CHANGELOG). Checked in a headless browser at 390 px, Arabic and English.
+- Needs from the owner: merge, deploy to staging.
+
 ## Security review fixes (2026-12-28, approved by the owner, waiting for merge)
 - Done: password needed to change a login email, staff cannot delete their own account, hidden data removed from review photos, Verified Buyer only for logged-in buyers, four PHP packages updated (see CHANGELOG).
 - Needs from the owner: merge, `docker compose exec app composer install` (new package versions), `docker compose restart worker`, deploy to staging, check the new Arabic labels.
