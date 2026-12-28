@@ -2,7 +2,9 @@
     <x-auth-heading>{{ __('Welcome back') }}</x-auth-heading>
 
     <!-- Session Status -->
-    <x-auth-session-status class="mt-6 rounded-lg bg-green-50 px-4 py-3 text-green-800" role="status" :status="session('status')" />
+    @if (session('status'))
+        <x-success-note class="mt-6">{{ session('status') }}</x-success-note>
+    @endif
 
     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
         @csrf

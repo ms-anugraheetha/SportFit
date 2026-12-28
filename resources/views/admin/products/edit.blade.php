@@ -109,7 +109,7 @@
                         </form>
                     </li>
                 @endforeach
-                <li class="col-span-full text-sm" x-show="message" x-cloak x-text="message" :class="error ? 'text-brand-dark' : 'text-green-700'" role="status"></li>
+                <li class="col-span-full text-sm" x-show="message" x-cloak x-text="message" :class="error ? 'text-brand-dark' : 'font-semibold text-ink'" role="status"></li>
             </ul>
         @else
             <p class="text-gray-500 text-sm mb-4">No images yet.</p>

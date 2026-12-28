@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Success messages redesign (2026-12-28, on branch `claude/project-thread-5fkga4`, awaiting the owner's check)
+- Done: no green message boxes left in admin or shop (see CHANGELOG). Full test suite run on PHP 8.4 (SQLite); pages checked in a headless browser on phone and desktop, English and Arabic.
+- Needs from the owner: merge into `sportfit-kw`, deploy to staging.
+
 ## Staff accounts (2026-12-28, on branch `claude/project-thread-bd6vaq`, awaiting the owner's check)
 - Done: Owner-only Staff page, emailed link or temporary password, access switch (see CHANGELOG). Full test suite on PHP 8.4 (SQLite): 404 passed, 1 skipped (a PostgreSQL-only check). Migration checked on PostgreSQL 16; pages checked in a headless browser on phone and desktop sizes. Real email delivery not tested.
 - Needs from the owner: merge into `sportfit-kw`, `php artisan migrate` (adds one column), check in the browser. The emailed link needs the email provider.

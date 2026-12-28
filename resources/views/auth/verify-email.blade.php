@@ -3,9 +3,7 @@
     <p class="mt-3 leading-relaxed text-gray-600">{{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}</p>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mt-6 rounded-lg bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
+        <x-success-note class="mt-6">{{ __('A new verification link has been sent to the email address you provided during registration.') }}</x-success-note>
     @endif
 
     <form method="POST" action="{{ route('verification.send') }}" class="mt-8">

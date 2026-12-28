@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 (green success messages redesigned, owner request)
+
+- **Admin:** success messages ("Order ... is now Shipped.") are no longer a green box. They are a dark card with a red check mark that slides up from the bottom, like the shop's pop-up (`<x-admin.toast>`). It stays 5 to 10 seconds depending on the length, waits while the pointer or focus is on it, and has a close button.
+- **Contact form, login, forgot password, verify email:** the green boxes are now a sand panel with the red check mark that stays on the page (`<x-success-note>`, replaces `auth-session-status`).
+- Product images in admin: the "Order saved." line is black instead of green.
+- Unchanged: the shop's pop-up, error messages, and green status badges and text such as "Delivered" and "In stock".
+- Tests: `SuccessMessageTest`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (staff accounts, approved by the owner)
 
 - **Admin > Staff**, Owner only: add a person (name, email, role), edit them, switch their access off or on. Accounts are never deleted, so order history keeps its names. Code: `StaffController`, `StaffService`, `resources/views/admin/staff`.

@@ -106,9 +106,6 @@
                         @isset($actions)<div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>@endisset
                     </div>
 
-                    @if (session('success'))
-                        <div class="adm-alert bg-green-50 border-green-600 text-green-900 mb-4" role="status">{{ session('success') }}</div>
-                    @endif
                     @if (session('error'))
                         <div class="adm-alert bg-brand/5 border-brand text-brand-dark mb-4" role="alert">{{ session('error') }}</div>
                     @endif
@@ -126,5 +123,8 @@
                 </div>
             </main>
         </div>
+        @if (session('success'))
+            <x-admin.toast :message="session('success')" />
+        @endif
     </body>
 </html>
