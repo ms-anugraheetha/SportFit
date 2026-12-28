@@ -62,6 +62,7 @@
 
 ## Launch scope from the client (approved by the owner 2026-12-27)
 - No quotes for gyms, businesses or home gyms for at least the first 6 months: the quote form and Commercial links are hidden by an Owner switch, not deleted. Callbacks stay.
+- The homepage "Create your home gym" panel is hidden for launch too (owner, 2026-12-28). It uses the same switch, so both panels return when quotes are turned on.
 - Free delivery from an amount the Owner sets, in every area. Empty means off. This replaces "No free-delivery threshold" in Step 4; there is still no minimum order.
 - No offers or discounts for at least the first 6 months.
 - Brands are in: optional on a product, with a shop filter and sort. This replaces "Brands are left out for now".

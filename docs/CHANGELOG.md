@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 (homepage promo panels hidden for launch)
+
+- The "Create your home gym" panel now shows only while quotes are on (Admin > Settings), like the commercial panel. With quotes off, the homepage goes straight from the banner to Shop by Category. Test updated in `SubcategoryTest`. No migration.
+
 ## 2026-12-27 (client's launch changes, approved by the owner)
 
 - **Quotes off:** new Owner switch "Offer quotes for gyms and businesses" in Admin > Settings (setting `quotes_enabled`), off by default. Off hides the Commercial links, "Get a quote", the homepage commercial panel (the home gym panel fills the row) and the "commercial facility" wording, and the contact form refuses quote requests. Callbacks and the contact form stay. Old quote requests stay in the inbox.

@@ -157,9 +157,9 @@ class SubcategoryTest extends AdminTestCase
     public function test_header_has_a_home_link_and_promo_panels_have_photos(): void
     {
         $this->get('/en/products')->assertOk()->assertSeeInOrder(['>Home</a>', '>Shop</a>'], false);
-        // The commercial panel belongs to quote requests, which are off by default.
+        // Both panels are hidden for launch and come back with quote requests, which are off by default.
         $this->get('/en')->assertOk()
-            ->assertSee('images/promo/home-gym.webp', false)
+            ->assertDontSee('images/promo/home-gym.webp', false)
             ->assertDontSee('images/promo/commercial-gym.webp', false);
 
         \App\Models\Setting::put('quotes_enabled', '1');
