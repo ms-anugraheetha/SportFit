@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Support\ErrorReport;
 use App\Listeners\MergeGuestCart;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -48,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
 
         // A guest's cart moves into their account cart when they log in or register.
         Event::listen(Login::class, MergeGuestCart::class);
+
+        // Error alerts: a job that will be tried again is not reported yet.
+        Event::listen(JobExceptionOccurred::class, ErrorReport::jobFailed(...));
 
         $this->defineShopperRateLimits();
 

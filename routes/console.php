@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\Heartbeat;
 use App\Services\PaymentService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -22,3 +23,6 @@ Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping(
 
 // Product imports: uploaded files and row details are removed after ProductImport::KEEP_DAYS (30) days.
 Schedule::command('model:prune', ['--model' => [\App\Models\ProductImport::class]])->daily()->withoutOverlapping();
+
+// Error alerts: a signal that the scheduler and the worker are both running.
+Schedule::job(new Heartbeat)->everyFiveMinutes()->when(fn () => filled(config('sentry.dsn')));

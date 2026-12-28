@@ -37,6 +37,18 @@ Steps:
 
 Railway's Infrastructure as Code is marked beta. If `railway config plan` rejects the file, the fallback is the dashboard: the same services, commands, health check (web only) and variables as above.
 
+## Error alerts (Sentry)
+Off until the key is set. The person who will fix problems should own the account: the free plan has one user, and alerts go to that user's email.
+
+1. Create a free account at sentry.io and a project of type **Laravel**. Choose the EU data region if it is offered, and skip Sentry's own install steps: the code is already in place.
+2. Copy the key (Project settings > Client Keys > DSN).
+3. In Railway, add `SENTRY_LARAVEL_DSN` (the key) and `SENTRY_ENVIRONMENT` (`staging` or `live`) to `web`, `worker` and `scheduler`, then redeploy all three.
+4. Test: in a shell on the web service run `php artisan sentry:test`. An email should arrive within a few minutes.
+5. Background work: the "background-work" monitor appears in Sentry under Crons within 5 minutes. It alerts after two missed signals, about 15 minutes. The free plan has one such monitor; signals from staging and live appear as two environments of it.
+6. Site down: in Sentry, add an uptime monitor for `https://<live address>/en`. The free plan has one, so use it for the live site.
+
+What is sent: the error, the place in the code, the page address and the database statement. Never forms, cookies, headers, IP addresses or database values (`config/sentry.php`, `App\Support\ErrorReport`). The same error is sent at most 20 times an hour, so an outage cannot use up the month's free alerts.
+
 ## Load test
 Run `loadtest/evening.js` against staging before launch and after big changes (command at the top of the file). Never against production.
 

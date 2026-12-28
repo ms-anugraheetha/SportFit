@@ -43,4 +43,5 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         \App\Support\ErrorPages::register($exceptions);
+        \Sentry\Laravel\Integration::handles($exceptions);   // email alerts, see config/sentry.php
     })->create();

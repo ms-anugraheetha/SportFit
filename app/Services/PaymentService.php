@@ -185,6 +185,7 @@ class PaymentService
             return $event ? $this->handleEvent($event) : null;
         } catch (Throwable $e) {
             Log::warning('Payment reconcile failed for '.$order->order_number.': '.$e->getMessage());
+            report($e);
 
             return null;
         }

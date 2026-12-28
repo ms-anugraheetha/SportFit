@@ -231,6 +231,7 @@ class ProductImportService
             ] + $this->countColumns($counts));
         } catch (Throwable $e) {
             Log::error('Product import stopped', ['import' => $importId, 'error' => $e->getMessage()]);
+            report($e);
             $import->update([
                 'status' => 'failed',
                 'finished_at' => now(),
