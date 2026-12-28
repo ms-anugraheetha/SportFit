@@ -14,7 +14,7 @@
 <div x-data="supportPanel('{{ $hasDetails ? 'details' : 'message' }}')" class="print:hidden" data-support>
     <button type="button" @click="show()" aria-haspopup="dialog" :class="open && 'opacity-0'" aria-label="{{ __('Support') }}"
             class="fixed end-4 md:end-8 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-xl ring-2 ring-white transition hover:bg-brand-dark {{ $bottom }}">
-        <x-icon name="chat" class="w-6 h-6" />
+        <x-icon name="headset" class="w-7 h-7" />
     </button>
 
     <dialog x-ref="panel" id="support-panel" aria-label="{{ __('Support') }}" @click.self="$refs.panel.close()" @close="closed()"
