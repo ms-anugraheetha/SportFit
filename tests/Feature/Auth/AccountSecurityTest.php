@@ -140,7 +140,7 @@ class AccountSecurityTest extends TestCase
         $this->patch('/en/profile', ['first_name' => 'Test', 'last_name' => 'User', 'email' => $user->email]);
         Notification::assertNothingSent();
 
-        $this->patch('/en/profile', ['first_name' => 'Test', 'last_name' => 'User', 'email' => 'changed@example.com']);
+        $this->patch('/en/profile', ['first_name' => 'Test', 'last_name' => 'User', 'email' => 'changed@example.com', 'current_password' => 'password']);
         Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
     }
 

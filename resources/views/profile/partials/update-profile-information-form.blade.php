@@ -8,7 +8,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-5 space-y-4">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-5 space-y-4" x-data="{ email: @js(old('email', $user->email)), saved: @js($user->email) }">
         @csrf
         @method('patch')
 
@@ -27,7 +27,7 @@
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" dir="ltr" class="mt-1 text-start" :value="old('email', $user->email)" required autocomplete="username" />
+            <x-text-input id="email" name="email" type="email" dir="ltr" class="mt-1 text-start" :value="old('email', $user->email)" x-model="email" required autocomplete="username" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
@@ -40,6 +40,14 @@
                     @endif
                 </div>
             @endif
+        </div>
+
+        {{-- Only needed when the email changes. --}}
+        <div x-show="email.trim() !== saved" @unless ($errors->has('current_password')) x-cloak @endunless>
+            <x-input-label for="profile_current_password" :value="__('Current Password')" />
+            <x-text-input id="profile_current_password" name="current_password" type="password" class="mt-1" autocomplete="current-password" x-bind:required="email.trim() !== saved" aria-describedby="profile_current_password_hint" />
+            <p id="profile_current_password_hint" class="mt-2 text-sm text-gray-600">{{ __('Enter your current password to change your email address.') }}</p>
+            <x-input-error class="mt-2" :messages="$errors->get('current_password')" />
         </div>
 
         <div class="flex items-center gap-4">

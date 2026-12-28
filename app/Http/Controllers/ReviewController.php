@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\ReviewService;
+use App\Support\PhotoMetadata;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /** Public review submission. Every review waits for moderation before it is shown. */
 class ReviewController extends Controller
@@ -23,10 +27,17 @@ class ReviewController extends Controller
             'images.*' => ['image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
 
+        // Phones hide the place a photo was taken inside the file; it must not be published with the review.
+        $photos = [];
+        foreach ($request->file('images', []) as $file) {
+            $photos[] = [$file->extension(), PhotoMetadata::strip($file->getContent())
+                ?? throw ValidationException::withMessages(['images' => __('One of the photos could not be read. Please choose another one.')])];
+        }
+
         $review = Review::create([
             'user_id' => $request->user()?->id,
             'product_id' => $product->id,
-            'order_id' => $verifier->verifiedOrderId($data['reviewer_email'], $product->id),
+            'order_id' => $verifier->verifiedOrderId($request->user(), $product->id),
             'reviewer_name' => $data['reviewer_name'],
             'reviewer_email' => strtolower(trim($data['reviewer_email'])),
             'rating' => $data['rating'],
@@ -35,9 +46,10 @@ class ReviewController extends Controller
         ]);
         $review->forceFill(['verified_purchase' => $review->order_id !== null])->save();
 
-        $disk = config('sportfit.images.disk');
-        foreach ($request->file('images', []) as $file) {
-            $review->images()->create(['image' => $file->store("reviews/{$review->id}", $disk)]);
+        foreach ($photos as [$extension, $photo]) {
+            $path = "reviews/{$review->id}/".Str::random(40).'.'.$extension;
+            Storage::disk(config('sportfit.images.disk'))->put($path, $photo);
+            $review->images()->create(['image' => $path]);
         }
 
         return back()->withFragment('reviews')->with('success', __('Thank you! Your review will appear once it has been approved.'))->with('review_sent', true);

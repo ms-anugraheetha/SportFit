@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
 use App\Models\User;
+use App\Notifications\EmailChangedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -31,6 +35,7 @@ class ProfileTest extends TestCase
                 'first_name' => 'Test',
                 'last_name' => 'User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -61,6 +66,40 @@ class ProfileTest extends TestCase
             ->assertRedirect('/en/profile');
 
         $this->assertNotNull($user->refresh()->email_verified_at);
+    }
+
+    public function test_changing_the_email_needs_the_password_and_warns_the_old_address(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'old@example.com']);
+        $change = ['first_name' => 'Test', 'last_name' => 'User', 'email' => 'new@example.com'];
+
+        $this->actingAs($user)->patch('/en/profile', $change)->assertSessionHasErrors('current_password');
+        $this->patch('/ar/profile', $change + ['current_password' => 'wrong'])->assertSessionHasErrors(['current_password' => 'كلمة المرور غير صحيحة.']);
+        $this->assertSame('old@example.com', $user->fresh()->email);
+        Notification::assertNothingSent();
+
+        $this->patch('/ar/profile', $change + ['current_password' => 'password'])->assertSessionHasNoErrors();
+        $this->assertSame('new@example.com', $user->fresh()->email);
+        Notification::assertSentOnDemand(EmailChangedNotification::class, function ($notification, $channels, AnonymousNotifiable $to) {
+            $html = (string) $notification->toMail($to)->render();
+
+            return $to->routes['mail'] === 'old@example.com' && str_contains($html, '/ar/contact') && ! str_contains($html, 'new@example.com');
+        });
+    }
+
+    public function test_staff_cannot_delete_their_own_account(): void
+    {
+        foreach (Role::cases() as $role) {
+            $staff = User::factory()->create();
+            $staff->forceFill(['role' => $role])->save();
+
+            $this->actingAs($staff)->get('/en/profile')->assertOk()->assertDontSee('Delete Account');
+            $this->delete('/en/profile', ['password' => 'password'])->assertForbidden();
+            $this->assertNotSoftDeleted($staff);
+        }
+
+        $this->actingAs(User::factory()->create())->get('/en/profile')->assertSee('Delete Account');
     }
 
     public function test_user_can_delete_their_account(): void

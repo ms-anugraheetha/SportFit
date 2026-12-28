@@ -27,7 +27,7 @@ class ReviewController extends Controller
     public function approve(Request $request, Review $review, ReviewService $verifier): RedirectResponse
     {
         // Re-check the badge now: the order may have been delivered after the review was written.
-        $orderId = $review->order_id ?? $verifier->verifiedOrderId($review->reviewer_email ?? $review->user?->email, $review->product_id);
+        $orderId = $verifier->verifiedOrderId($review->user, $review->product_id);
 
         $review->forceFill([
             'status' => 'approved',
