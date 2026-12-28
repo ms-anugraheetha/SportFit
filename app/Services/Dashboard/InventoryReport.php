@@ -53,7 +53,7 @@ class InventoryReport
             'name' => $products[$r->product_id]->name ?? $r->name,
             'units' => (int) $r->units,
             'revenue' => (int) $r->revenue,
-            'deleted' => (bool) ($products[$r->product_id]->deleted_at ?? true),
+            'deleted' => ! isset($products[$r->product_id]) || $products[$r->product_id]->trashed(),
         ]);
     }
 

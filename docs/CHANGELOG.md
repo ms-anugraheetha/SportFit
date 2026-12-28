@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28 (simpler admin dashboard, owner request)
+
+- The dashboard now has five blocks in this order: To do, Sales, Best sellers, Sales by category, Latest orders. On a phone it is less than half as long as before.
+- To do lists only what is waiting (orders to process, ready to ship, refunds due, cash not recorded, enquiries, quote requests, reviews, stock). Each row opens the matching list. With nothing waiting it says "Nothing to do right now.".
+- Sales has one set of period buttons (Today, 7 days, 30 days, 12 months), revenue, orders, average order and one revenue chart. The comparison shows only when there is an earlier figure. Order Staff see the number of orders instead of money.
+- Sales by category keeps its switch between main categories, subcategories and products (approved 2026-12-21).
+- Latest orders (five newest, with status) replaces Recent activity.
+- Removed from the page: separate today/week/month cards, daily/weekly/monthly chart buttons, the previous-period and orders lines on the chart, the order status ring, awaiting online payment, the stock alert and "No sales in this period" product lists, the customer figures, Top buyers, Recent activity. The report classes behind them are kept, so any of them can come back.
+- Fixed: every best seller was marked "(removed)" and had no link, even when the product was still on sale.
+- Who sees what is unchanged. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (support button opens a two-tab panel, owner request)
 
 - The round support button now dims the page and opens a dark panel with a Close button and two tabs, after the owner's reference screenshots. "Contact details" shows the shop's phone, WhatsApp and email, each tappable, and each only when it is filled in under Admin > Settings. "Send a message" has one line and a Continue button that opens the contact page. This replaces the small white menu.

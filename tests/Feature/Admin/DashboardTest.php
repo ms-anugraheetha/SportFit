@@ -222,8 +222,8 @@ class DashboardTest extends AdminTestCase
         $this->actingAs($owner)->get('/admin?period=7d')->assertOk()
             ->assertSee('Main categories')->assertSee('Subcategories')->assertSee('sales_by=product', false);
         $this->actingAs($owner)->get("/admin?period=7d&sales_by=product&sales_cat={$cardio->id}")->assertOk()
-            ->assertSee('Products in Cardio and its subcategories')->assertSee('Pad')->assertSee('Show all products');
-        $this->actingAs($owner)->get('/admin?period=7d&sales_by=nonsense')->assertOk()->assertSee('Subcategory sales count in their main category');
+            ->assertSee('Products in Cardio')->assertSee('Pad')->assertSee('Show all products');
+        $this->actingAs($owner)->get('/admin?period=7d&sales_by=nonsense')->assertOk()->assertSee('Sales by category')->assertDontSee('Show all products');
     }
 
     public function test_new_and_returning_buyers(): void
@@ -289,10 +289,11 @@ class DashboardTest extends AdminTestCase
         foreach (['today', '7d', '30d', '12m', 'bad'] as $period) {
             $this->actingAs($owner)->get('/admin?period='.$period)
                 ->assertOk()
-                ->assertSee('Revenue today')
+                ->assertSee('Nothing to do right now.')
+                ->assertSee('No orders in this period.')
                 ->assertSee('No sales in this period.')
-                ->assertSee('Nothing has happened yet.')
-                ->assertSee('No stock problems.');
+                ->assertSee('No orders yet.')
+                ->assertDontSee('No earlier figure to compare');
         }
     }
 
@@ -305,7 +306,8 @@ class DashboardTest extends AdminTestCase
             ->assertOk()
             ->assertSee('KWD 15.000', false)
             ->assertSee(route('admin.orders.index', ['status' => 'confirmed']), false)
-            ->assertSee('Order SF-T1 placed by Buyer 1');
+            ->assertSee('SF-T1')
+            ->assertSee('Buyer 1');
     }
 
     public function test_money_blocks_are_owner_only(): void
@@ -314,17 +316,21 @@ class DashboardTest extends AdminTestCase
 
         $this->actingAs($this->staff(Role::OrderStaff))->get('/admin')
             ->assertOk()
-            ->assertSee('Orders today')
-            ->assertDontSee('Revenue today')
-            ->assertDontSee('Top buyers')
-            ->assertDontSee('Stock alerts');
+            ->assertSee('Orders received')
+            ->assertSee('Latest orders')
+            ->assertDontSee('Revenue')
+            ->assertDontSee('Average order')
+            ->assertDontSee('Sales by category')
+            ->assertDontSee('Best sellers');
 
         $this->actingAs($this->staff(Role::ProductManager))->get('/admin')
             ->assertOk()
-            ->assertSee('Stock alerts')
-            ->assertDontSee('Revenue today')
-            ->assertDontSee('Orders today')
-            ->assertDontSee('Recent activity');
+            ->assertSee('To do')
+            ->assertSee('Best sellers')
+            ->assertDontSee('Revenue')
+            ->assertDontSee('New orders to process')
+            ->assertDontSee('Sales by category')
+            ->assertDontSee('Latest orders');
     }
 
     public function test_guests_and_customers_cannot_open_the_dashboard(): void
@@ -425,7 +431,7 @@ class DashboardTest extends AdminTestCase
         $this->assertSame(['2026-11' => 4000, '2026-12' => 3000], array_map(fn ($m) => $m['revenue'], $months));
     }
 
-    public function test_dashboard_draws_every_chart_from_real_data(): void
+    public function test_dashboard_draws_every_block_from_real_data(): void
     {
         $category = $this->category('Cardio');
         $bike = $this->product('Spin bike', $category);
@@ -433,62 +439,64 @@ class DashboardTest extends AdminTestCase
         $this->order('delivered', 5000, '2026-12-14 10:00', [[$bike, 1, 4500]]);
         $this->order('cancelled', 3000, '2026-12-14 11:00');
 
-        $owner = $this->staff(Role::Owner);
-        $page = $this->actingAs($owner)->get('/admin?period=30d&group=week')->assertOk();
-
-        $page->assertSee('Weekly');
-        $page->assertSee('Weeks start on Sunday', false);
-        $page->assertSee('Revenue and orders, 30 days, weekly', false);
-        $page->assertSee('Orders by status', false);
-        $page->assertSee('Revenue by category');
-        $page->assertSee('Spin bike');
-        $page->assertSee('Cardio');
-        $page->assertSee('Cancelled');
-        $page->assertSee('3 units', false);
-        $page->assertSee('data-dash-nav', false);
+        $this->actingAs($this->staff(Role::Owner))->get('/admin?period=30d')->assertOk()
+            ->assertSee('KWD 15.000')      // revenue, the cancelled order left out
+            ->assertSee('KWD 7.500')       // average order
+            ->assertSee('Revenue in KWD, per day')
+            ->assertSee('Spin bike')
+            ->assertSee('Cardio')
+            ->assertSee('KWD 13.500')      // best seller revenue
+            ->assertSee('Cancelled');      // status in the latest orders
     }
 
-    public function test_charts_show_empty_states_without_data_in_every_grouping(): void
+    public function test_to_do_lists_only_what_is_waiting(): void
     {
-        $owner = $this->staff(Role::Owner);
+        $this->order('confirmed', 100, '2026-12-13 10:00');   // over 24 hours old
+        $this->order('confirmed', 100, '2026-12-15 10:00');
+        $cancelled = $this->order('cancelled', 100);
+        Payment::create(['order_id' => $cancelled->id, 'payment_method' => 'online', 'amount_minor' => 100, 'status' => 'paid', 'paid_at' => now()]);
 
-        foreach (['today', '7d', '30d', '12m'] as $period) {
-            foreach (['day', 'week', 'month', 'bogus'] as $group) {
-                $this->actingAs($owner)->get("/admin?period=$period&group=$group")
-                    ->assertOk()
-                    ->assertSee('No sales in this period.')
-                    ->assertSee('No orders placed in this period.')
-                    ->assertDontSee('could not be loaded');
-            }
+        $this->actingAs($this->staff(Role::Owner))->get('/admin')->assertOk()
+            ->assertSeeInOrder(['New orders to process', '1 waiting over 24 hours', 'Cancelled orders to refund', $cancelled->order_number])
+            ->assertSee(route('admin.orders.show', $cancelled->id), false)
+            ->assertDontSee('Orders ready to ship')
+            ->assertDontSee('Delivered, cash not recorded')
+            ->assertDontSee('Enquiries to answer')
+            ->assertDontSee('Reviews to approve')
+            ->assertDontSee('Products out of stock')
+            ->assertDontSee('Nothing to do right now.');
+    }
+
+    public function test_latest_orders_shows_the_five_newest(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->order('delivered', 100);
         }
+
+        $this->assertSame(['SF-T6', 'SF-T5', 'SF-T4', 'SF-T3', 'SF-T2'], app(ActionCenter::class)->latestOrders()->pluck('order_number')->all());
     }
 
     public function test_a_failing_chart_query_shows_an_error_but_the_rest_of_the_dashboard_still_loads(): void
     {
         $this->partialMock(SalesReport::class, fn ($mock) => $mock->shouldReceive('trend')->andThrow(new \RuntimeException('boom')));
 
+        $this->order('confirmed', 1000);
+
         $this->actingAs($this->staff(Role::Owner))->get('/admin')
             ->assertOk()
-            ->assertSee('The trend chart could not be loaded')
+            ->assertSee('The chart could not be loaded')
             ->assertSee('Try again')
-            ->assertSee('Revenue today')
-            ->assertSee('Order status');
+            ->assertSee('KWD 1.000')
+            ->assertSee('Latest orders');
     }
 
-    public function test_chart_blocks_follow_the_role_gates(): void
+    public function test_order_staff_get_an_orders_chart_without_money(): void
     {
         $this->order('confirmed', 1000);
 
         $this->actingAs($this->staff(Role::OrderStaff))->get('/admin')->assertOk()
-            ->assertSee('Order status')
-            ->assertDontSee('Revenue by category')
-            ->assertDontSee('Revenue and orders')   // order staff get an orders-only chart
-            ->assertDontSee('Money axis in KWD');
-
-        $this->actingAs($this->staff(Role::ProductManager))->get('/admin')->assertOk()
-            ->assertSee('Top-selling products')
-            ->assertDontSee('Order status')
-            ->assertDontSee('Revenue by category');
+            ->assertSee('Orders, per day')
+            ->assertDontSee('Revenue in KWD');
     }
 
     // ---- Premium layout: previous-period overlay, thumbnails, section order -------------------------------------
@@ -517,15 +525,14 @@ class DashboardTest extends AdminTestCase
         $this->assertSame(4000, $this->sales()->totals(DateRange::forPeriod('30d'), true)['revenue']);
     }
 
-    public function test_previous_period_line_is_drawn_for_daily_views_only(): void
+    public function test_change_is_shown_only_when_there_is_an_earlier_figure(): void
     {
         $owner = $this->staff(Role::Owner);
-        $this->order('confirmed', 1000, '2026-12-15 10:00');
+        $this->order('confirmed', 3000, '2026-12-15 10:00');
+        $this->actingAs($owner)->get('/admin?period=7d')->assertOk()->assertDontSee('vs previous 7 days');
 
-        $this->actingAs($owner)->get('/admin?period=30d&group=day')->assertOk()->assertSee('Previous period');
-        $this->actingAs($owner)->get('/admin?period=today')->assertOk()->assertSee('Previous period');
-        $this->actingAs($owner)->get('/admin?period=30d&group=week')->assertOk()->assertDontSee('Previous period');
-        $this->actingAs($owner)->get('/admin?period=12m&group=month')->assertOk()->assertDontSee('Previous period');
+        $this->order('confirmed', 1000, '2026-12-05 10:00');
+        $this->actingAs($owner)->get('/admin?period=7d')->assertOk()->assertSee('+200% vs previous 7 days');
     }
 
     public function test_top_sellers_show_the_primary_thumbnail_without_extra_queries_per_product(): void
@@ -549,11 +556,26 @@ class DashboardTest extends AdminTestCase
             ->assertSee('KWD 9.000');
     }
 
+    public function test_only_deleted_best_sellers_are_marked_as_removed(): void
+    {
+        $category = $this->category('Cardio');
+        $bike = $this->product('Spin bike', $category);
+        $rower = $this->product('Rower', $category);
+        $this->order('confirmed', 9000, items: [[$bike, 2, 9000]]);
+        $this->order('confirmed', 4000, items: [[$rower, 1, 4000]]);
+        $rower->delete();
+
+        $this->actingAs($this->staff(Role::Owner))->get('/admin')->assertOk()
+            ->assertDontSee('Spin bike (removed)')
+            ->assertSee(route('admin.products.edit', $bike->id), false)
+            ->assertSee('Rower (removed)');
+    }
+
     public function test_sections_follow_the_agreed_hierarchy(): void
     {
         $this->order('confirmed', 1000);
 
         $this->actingAs($this->staff(Role::Owner))->get('/admin')->assertOk()
-            ->assertSeeInOrder(['Revenue today', 'Orders today', 'Order status', 'Top-selling products', 'Revenue by category', 'Needs attention', 'Stock alerts']);
+            ->assertSeeInOrder(['To do', 'Revenue', 'Average order', 'Best sellers', 'Sales by category', 'Latest orders']);
     }
 }

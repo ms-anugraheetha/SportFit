@@ -14,7 +14,7 @@
                     <span class="grid size-11 shrink-0 place-items-center rounded-md border border-ink/10 bg-sand text-gray-400" aria-hidden="true"><x-icon name="box" class="h-5 w-5" /></span>
                 @endif
                 <div class="min-w-0 flex-1">
-                    @if (! empty($r['href']))<a class="adm-link block truncate text-sm font-medium" href="{{ $r['href'] }}">{{ $r['name'] }}</a>@else<span class="block truncate text-sm font-medium">{{ $r['name'] }}</span>@endif
+                    @if (! empty($r['href']))<a class="adm-link line-clamp-2 text-sm font-medium" href="{{ $r['href'] }}">{{ $r['name'] }}</a>@else<span class="line-clamp-2 text-sm font-medium">{{ $r['name'] }}</span>@endif
                     <div class="mt-1.5 h-1.5 rounded-full bg-sand" aria-hidden="true"><div class="h-full rounded-full bg-brand" style="width: {{ max(3, round($r['units'] / $max * 100)) }}%"></div></div>
                 </div>
                 <div class="shrink-0 text-end tabular-nums">
