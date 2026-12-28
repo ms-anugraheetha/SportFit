@@ -47,8 +47,10 @@ Run `loadtest/evening.js` against staging before launch and after big changes (c
 
 ## Before the first real order
 - **Uploaded images:** the container disk is wiped on every deploy. On a VPS the compose file keeps them in an `uploads` volume. On Railway, Cloudflare R2 is configured (`PRODUCT_IMAGE_DISK=r2` in `.railway/railway.ts`). Hero videos use the same disk.
-- A real mail provider for production (staging uses Gmail SMTP; the app default `MAIL_MAILER=log` sends nothing).
-- **Email on Railway (open decision):** Railway blocks outgoing SMTP (ports 465 and 587) on the Free, Trial and Hobby plans; only Pro allows it. Unless the client's Railway account is on Pro, Gmail or business-mailbox SMTP will time out and every queued email fails after its retries. The alternative is a provider that sends over HTTPS (Laravel has Resend, Postmark and Mailgun mailers built in). Decide before the first staging test order.
+- **Email: Gmail with Railway Pro (decided 2026-12-28).** Railway blocks SMTP below the Pro plan. To switch email on: upgrade the Railway workspace to Pro; turn on 2-Step Verification for the Gmail account and create an app password; set the variables below on `web`, `worker` and `scheduler`; then redeploy all three (Railway opens SMTP only after a redeploy).
+  - `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME` (the full Gmail address), `MAIL_PASSWORD` (the app password), `MAIL_FROM_ADDRESS` (the same address), `MAIL_FROM_NAME=SportFit`. The app default `MAIL_MAILER=log` sends nothing.
+  - Test with a password reset and a cash on delivery order. Failed emails are listed by `php artisan queue:failed`.
+  - Daily limit: 500 emails for a personal Gmail, 2,000 for Google Workspace (500 during its trial). A cash on delivery order sends about 5, so roughly 100 or 400 orders a day. Over the limit, Gmail can refuse to send for up to 24 hours, and queued emails fail after 3 tries.
 - A database backup schedule and one restore test.
 - The remaining business content listed in `RELEASE_CANDIDATE.md`.
 

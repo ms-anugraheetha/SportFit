@@ -1,8 +1,12 @@
 # Implementation status (2026-12-24)
 
-## Arabic footer phone number (2026-12-28, waiting for the owner's check)
+## Arabic footer phone number (2026-12-28, merge approved by the owner)
 - Done: the number sits on the right with the other contact details on Arabic pages (see CHANGELOG). Checked in a headless browser at 390 px, Arabic and English.
-- Needs from the owner: merge, deploy to staging.
+- Needs from the owner: deploy to staging.
+
+## Email sending (2026-12-28, Gmail with Railway Pro chosen by the owner)
+- Done: decision and setup steps written down (see `DEPLOYMENT.md`, "Before the first real order"). No code change needed.
+- Needs from the owner: Railway Pro, a Gmail app password, the mail variables on `web`, `worker` and `scheduler`, a redeploy, and a test email.
 
 ## Security review fixes (2026-12-28, approved by the owner, waiting for merge)
 - Done: password needed to change a login email, staff cannot delete their own account, hidden data removed from review photos, Verified Buyer only for logged-in buyers, four PHP packages updated (see CHANGELOG).
