@@ -365,5 +365,20 @@
     "Your order has free delivery.": "Your order has free delivery.",
     "Add :amount more for free delivery.": "Add :amount more for free delivery.",
     "Brand": "Brand",
-    "Brand: A-Z": "Brand: A-Z"
+    "Brand: A-Z": "Brand: A-Z",
+    "Page not found": "Page not found",
+    "We can't find that page. It may have moved, or the product is no longer sold.": "We can't find that page. It may have moved, or the product is no longer sold.",
+    "Go to the shop": "Go to the shop",
+    "Back to home": "Back to home",
+    "No access": "No access",
+    "You don't have access to this page.": "You don't have access to this page.",
+    "Please wait a moment": "Please wait a moment",
+    "Too many attempts. Please wait a minute and try again.": "Too many attempts. Please wait a minute and try again.",
+    "Something went wrong": "Something went wrong",
+    "Something went wrong on our side. Please try again in a few minutes.": "Something went wrong on our side. Please try again in a few minutes.",
+    "We'll be right back": "We'll be right back",
+    "We're making a quick update. Please check back shortly.": "We're making a quick update. Please check back shortly.",
+    "That didn't work": "That didn't work",
+    "We couldn't do that. Please go back and try again.": "We couldn't do that. Please go back and try again.",
+    "This page was open for too long, so nothing was sent. Please check the details and send it again.": "This page was open for too long, so nothing was sent. Please check the details and send it again."
 }

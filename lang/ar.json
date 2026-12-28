@@ -374,5 +374,20 @@
     "Your order has free delivery.": "طلبك مؤهل للتوصيل المجاني.",
     "Add :amount more for free delivery.": "أضف :amount للحصول على توصيل مجاني.",
     "Brand": "العلامة التجارية",
-    "Brand: A-Z": "العلامة التجارية: أ-ي"
+    "Brand: A-Z": "العلامة التجارية: أ-ي",
+    "Page not found": "الصفحة غير موجودة",
+    "We can't find that page. It may have moved, or the product is no longer sold.": "لم نعثر على هذه الصفحة. ربما تم نقلها أو لم يعد المنتج متوفرًا للبيع.",
+    "Go to the shop": "الذهاب إلى المتجر",
+    "Back to home": "العودة إلى الرئيسية",
+    "No access": "لا توجد صلاحية",
+    "You don't have access to this page.": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
+    "Please wait a moment": "يرجى الانتظار قليلًا",
+    "Too many attempts. Please wait a minute and try again.": "محاولات كثيرة. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.",
+    "Something went wrong": "حدث خطأ",
+    "Something went wrong on our side. Please try again in a few minutes.": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+    "We'll be right back": "سنعود قريبًا",
+    "We're making a quick update. Please check back shortly.": "نجري تحديثًا سريعًا. يرجى العودة بعد قليل.",
+    "That didn't work": "لم ينجح ذلك",
+    "We couldn't do that. Please go back and try again.": "تعذر تنفيذ ذلك. يرجى العودة والمحاولة مرة أخرى.",
+    "This page was open for too long, so nothing was sent. Please check the details and send it again.": "بقيت هذه الصفحة مفتوحة لفترة طويلة، لذلك لم يتم إرسال أي شيء. يرجى مراجعة البيانات وإرسالها مرة أخرى."
 }

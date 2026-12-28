@@ -1,5 +1,10 @@
 # Implementation status (2026-12-24)
 
+## Error pages, search basics and error alerts (2026-12-29, plan approved by the owner)
+- Done: branded error pages (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic, with the database missing and in maintenance mode.
+- Next, each as its own pull request: search basics (sitemap, language links, product data), then error alerts through Sentry's free plan.
+- Needs from the owner: merge, deploy to staging, and have the business check the Arabic wording.
+
 ## Arabic footer phone number (2026-12-28, merge approved by the owner)
 - Done: the number sits on the right with the other contact details on Arabic pages (see CHANGELOG). Checked in a headless browser at 390 px, Arabic and English.
 - Needs from the owner: deploy to staging.
@@ -77,7 +82,7 @@
 - Done: bulk import files on a shared private R2 disk for Railway, openspout 5.16.2 and commonmark 2.11.1 (composer audit clean), email retry backoff, nginx headers on static files, deployment guide (seed step, private bucket, client's Railway account, SMTP block). Tests run in the assistant's sandbox (PHP 8.6, SQLite): 311 passed, 1 skipped; the other 20 need the GD extension (image upload tests) that the sandbox lacks, so the owner's run is the full check.
 - Needs the owner: `composer install` (new package versions), run the full test suite, then try an Excel import.
 - Needs before staging: a second R2 bucket with public access off and its name in the `AWS_PRIVATE_BUCKET` shared variable; the email provider decision (Railway blocks SMTP below the Pro plan); `php artisan db:seed --force` once after the first deploy.
-- Still open (not approved yet): branded error pages, SEO basics and robots/sitemap, Content-Security-Policy, error alerts.
+- Still open (not approved yet): Content-Security-Policy. (Error pages, SEO basics and error alerts were approved on 2026-12-29, see above.)
 
 
 ## Security review fixes (2026-12-24, approved by the owner, before staging)

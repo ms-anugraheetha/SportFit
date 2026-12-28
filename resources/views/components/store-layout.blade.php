@@ -141,6 +141,7 @@
                     @if (session('error'))<div class="bg-red-100 text-red-800 px-4 py-3 rounded" role="alert">{{ session('error') }}</div>@endif
                 </div>
             @endif
+            <x-form-expired class="container-page mt-4" />
             {{ $slot }}
             {{-- Messages from background actions such as Add to cart (see cartAdd in resources/js/app.js). --}}
             <x-toast :listen="true" :bottom="$bottomNav ? null : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-8'" />

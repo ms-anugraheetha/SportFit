@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-29 (branded error pages, plan approved by the owner)
+
+- **Not found (404):** a shop page with the normal header, a search box and links to the shop and home. Wrong addresses go through a new fallback route, so the cart and login still show correctly there.
+- **No access (403), too many tries (429), crash (500), maintenance (503)** and any other refused request share a simple dark page with the logo, one sentence and a way back (`<x-error-page>`). It uses no database, session or built CSS, so it still shows when one of those is what broke.
+- **Language** follows the address: `/ar/...` is Arabic. Admin errors are English and lead back to the dashboard.
+- **Expired forms (419)** have no error page. The visitor returns to the form with a short message and what they typed, except passwords (`<x-form-expired>` in the shop, account and admin layouts). A form posted from another website goes to the homepage instead.
+- Code: `App\Support\ErrorPages`, `resources/views/errors`. Background (JSON) requests are unchanged.
+- Tests: `ErrorPagesTest`. No migration, no new package. New labels in English and Arabic. `public/build` is already rebuilt.
+
 ## 2026-12-28 (Arabic footer phone number, owner request)
 
 - The shop phone number in the footer now lines up on the right with the address and email on Arabic pages. It used to sit on the left, partly under the round support button on phones. The digits still read left to right. English is unchanged.

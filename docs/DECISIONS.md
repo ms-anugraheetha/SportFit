@@ -114,3 +114,8 @@
 - Unverified customers can use everything and only see a reminder to verify their email.
 - Reset pages never reveal whether an account exists. Changing or resetting a password logs out other devices.
 - Public forms: each has its own limit per customer, with a higher ceiling per IP address against bots.
+
+## Error pages, search basics and error alerts (plan approved by the owner 2026-12-29)
+- Error pages in English and Arabic, admin errors in English. An expired form returns to the form instead of showing an error page.
+- Search basics: sitemap, linked English and Arabic pages, one main address per page, private pages kept out of search, product data for Google, sharing previews.
+- Error alerts through Sentry's free plan, with form contents, cookies and customer details switched off.
