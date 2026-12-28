@@ -499,6 +499,34 @@ document.addEventListener('submit', async (event) => {
     }
 });
 
+/** Support button: a modal <dialog> with two tabs. The page behind it does not scroll while it is open. */
+Alpine.data('supportPanel', (tab) => ({
+    tab,
+    open: false,
+    show() {
+        this.open = true;
+        this.$refs.panel.showModal();
+        document.body.classList.add('overflow-hidden');
+    },
+    closed() {
+        this.open = false;
+        document.body.classList.remove('overflow-hidden');
+    },
+
+    /** Arrow keys, Home and End move between the tabs. */
+    arrows(event) {
+        const tabs = [...event.currentTarget.querySelectorAll('[role=tab]')];
+        const rtl = document.documentElement.dir === 'rtl';
+        const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
+        const now = tabs.findIndex((el) => el.dataset.tab === this.tab);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : step && (now + step + tabs.length) % tabs.length;
+        if (next === undefined) return;
+        event.preventDefault();
+        this.tab = tabs[next].dataset.tab;
+        tabs[next].focus();
+    },
+}));
+
 /**
  * Loading placeholders ("skeletons"). They appear only after a short wait, so quick pages never flicker.
  */

@@ -24,6 +24,7 @@
         @case('award')<circle cx="12" cy="9" r="6"/><path d="m8.500 14.500-1.500 6.500 5-3 5 3-1.500-6.500"/><path d="m9.500 9 1.800 1.800L14.800 7.200"/>@break
         @case('wrench')<path d="M14.700 6.300a4 4 0 0 0-5.400 5.100L3.500 17.200a1.800 1.800 0 0 0 2.500 2.500l5.800-5.800a4 4 0 0 0 5.100-5.400l-2.500 2.500-2.200-.6-.6-2.200Z"/>@break
         @case('chat')<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.500h8M8 12.500h5"/>@break
+        @case('headset')<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.500"/><rect x="17" y="13" width="4" height="6" rx="1.500"/><path d="M19 19c0 1.700-1.300 2.500-3 2.500h-3"/>@break
         @case('arrow')<path d="M5 12h14M13 6l6 6-6 6"/>@break
         @case('dashboard')<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>@break
         @case('orders')<path d="M6 3h12l2 5H4Z"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M9 12h6"/>@break

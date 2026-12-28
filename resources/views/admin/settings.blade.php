@@ -34,7 +34,7 @@
             <div><label class="adm-label" for="shop_email">Email</label>
                 <input id="shop_email" name="shop_email" type="email" value="{{ old('shop_email', $shop['email']) }}" class="mt-1 w-full adm-input"></div>
         </div>
-        <h2 class="font-semibold pt-2">WhatsApp (on the contact page)</h2>
+        <h2 class="font-semibold pt-2">WhatsApp (on the contact page and in the support button)</h2>
         <div><label class="adm-label" for="shop_whatsapp">WhatsApp number</label>
             <input id="shop_whatsapp" name="shop_whatsapp" type="tel" value="{{ old('shop_whatsapp', $whatsapp) }}" class="mt-1 w-full adm-input" aria-describedby="shop_whatsapp_help">
             <p id="shop_whatsapp_help" class="adm-help">Opens a WhatsApp chat with this number. Leave empty to hide WhatsApp.</p></div>

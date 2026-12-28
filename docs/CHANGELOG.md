@@ -1,11 +1,20 @@
 # Changelog
 
+## 2026-12-28 (support button opens a two-tab panel, owner request)
+
+- The round support button now dims the page and opens a dark panel with a Close button and two tabs, after the owner's reference screenshots. "Contact details" shows the shop's phone, WhatsApp and email, each tappable, and each only when it is filled in under Admin > Settings. "Send a message" has one line and a Continue button that opens the contact page. This replaces the small white menu.
+- The round button shows a headset icon instead of the chat bubble (owner, 2026-12-28). It stays red. New `headset` icon in `<x-icon>`; the chat icon elsewhere is unchanged.
+- With no contact details filled in, the panel opens on "Send a message".
+- Built as a native `<dialog>` (`<x-support-button>`, `supportPanel` in `app.js`): keyboard focus stays inside, Escape and a tap outside close it, arrow keys switch tabs, and the page behind does not scroll.
+- Admin > Settings: only the WhatsApp heading changed. New label "Continue" in English and Arabic; "How can we help?" is no longer used and was removed.
+- Tests updated in `SupportButtonTest`. No migration. `public/build` is already rebuilt.
+
 ## 2026-12-28 (contact page redesigned, owner's reference)
 
 - The contact page is now a large heading on a sand background with two fold-out sections (plus and minus buttons): "Send a message" (the form) and "Contact details" (phone, WhatsApp, email). The address is no longer on this page; it stays in the footer and on invoices. On desktop the heading is on the left and the sections on the right. Layout idea from the owner's reference; colours, font and wording are SportFit's.
 - Form: the same fields and rules as before, in white boxes with the label inside. Required fields are marked with *.
 - Sections start closed. The form starts open for callback, quote and product links and after a mistake. Once sent, it closes and the thank-you note shows under the heading.
-- Support menu: "Send a message" opens the form section (`#send-message`), "Contact details" opens the section of that name (`#contact-details`).
+- The Continue button in the support panel opens the form section (`#send-message`). `#contact-details` opens the other section.
 - Admin > Settings: only the "Shop details" heading changed, to say which details appear on the contact page.
 - Code: `<x-contact-section>`, `<x-contact-field>`, `contactSections` in `app.js`, `:sand="true"` on `<x-store-layout>` (sand page down to the footer). `<x-contact-details>` is replaced by the sections.
 - Tests: `ContactPageTest`. No migration. `public/build` is already rebuilt.
