@@ -177,4 +177,21 @@ class CartTest extends AdminTestCase
             ->assertSee('data-cart-add', false)
             ->assertSee('data-cart-count', false);
     }
+
+    public function test_deleted_products_and_variations_do_not_break_the_cart(): void
+    {
+        foreach (['product', 'variation'] as $deleted) {
+            $variant = $this->variant($this->product("Gone {$deleted}"), ['stock_quantity' => 5, 'sku' => "GONE-{$deleted}"]);
+            $token = str_pad($deleted, 40, 'x');
+            $item = Cart::create(['session_id' => $token])->items()->create(['product_variant_id' => $variant->id, 'quantity' => 1]);
+            $deleted === 'product' ? $variant->product->delete() : $variant->delete();
+
+            $this->withCookie(CartService::COOKIE, $token)->get('/en/cart')->assertOk()
+                ->assertSee("Gone {$deleted}")->assertSee('No longer available. Please remove it.');
+            $this->withCookie(CartService::COOKIE, $token)->get('/en/checkout')->assertRedirect('/en/cart');
+
+            $this->withCookie(CartService::COOKIE, $token)->delete("/en/cart/{$item->id}")->assertRedirect();
+            $this->withCookie(CartService::COOKIE, $token)->get('/en/cart')->assertOk()->assertDontSee("Gone {$deleted}");
+        }
+    }
 }

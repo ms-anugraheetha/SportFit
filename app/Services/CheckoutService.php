@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Exceptions\CheckoutException;
+use App\Exceptions\TotalChangedException;
 use App\Mail\NewOrderStaffMail;
 use App\Mail\OrderPlacedMail;
 use App\Models\Area;
+use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
@@ -54,7 +56,8 @@ class CheckoutService
         }
 
         // Online orders wait for payment; their emails go out once the payment is confirmed.
-        if ($order->order_status === OrderStatus::Confirmed) {
+        // A repeated submit gets the first order back, whose emails were already sent.
+        if ($order->wasRecentlyCreated && $order->order_status === OrderStatus::Confirmed) {
             $this->sendPlacedEmails($order);
         }
 
@@ -64,10 +67,16 @@ class CheckoutService
     private function createOrder(array $data, string $idempotencyKey, ?User $user): Order
     {
         return DB::transaction(function () use ($data, $idempotencyKey, $user) {
+            // One checkout at a time per cart: a second tab waits here and then finds the cart empty.
             $cart = $this->carts->current();
-            $items = $cart
-                ? $cart->items()->with('productVariant.product', 'productVariant.attributeValues')->get()
-                : collect();
+            $cart = $cart ? Cart::whereKey($cart->id)->lockForUpdate()->first() : null;
+
+            // The same submit may have finished while this one waited for the cart.
+            if ($existing = Order::where('idempotency_key', $idempotencyKey)->first()) {
+                return $existing;
+            }
+
+            $items = $this->carts->items($cart);
 
             if ($items->isEmpty()) {
                 throw new CheckoutException(__('Your cart is empty.'));
@@ -82,11 +91,13 @@ class CheckoutService
             $locked = $this->orders->lockVariants($items);
 
             foreach ($items as $item) {
-                /** @var ProductVariant $variant */
-                $variant = $locked[$item->product_variant_id];
-                $variant->setRelation('product', $item->productVariant->product);
+                /** @var ProductVariant|null $variant  null when it was deleted */
+                $variant = $locked->get($item->product_variant_id);
+                $variant?->setRelation('product', $item->productVariant->product);
+                // Added up per variation, in case an older cart still holds it on two lines.
+                $wanted = $items->where('product_variant_id', $item->product_variant_id)->sum('quantity');
 
-                if (! $this->carts->isPurchasable($variant) || $item->quantity > $variant->available_quantity) {
+                if (! $variant || ! $this->carts->isPurchasable($variant) || $wanted > $variant->available_quantity) {
                     throw new CheckoutException(__('Sorry, :name is no longer available in the quantity you chose. Please review your cart.', [
                         'name' => $item->productVariant->product->localized('name'),
                     ]));
@@ -101,6 +112,10 @@ class CheckoutService
 
             $subtotal = $items->sum(fn ($i) => $locked[$i->product_variant_id]->price_minor * $i->quantity);
             $fee = DeliveryFee::for($area, $subtotal);
+
+            if (isset($data['seen_total']) && (int) $data['seen_total'] !== $subtotal + $fee) {
+                throw new TotalChangedException(__('The total of your order has changed. Please check it, then place your order.'));
+            }
 
             $order = Order::create([
                 'order_number' => $this->newOrderNumber(),

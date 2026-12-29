@@ -16,11 +16,7 @@ class CartController extends Controller
 
     public function index()
     {
-        $cart = $this->carts->current();
-
-        $items = $cart
-            ? $cart->items()->with(['productVariant.product', 'productVariant.attributeValues'])->get()
-            : collect();
+        $items = $this->carts->items($this->carts->current());
 
         // Anything that can no longer be bought (hidden, inactive, out of stock) is flagged.
         $items->each(function ($item) {

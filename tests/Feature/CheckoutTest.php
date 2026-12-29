@@ -333,4 +333,42 @@ class CheckoutTest extends AdminTestCase
         $this->actingAs($owner)->post('/admin/areas/bulk', ['governorate' => 'Hawalli', 'fee' => '3'])->assertSessionHas('success');
         $this->assertSame(3000, $area->fresh()->fee_minor);
     }
+
+    public function test_a_deleted_item_cannot_be_ordered(): void
+    {
+        $area = $this->area();
+        $variant = $this->cartWith();
+        $variant->delete();
+
+        $this->place($this->payload($area))->assertRedirect('/en/cart')->assertSessionHas('error');
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_one_item_on_two_cart_lines_cannot_oversell(): void
+    {
+        $variant = $this->cartWith(1, 1);
+        Cart::firstOrFail()->items()->create(['product_variant_id' => $variant->id, 'quantity' => 1]);
+
+        $this->place($this->payload($this->area()))->assertRedirect('/en/cart')->assertSessionHas('error');
+        $this->assertSame(0, Order::count());
+        $this->assertSame(0, $variant->fresh()->reserved_quantity);
+    }
+
+    public function test_a_changed_total_is_shown_before_the_order_is_placed(): void
+    {
+        Mail::fake();
+        $area = $this->area(1500);
+        $variant = $this->cartWith(10, 2);
+        $seen = 2 * $variant->price_minor + 1500;
+        $variant->update(['price_minor' => $variant->price_minor + 5000]);
+
+        $this->place($this->payload($area, ['seen_total' => $seen]))->assertRedirect('/en/checkout')->assertSessionHas('error');
+        $this->assertSame(0, Order::count());
+        $this->assertSame(0, $variant->fresh()->reserved_quantity);
+        $this->withCookie(CartService::COOKIE, self::TOKEN)->get('/en/checkout')->assertOk()
+            ->assertSee('The total of your order has changed.')->assertSee('Fatima Ali');   // what they typed is kept
+
+        $this->place($this->payload($area, ['seen_total' => $seen + 10000]))->assertSessionHas('success');
+        $this->assertSame($seen + 10000, Order::firstOrFail()->total_minor);
+    }
 }

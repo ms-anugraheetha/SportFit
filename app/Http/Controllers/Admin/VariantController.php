@@ -8,6 +8,7 @@ use App\Models\ProductVariant;
 use App\Support\VariantFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,10 +31,14 @@ class VariantController extends Controller
     {
         abort_unless($variant->product_id === $product->id, 404);
 
-        [$data, $valueIds] = $this->validated($request, $variant);
+        DB::transaction(function () use ($request, $variant) {
+            // Locked, so an order shipped at this moment cannot change the stock between the check and the save.
+            $locked = ProductVariant::whereKey($variant->id)->lockForUpdate()->firstOrFail();
+            [$data, $valueIds] = $this->validated($request, $locked);
 
-        $variant->update($data);
-        $variant->attributeValues()->sync($valueIds);
+            $locked->update($data);
+            $locked->attributeValues()->sync($valueIds);
+        });
 
         return redirect()->route('admin.products.edit', $product)->with('success', 'Variation saved.');
     }
@@ -49,7 +54,18 @@ class VariantController extends Controller
 
     private function validated(Request $request, ?ProductVariant $variant = null): array
     {
-        $validated = $request->validate(VariantFields::rules('', $variant?->id));
+        $validated = $request->validate(VariantFields::rules('', $variant?->id) + ['stock_seen' => ['nullable', 'integer']]);
+
+        // `stock_seen` is the stock the form showed. Orders may have shipped since then, so an untouched
+        // stock box keeps the current number, and an edited one has to be entered again.
+        if ($variant && isset($validated['stock_seen']) && (int) $validated['stock_seen'] !== $variant->stock_quantity) {
+            if ((int) $validated['stock_quantity'] !== (int) $validated['stock_seen']) {
+                throw ValidationException::withMessages([
+                    'stock_quantity' => "Stock changed from {$validated['stock_seen']} to {$variant->stock_quantity} while this page was open. Nothing was saved. Please make your changes again.",
+                ]);
+            }
+            $validated['stock_quantity'] = $variant->stock_quantity;
+        }
 
         if ($variant && (int) $validated['stock_quantity'] < $variant->reserved_quantity) {
             throw ValidationException::withMessages([
