@@ -49,6 +49,29 @@ Off until the key is set. The person who will fix problems should own the accoun
 
 What is sent: the error, the place in the code, the page address and the database statement. Never forms, cookies, headers, IP addresses or database values (`config/sentry.php`, `App\Support\ErrorReport`). The same error is sent at most 20 times an hour, so an outage cannot use up the month's free alerts.
 
+## Backups
+Three layers for the live site. The first two live inside Railway and can disappear with the project; the third is outside it.
+
+1. **Point-in-time recovery** (Railway: Postgres > Backups > Enable PITR): back to any moment in about the last 4 weeks. Covers only the time after it is enabled.
+2. **Daily, weekly and monthly backups** (same tab). A database created before the Pro plan needs these switched on by hand.
+3. **Nightly copy in Cloudflare R2** (`sportfit:backup-database`, run by the scheduler at 4 AM Kuwait time, retried at 5 and 6 AM, newest 30 kept).
+
+Set up the nightly copy:
+1. In Cloudflare R2, create a bucket such as `sportfit-backups`. Keep public access off: the files hold customer details. Use a separate bucket for each environment.
+2. The R2 token the site already uses must be allowed to read and write this bucket too.
+3. On `scheduler` only, set `BACKUP_DISK=r2-backups` and `AWS_BACKUP_BUCKET=<bucket name>`, then redeploy it.
+4. In a shell on `scheduler`, run `php artisan sportfit:backup-database`. It should say `Stored database/sportfit-<date>.dump`, and the file should appear in the bucket.
+5. Failures go to Sentry, so set up the error alerts too. Sentry emails about a new problem, not about every repeat, so mark it resolved once fixed.
+
+Restore a nightly copy (always into a new, empty database, never over the running one):
+1. Download the file from the bucket in the Cloudflare dashboard.
+2. Add a new Postgres service in Railway and copy its `DATABASE_PUBLIC_URL`. Never post it anywhere: it contains the password.
+3. On a computer with Docker, in the folder with the file:
+   `docker run --rm -v "${PWD}:/backup" postgres:19 pg_restore --no-owner --no-acl --exit-on-error -d "<DATABASE_PUBLIC_URL>" /backup/sportfit-<date>.dump`
+4. Point `DB_URL` on `web`, `worker` and `scheduler` at the new database and redeploy. Check products and recent orders before deleting anything. Orders placed after the copy was made are not in it.
+
+Product photos are not in these copies; they are only in the R2 images bucket.
+
 ## Load test
 Run `loadtest/evening.js` against staging before launch and after big changes (command at the top of the file). Never against production.
 
@@ -63,7 +86,7 @@ Run `loadtest/evening.js` against staging before launch and after big changes (c
   - `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME` (the full Gmail address), `MAIL_PASSWORD` (the app password), `MAIL_FROM_ADDRESS` (the same address), `MAIL_FROM_NAME=SportFit`. The app default `MAIL_MAILER=log` sends nothing.
   - Test with a password reset and a cash on delivery order. Failed emails are listed by `php artisan queue:failed`.
   - Daily limit: 500 emails for a personal Gmail, 2,000 for Google Workspace (500 during its trial). A cash on delivery order sends about 5, so roughly 100 or 400 orders a day. Over the limit, Gmail can refuse to send for up to 24 hours, and queued emails fail after 3 tries.
-- A database backup schedule and one restore test.
+- Backups switched on and one restore practised (see "Backups").
 - The remaining business content listed in `RELEASE_CANDIDATE.md`.
 
 ## What to check on the first staging deploy

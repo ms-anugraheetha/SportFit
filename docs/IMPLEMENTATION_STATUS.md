@@ -1,5 +1,10 @@
 # Implementation status (2026-12-24)
 
+## Nightly database copy (2026-12-29, approved by the owner)
+- Done: see CHANGELOG. A real copy of the seeded database (PostgreSQL 17) was stored on a stand-in for R2 and restored into an empty database: same rows, indexes and constraints, and the shop ran on it.
+- Not yet checked: Cloudflare R2 itself and Railway.
+- Needs from the owner: merge, a private R2 bucket, two variables on `scheduler`, a redeploy, one manual run, and a restore practice before launch (steps in `DEPLOYMENT.md`, "Backups").
+
 ## Cash on delivery switch (2026-12-29, approved by the owner)
 - Done: Owner-only switch, on for testing (see CHANGELOG). Launch is online payment only.
 - Needs from the owner: merge after the online payment safety fixes, choose a payment provider and apply, check two new Arabic messages. Switch cash on delivery off once online payment works.
