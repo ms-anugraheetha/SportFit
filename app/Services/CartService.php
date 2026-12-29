@@ -6,7 +6,9 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\ProductVariant;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -48,6 +50,14 @@ class CartService
         return $cart ? (int) $cart->items()->sum('quantity') : 0;
     }
 
+    /** The cart's lines with what the pages need. Deleted products are included: they are shown as no longer available. */
+    public function items(?Cart $cart): Collection
+    {
+        return $cart
+            ? $cart->items()->with(['productVariant.product' => fn ($q) => $q->withTrashed(), 'productVariant.attributeValues'])->get()
+            : collect();
+    }
+
     /** Add a variation. Returns an error message, or null when it worked. */
     public function add(ProductVariant $variant, int $quantity): ?string
     {
@@ -57,33 +67,43 @@ class CartService
             return __('This item is not available.');
         }
 
-        // Check against what is already in the cart before creating one,
-        // so a refused add leaves no empty cart behind.
-        $existing = $this->current()?->items()->where('product_variant_id', $variant->id)->first();
-        $newQuantity = ($existing?->quantity ?? 0) + $quantity;
-
-        if ($newQuantity > $variant->available_quantity) {
+        // Checked before a cart is created, so a refused add leaves no empty cart behind.
+        if ($quantity > $variant->available_quantity) {
             return __('Not enough stock available for that quantity.');
         }
 
         $cart = $this->current(true);
 
-        if ($existing) {
-            $existing->update(['quantity' => $newQuantity]);
-        } else {
-            CartItem::create(['cart_id' => $cart->id, 'product_variant_id' => $variant->id, 'quantity' => $quantity]);
-        }
+        return DB::transaction(function () use ($cart, $variant, $quantity) {
+            // One change at a time per cart: two adds at the same moment must not create two lines for one item.
+            Cart::whereKey($cart->id)->lockForUpdate()->first();
 
-        return null;
+            $existing = $cart->items()->where('product_variant_id', $variant->id)->first();
+            $newQuantity = ($existing?->quantity ?? 0) + $quantity;
+
+            if ($newQuantity > $variant->available_quantity) {
+                return __('Not enough stock available for that quantity.');
+            }
+
+            if ($existing) {
+                $existing->update(['quantity' => $newQuantity]);
+            } else {
+                CartItem::create(['cart_id' => $cart->id, 'product_variant_id' => $variant->id, 'quantity' => $quantity]);
+            }
+
+            return null;
+        });
     }
 
     public function isPurchasable(ProductVariant $variant): bool
     {
         $product = $variant->product;
 
-        return $variant->is_active
+        return ! $variant->trashed()
+            && $variant->is_active
             && $variant->available_quantity > 0
             && $product
+            && ! $product->trashed()
             && $product->is_available
             && ! $product->is_hidden;
     }
@@ -102,24 +122,32 @@ class CartService
 
         $target = Cart::firstOrCreate(['user_id' => $user->id]);
 
-        foreach ($guest->items()->with('productVariant')->get() as $item) {
-            $variant = $item->productVariant;
-            if (! $variant || $variant->available_quantity <= 0) {
-                continue;
+        DB::transaction(function () use ($guest, $target) {
+            // The same lock as add() and checkout, in id order so two requests cannot block each other.
+            $locked = Cart::whereKey([$guest->id, $target->id])->orderBy('id')->lockForUpdate()->get();
+            if (! $locked->contains($guest)) {
+                return;   // another request has just merged it
             }
 
-            $existing = $target->items()->where('product_variant_id', $variant->id)->first();
-            $quantity = min(($existing?->quantity ?? 0) + $item->quantity, $variant->available_quantity);
+            foreach ($guest->items()->with('productVariant')->get() as $item) {
+                $variant = $item->productVariant;
+                if (! $variant || $variant->trashed() || $variant->available_quantity <= 0) {
+                    continue;
+                }
 
-            if ($existing) {
-                $existing->update(['quantity' => $quantity]);
-            } else {
-                CartItem::create(['cart_id' => $target->id, 'product_variant_id' => $variant->id, 'quantity' => $quantity]);
+                $existing = $target->items()->where('product_variant_id', $variant->id)->first();
+                $quantity = min(($existing?->quantity ?? 0) + $item->quantity, $variant->available_quantity);
+
+                if ($existing) {
+                    $existing->update(['quantity' => $quantity]);
+                } else {
+                    CartItem::create(['cart_id' => $target->id, 'product_variant_id' => $variant->id, 'quantity' => $quantity]);
+                }
             }
-        }
 
-        $guest->items()->delete();
-        $guest->delete();
+            $guest->items()->delete();
+            $guest->delete();
+        });
     }
 
     private function guestToken(bool $create): ?string

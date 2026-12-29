@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\CheckoutException;
+use App\Exceptions\TotalChangedException;
 use App\Models\Order;
 use App\Services\AddressService;
 use App\Services\CartService;
@@ -43,10 +44,7 @@ class CheckoutController extends Controller
 
     public function create(Request $request)
     {
-        $cart = $this->carts->current();
-        $items = $cart
-            ? $cart->items()->with(['productVariant.product', 'productVariant.attributeValues'])->get()
-            : collect();
+        $items = $this->carts->items($this->carts->current());
 
         if ($items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', __('Your cart is empty.'));
@@ -102,6 +100,8 @@ class CheckoutController extends Controller
             ...DeliveryAddress::rules(),
             'address_label' => Input::addressRules(30, false),
             'notes' => ['nullable', 'string', 'max:1000'],
+            // The total the customer was looking at (fils). Only compared with the real one, never charged.
+            'seen_total' => ['nullable', 'integer'],
             'payment_method' => ['required', Rule::in($this->payments->enabled() ? ['cod', 'online'] : ['cod'])],
         ], DeliveryAddress::messages() + ['address_label.regex' => __('Please use letters and numbers only.')]);
 
@@ -110,6 +110,8 @@ class CheckoutController extends Controller
 
         try {
             $order = $this->checkout->placeOrder($data, $data['idempotency_key'], $request->user());
+        } catch (TotalChangedException $e) {
+            return redirect()->route('checkout.create')->withInput()->with('error', $e->getMessage());
         } catch (CheckoutException $e) {
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }

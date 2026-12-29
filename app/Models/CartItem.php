@@ -17,8 +17,9 @@ class CartItem extends Model
         return $this->belongsTo(Cart::class);
     }
 
+    /** Includes deleted variations, so the cart can name the item and ask the customer to remove it. */
     public function productVariant(): BelongsTo
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(ProductVariant::class)->withTrashed();
     }
 }

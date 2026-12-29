@@ -123,4 +123,25 @@ class VariantTest extends AdminTestCase
         $remaining = $ten->attribute->values()->pluck('value')->all();
         $this->assertSame(['10 kg'], $remaining);
     }
+
+    public function test_saving_a_form_opened_before_an_order_shipped_keeps_the_new_stock(): void
+    {
+        $product = $this->product();
+        $variant = $this->variant($product, ['sku' => 'ST-1', 'stock_quantity' => 10]);
+        $this->actingAs($this->staff())->get("/admin/products/{$product->id}/edit")->assertSee('name="stock_seen" value="10"', false);
+
+        $variant->update(['stock_quantity' => 8]);   // an order for 2 ships while the page is open
+        $save = fn (int $stock) => $this->put("/admin/products/{$product->id}/variants/{$variant->id}", [
+            'sku' => 'ST-1', 'price' => '15', 'stock_quantity' => $stock, 'stock_seen' => 10, 'is_active' => 1,
+        ]);
+
+        // The stock box was edited too: which number is right is not ours to guess.
+        $save(20)->assertSessionHasErrors('stock_quantity');
+        $this->assertSame(8, $variant->fresh()->stock_quantity);
+
+        // Only the price was edited.
+        $save(10)->assertSessionHasNoErrors();
+        $this->assertSame(8, $variant->fresh()->stock_quantity);
+        $this->assertSame(15000, $variant->fresh()->price_minor);
+    }
 }

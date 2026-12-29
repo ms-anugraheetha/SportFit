@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Cart and stock fixes (2026-12-29, approved by the owner)
+- Done: five cart, checkout and stock problems (see CHANGELOG). Also checked with many requests at once on PostgreSQL 16, and in a headless browser at 390 px.
+- Needs from the owner: merge, deploy to staging, check the new Arabic message.
+
 ## Language button hover colour (2026-12-29, owner request)
 - Done: red on hover like the other header buttons (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic.
 - Needs from the owner: merge, deploy to staging.

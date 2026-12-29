@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29 (cart and stock fixes, approved by the owner)
+
+- **Deleted items:** a deleted product or variation in someone's cart no longer breaks the cart and checkout pages. It is shown as "No longer available. Please remove it."
+- **Overselling:** adding to a cart, checkout and the cart merge at login now lock the cart, so two requests at the same moment can no longer create two lines for one item. Checkout also adds up the quantity per variation.
+- **Two orders from one cart:** a second tab that submits checkout at the same moment now finds the cart empty instead of placing a second order.
+- **Stock on the variation form:** saving a form that was opened before an order shipped keeps the current stock. If the stock box was edited too, nothing is saved and staff see the new number.
+- **Changed total:** if a price or delivery fee changes while the customer is checking out, they return to checkout with what they typed and see the new total before ordering.
+- Not changed: a product import still sets stock to the number in the file.
+- Code: `CartService::items()`, `CheckoutService`, `VariantController`, `TotalChangedException`, hidden fields `seen_total` and `stock_seen`. Tests in `CartTest`, `CheckoutTest`, `VariantTest`. No migration, no rebuild. One new label in English and Arabic.
+
 ## 2026-12-29 (language button hover colour, owner request)
 
 - The language button in the shop header now turns red on hover, like the other header buttons. It used to turn white. Applies to the phone and desktop header, English and Arabic.

@@ -34,6 +34,7 @@
     </div>
     <div>
         <label class="adm-label" for="{{ $prefix }}-stock">Stock</label>
+        @if ($variant->exists ?? false)<input type="hidden" name="{{ $nm('stock_seen') }}" value="{{ $variant->stock_quantity }}">@endif
         <input id="{{ $prefix }}-stock" name="{{ $nm('stock_quantity') }}" type="number" min="0" @if ($base === '') required @endif value="{{ $stock }}" class="mt-1 w-full adm-input text-sm">
     </div>
     <div>

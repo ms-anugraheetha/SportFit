@@ -29,6 +29,8 @@
               @submit="submit($event)" @input="recheck($event)" @focusout="blurred($event)">
             @csrf
             <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
+            {{-- The total on screen, so a price change in the meantime is shown to the customer before they order. --}}
+            <input type="hidden" name="seen_total" :value="current ? subtotal + current.fee : ''">
             @unless ($onlineEnabled)<input type="hidden" name="payment_method" value="cod">@endunless
 
             <div class="md:col-span-2 space-y-4">
