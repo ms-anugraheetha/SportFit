@@ -53,6 +53,17 @@ class LocaleTest extends TestCase
         }
     }
 
+    public function test_header_language_buttons_turn_red_on_hover_like_the_other_header_buttons(): void
+    {
+        foreach (['/en/products', '/ar/products'] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $header = substr($html, strpos($html, '<header'), strpos($html, '</header>') - strpos($html, '<header'));
+
+            // One button for phones, one for larger screens.
+            $this->assertSame(2, preg_match_all('~<a [^>]*hreflang="[^>]*class="[^"]*hover:text-brand[^"]*"~s', $header));
+        }
+    }
+
     public function test_root_remembers_the_last_language_used(): void
     {
         $this->get('/ar/products');

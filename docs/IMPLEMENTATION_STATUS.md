@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Language button hover colour (2026-12-29, owner request)
+- Done: red on hover like the other header buttons (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic.
+- Needs from the owner: merge, deploy to staging.
+
 ## Error pages, search basics and error alerts (2026-12-29, plan approved by the owner)
 - Done: branded error pages (see CHANGELOG). Checked in a headless browser at 390 and 1440 px, English and Arabic, with the database missing and in maintenance mode.
 - Done: search engine basics (see CHANGELOG). Not yet checked with Google's own tools, which need the public site.
