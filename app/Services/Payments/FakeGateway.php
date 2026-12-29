@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** Development and test driver. Never active in production (see PaymentManager). */
 class FakeGateway implements PaymentGateway
@@ -19,7 +20,7 @@ class FakeGateway implements PaymentGateway
 
     public function createSession(Order $order, Payment $payment, string $returnUrl): GatewaySession
     {
-        return new GatewaySession($returnUrl.'?fake_gateway=1', (string) $payment->gateway_order_id);
+        return new GatewaySession($returnUrl.'?fake_gateway=1', 'fake-session-'.Str::random(12));
     }
 
     public function parseWebhook(Request $request): ?GatewayEvent
@@ -43,6 +44,7 @@ class FakeGateway implements PaymentGateway
             isset($data['amount_minor']) ? (int) $data['amount_minor'] : null,
             isset($data['payment_id']) ? (string) $data['payment_id'] : null,
             $data,
+            isset($data['currency']) ? (string) $data['currency'] : null,
         );
     }
 
@@ -61,6 +63,7 @@ class FakeGateway implements PaymentGateway
             $known['amount_minor'] ?? null,
             'fake-'.$payment->gateway_order_id,
             $known,
+            $known['currency'] ?? 'KWD',
         );
     }
 }

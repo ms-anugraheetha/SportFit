@@ -12,10 +12,12 @@ final class GatewayEvent
         public readonly string $reference,
         /** paid | failed | pending */
         public readonly string $status,
-        /** Amount in fils, when the gateway reports it. */
+        /** Amount in fils. A "paid" event without it is never confirmed: staff are asked to check. */
         public readonly ?int $amountMinor = null,
         public readonly ?string $gatewayPaymentId = null,
         public readonly array $raw = [],
+        /** Currency of the amount, such as KWD. Needed to confirm a payment, like the amount. */
+        public readonly ?string $currency = null,
     ) {
     }
 }

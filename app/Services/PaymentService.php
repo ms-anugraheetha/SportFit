@@ -50,20 +50,35 @@ class PaymentService
             throw new CheckoutException(__('The payment time for this order has run out. Please place the order again.'));
         }
 
-        if ($payment->status === 'failed') {
-            $payment->update(['status' => 'pending']);
+        // Only from "failed", checked in the database: a payment confirmed at this moment must stay paid.
+        Payment::whereKey($payment->id)->where('status', 'failed')->update(['status' => 'pending']);
+        if ($payment->refresh()->status !== 'pending') {
+            throw new CheckoutException(__('This order does not need a payment.'));
         }
 
-        return $gateway->createSession(
+        $session = $gateway->createSession(
             $order,
             $payment,
             route('orders.show', ['locale' => $order->locale, 'token' => $order->access_token]),
-        )->url;
+        );
+
+        // The provider's own number for this attempt: many providers need it to look a payment up.
+        $attempt = new PaymentTransaction([
+            'payment_id' => $payment->id,
+            'transaction_type' => PaymentTransaction::SESSION,
+            'gateway_transaction_id' => $session->reference,
+            'amount_minor' => $payment->amount_minor,
+        ]);
+        $attempt->created_at = now();
+        $attempt->save();
+
+        return $session->url;
     }
 
     /**
      * Apply one gateway result. Safe to repeat: the same event id is stored once (unique constraint)
-     * and a payment is confirmed once. Returns paid | paid_late | failed | duplicate | mismatch | unknown | ignored.
+     * and a payment is confirmed once. Returns
+     * paid | paid_late | paid_twice | failed | duplicate | mismatch | unknown | ignored.
      */
     public function handleEvent(GatewayEvent $event): string
     {
@@ -83,7 +98,7 @@ class PaymentService
             $this->checkout->sendPlacedEmails($order);
         }
 
-        if ($result === 'paid_late' || $result === 'mismatch') {
+        if (in_array($result, ['paid_late', 'paid_twice', 'mismatch'], true)) {
             if ($staff = Setting::staffEmail()) {
                 Mail::to($staff)->queue(new PaymentAttentionMail($order, $result));
             }
@@ -101,7 +116,7 @@ class PaymentService
         // The unique gateway_event_id makes a repeated event fail right here.
         $transaction = new PaymentTransaction([
             'payment_id' => $payment->id,
-            'transaction_type' => 'payment_event',
+            'transaction_type' => PaymentTransaction::EVENT,
             'gateway_transaction_id' => $event->gatewayPaymentId,
             'gateway_event_id' => $event->id,
             'amount_minor' => $event->amountMinor ?? $payment->amount_minor,
@@ -123,15 +138,17 @@ class PaymentService
             return ['ignored', $order];
         }
 
-        if ($event->amountMinor !== null && $event->amountMinor !== (int) $payment->amount_minor) {
-            $transaction->update(['response_message' => 'Amount does not match the order total']);
-            $this->note($order, 'Payment of '.$event->amountMinor.' fils reported but the order total is '.$payment->amount_minor.'. Check manually.');
+        // The provider must say how much was paid and in which currency; a missing value is not taken as correct.
+        if ($event->amountMinor !== (int) $payment->amount_minor || strtoupper((string) $event->currency) !== $payment->currency) {
+            $transaction->update(['response_message' => 'Amount or currency missing or different from the order total']);
+            $this->note($order, 'Payment of '.($event->amountMinor ?? 'an unknown amount in').' '.($event->currency ?? 'an unknown currency')
+                .' (smallest unit) reported but the order total is '.$payment->amount_minor.' '.$payment->currency.'. Check manually.');
 
             return ['mismatch', $order];
         }
 
         if ($payment->status === 'paid') {
-            return ['duplicate', $order];
+            return [$this->isSecondPayment($event, $payment, $transaction) ? 'paid_twice' : 'duplicate', $order];
         }
 
         $payment->update(['status' => 'paid', 'paid_at' => now(), 'gateway_payment_id' => $event->gatewayPaymentId]);
@@ -159,6 +176,30 @@ class PaymentService
         }
 
         return ['paid', $order];
+    }
+
+    /** The order is already paid. Is this the same payment reported again, or has the customer paid a second time? */
+    private function isSecondPayment(GatewayEvent $event, Payment $payment, PaymentTransaction $transaction): bool
+    {
+        if ($event->gatewayPaymentId === null || $payment->gateway_payment_id === null || $event->gatewayPaymentId === $payment->gateway_payment_id) {
+            return false;
+        }
+
+        // Staff are told once per payment, however often the provider repeats it.
+        $reported = $payment->transactions()
+            ->where('transaction_type', PaymentTransaction::EVENT)
+            ->where('response_code', 'paid')
+            ->where('gateway_transaction_id', $event->gatewayPaymentId)
+            ->whereKeyNot($transaction->id)
+            ->exists();
+        if ($reported) {
+            return false;
+        }
+
+        $transaction->update(['response_message' => 'Second payment for an order that is already paid']);
+        $this->note($payment->order, 'The customer paid a second time (payment '.$event->gatewayPaymentId.'). Refund one of the two payments.');
+
+        return true;
     }
 
     private function note(Order $order, string $text): void
@@ -229,7 +270,8 @@ class PaymentService
             }
 
             if ($this->orders->changeStatus($order, OrderStatus::Cancelled, null, 'Payment not completed within the hold time')) {
-                $order->payment?->update(['status' => 'expired']);
+                // Not when a payment arrived at this very moment: it must stay "paid" so it can be refunded.
+                Payment::where('order_id', $order->id)->whereIn('status', ['pending', 'failed'])->update(['status' => 'expired']);
                 $count++;
             }
         }

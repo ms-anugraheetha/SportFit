@@ -10,7 +10,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/** Tells staff a payment needs a human decision (arrived late, or the amount does not match). */
+/** Tells staff a payment needs a human decision (arrived late, paid twice, or the amount does not match). */
 class PaymentAttentionMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;

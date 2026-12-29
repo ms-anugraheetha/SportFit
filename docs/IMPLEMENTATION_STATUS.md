@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Online payment safety (2026-12-29, approved by the owner)
+- Done: four payment problems (see CHANGELOG). Tested with the fake gateway only, because no provider has been chosen.
+- Needs from the owner: merge after the cart and stock fixes, and choose a payment provider.
+
 ## Cart and stock fixes (2026-12-29, approved by the owner)
 - Done: five cart, checkout and stock problems (see CHANGELOG). Also checked with many requests at once on PostgreSQL 16, and in a headless browser at 390 px.
 - Needs from the owner: merge, deploy to staging, check the new Arabic message.
