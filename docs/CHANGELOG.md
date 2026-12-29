@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 (language button hover colour, owner request)
+
+- The language button in the shop header now turns red on hover, like the other header buttons. It used to turn white. Applies to the phone and desktop header, English and Arabic.
+- The language buttons in the phone slide-out menu and on the login pages are unchanged.
+- Code: new `header` tone in `<x-language-switch>`, used in `store-layout.blade.php`. Test in `LocaleTest`. No migration, no new labels, no rebuild needed.
+
 ## 2026-12-29 (error alerts through Sentry, plan approved by the owner)
 
 - An email goes out when a page crashes, a background job (such as an order email) gives up after its last try, a product import stops, or a payment check fails. **Off until `SENTRY_LARAVEL_DSN` is set**; setup steps are in `DEPLOYMENT.md`.

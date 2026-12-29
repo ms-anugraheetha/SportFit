@@ -5,8 +5,13 @@
     $current = app()->getLocale();
     $other = $current === 'ar' ? 'en' : 'ar';
     $name = $other === 'ar' ? 'العربية' : 'English';
-    $colours = $tone === 'dark' ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900';
-    $border = $tone === 'dark' ? 'border-white/20' : 'border-gray-300';
+    // "header" is the dark look with the red hover that the other header buttons have.
+    $colours = match ($tone) {
+        'header' => 'text-gray-300 hover:text-brand',
+        'dark' => 'text-gray-300 hover:text-white',
+        default => 'text-gray-600 hover:text-gray-900',
+    };
+    $border = $tone === 'light' ? 'border-gray-300' : 'border-white/20';
 @endphp
 
 @if ($inStorefront)

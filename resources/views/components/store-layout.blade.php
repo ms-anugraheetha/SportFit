@@ -76,14 +76,14 @@
                     </nav>
 
                     <div class="flex items-center gap-1 md:gap-2 text-sm">
-                        <span class="md:hidden"><x-language-switch tone="dark" :compact="true" /></span>
+                        <span class="md:hidden"><x-language-switch tone="header" :compact="true" /></span>
                         {{-- Staff only. Phones have the same link in the menu. Icon alone below lg, where the header is tight. --}}
                         @can('access-admin')
                             <a href="{{ route('admin.dashboard') }}" class="hidden md:inline-flex touch-target lg:h-auto lg:py-1 lg:px-2 gap-1.5 lg:rounded lg:border border-white/20 text-gray-300 hover:text-white" aria-label="Admin" title="Admin">
                                 <x-icon name="dashboard" /><span class="hidden lg:inline">Admin</span>
                             </a>
                         @endcan
-                        <span class="hidden md:inline-flex"><x-language-switch tone="dark" /></span>
+                        <span class="hidden md:inline-flex"><x-language-switch tone="header" /></span>
                         <button type="button" class="touch-target hover:text-brand" @click="search = !search; $nextTick(() => search && $refs.q && $refs.q.focus())" :aria-expanded="search" aria-controls="site-search" aria-label="{{ __('Search') }}">
                             <x-icon name="search" />
                         </button>
