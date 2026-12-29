@@ -10,6 +10,24 @@
             <label class="adm-label" for="max_product_images">Maximum images per product</label>
             <input id="max_product_images" name="max_product_images" type="number" min="1" max="30" value="{{ old('max_product_images', $maxImages) }}" class="mt-1 w-24 adm-input">
         </div>
+        <h2 class="font-semibold pt-2">Payment</h2>
+        <div>
+            <label class="inline-flex items-center gap-2 text-sm">
+                <input type="hidden" name="cod_enabled" value="0">
+                <input type="checkbox" name="cod_enabled" value="1" @checked($codEnabled) class="adm-check" aria-describedby="cod_enabled_help">
+                Accept cash on delivery
+            </label>
+            <p id="cod_enabled_help" class="adm-help">
+                @if ($onlineEnabled)
+                    Online payment is connected. Off means customers can only pay online. Orders already placed are not affected.
+                @elseif ($codEnabled)
+                    Online payment is not connected yet, so this has to stay on. Once it is connected, you can switch it off here.
+                @endif
+            </p>
+            @unless ($codEnabled || $onlineEnabled)
+                <p class="mt-2 text-sm"><span class="adm-badge adm-badge-bad">Customers cannot order</span> Cash on delivery is off and online payment is not connected. Switch one of them on.</p>
+            @endunless
+        </div>
         <h2 class="font-semibold pt-2">Free delivery</h2>
         <div><label class="adm-label" for="free_delivery_from">Free delivery from (KWD)</label>
             <input id="free_delivery_from" name="free_delivery_from" type="text" inputmode="decimal" value="{{ old('free_delivery_from', $freeDeliveryFrom ? \App\Support\Money::toInput($freeDeliveryFrom) : '') }}" class="mt-1 w-40 adm-input" aria-describedby="free_delivery_from_help">

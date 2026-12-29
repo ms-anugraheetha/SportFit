@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\ProductVariant;
 use App\Services\CartService;
+use App\Services\Payments\PaymentManager;
 use App\Support\DeliveryFee;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class CartController extends Controller
     {
     }
 
-    public function index()
+    public function index(PaymentManager $payments)
     {
         $items = $this->carts->items($this->carts->current());
 
@@ -31,6 +32,7 @@ class CartController extends Controller
         $canCheckout = $items->isNotEmpty() && $items->every(fn ($item) => $item->purchasable && ! $item->exceeds_stock);
 
         return view('cart.index', compact('items', 'subtotal', 'canCheckout') + [
+            'canPay' => $payments->methods() !== [],
             'freeDelivery' => DeliveryFee::isFree($subtotal),
             'missingForFreeDelivery' => DeliveryFee::missing($subtotal),
         ]);

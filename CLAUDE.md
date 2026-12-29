@@ -31,7 +31,7 @@ Read these at the start of every session, in this order:
 - Roles: owner, product_manager, order_staff (`users.role`, not mass-assignable; customers have no role). Gates: `access-admin`, `manage-catalogue`, `manage-orders`, `view-customers`, `manage-settings`.
 - Services hold business logic: CartService, CheckoutService, OrderService, PaymentService, ReviewService. Controllers stay thin.
 - Stock: reserve at order, deduct on Shipped, release on cancel before shipping (`orders.stock_status` guards double handling). Order statuses: Pending Payment, Confirmed, Processing, Shipped, Delivered, Cancelled.
-- Payments: gateway-neutral (`PaymentGateway` interface, `FakeGateway` for dev/test only). Webhook `POST /webhooks/payments`. Idempotency through unique DB constraints. COD is the launch default; the online option appears only when a gateway is configured.
+- Payments: gateway-neutral (`PaymentGateway` interface, `FakeGateway` for dev/test only). Webhook `POST /webhooks/payments`. Idempotency through unique DB constraints. Launch is online payment only (2026-12-29); COD stays on for testing until the Owner switches it off (`Setting::cashOnDeliveryEnabled()`), which needs a connected gateway. Always ask `PaymentManager::methods()` how customers can pay; empty = no orders.
 - Schema changes edit the baseline migrations and need `migrate:fresh --seed`: only after the owner approves and confirms it is the SportFit dev DB.
 
 ## Frontend design (in progress, started 2026-12-12)

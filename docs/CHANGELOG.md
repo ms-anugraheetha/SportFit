@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 (cash on delivery switch, approved by the owner)
+
+- **Admin > Settings > Payment** (Owner only): "Accept cash on delivery". On for now. Off hides cash on delivery at checkout, on product pages and in the footer. Orders already placed are not affected.
+- It cannot be switched off while no payment provider is connected, because customers would have no way to pay.
+- If there is ever no way to pay (the switch is off and the provider is disconnected), the cart says orders are not possible right now and links to the contact page. Settings shows a warning. Cash on delivery never comes back on its own.
+- **Also fixed because of this:** the order email and the invoice always said "Cash on delivery", even for orders paid online.
+- Code: `Setting::cashOnDeliveryEnabled()`, `PaymentManager::methods()`. Tests: `CashOnDeliverySwitchTest`. No migration, no rebuild. Two new labels in English and Arabic.
+
 ## 2026-12-29 (online payment safety, approved by the owner)
 
 Online payment is still switched off, so nothing changes for customers yet.

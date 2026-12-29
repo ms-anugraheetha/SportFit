@@ -195,7 +195,7 @@
                     @else
                         <p class="mt-3">{{ __('Contact details coming soon.') }}</p>
                     @endif
-                    <p class="mt-4 text-xs text-gray-500">{{ __('Cash on delivery') }}</p>
+                    @if (\App\Models\Setting::cashOnDeliveryEnabled())<p class="mt-4 text-xs text-gray-500">{{ __('Cash on delivery') }}</p>@endif
                 </div>
             </div>
             <div class="border-t border-white/10 py-4 text-center text-xs text-gray-500">&copy; {{ date('Y') }} {{ config('app.name') }}</div>

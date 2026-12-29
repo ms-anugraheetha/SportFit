@@ -22,7 +22,7 @@
 - Staff accounts (approved 2026-12-28): the Owner adds staff, changes roles and switches access off in Admin > Staff. New staff choose their password from an emailed link; until email is set up, the Owner sets a temporary password.
 
 ## Checkout, delivery and orders
-- Payments: a gateway handling all payment types, connected later (provider not chosen). Cash on delivery available at launch.
+- Payments: a gateway handling all payment types, connected later (provider not chosen). **Launch is online payment only (owner, 2026-12-29; replaces "Cash on delivery available at launch"):** an order goes to staff only once it is paid, so the shop cannot launch without a payment provider. Cash on delivery is an Owner-only switch in Settings, on for testing and switched off once online payment works. It cannot be switched off while no provider is connected. No quantity limit per order.
 - Delivery: each area has its own fee that replaces the governorate fee. Admins can edit fees and disable areas. Start from a standard list of Kuwait areas, editable by admins and verified by the business before launch.
 - No tax / VAT. Order invoices wanted; format to be confirmed with the business.
 - Order statuses: Pending Payment -> Confirmed -> Processing -> Shipped -> Delivered. COD orders start as Confirmed. Admin and Order Staff update statuses manually. Customers can see the latest status on the website.
@@ -77,7 +77,7 @@
 - Enquiries and callbacks go to the same staff email as new orders.
 
 ## Step 6 (online payments)
-- Built provider-neutral because no gateway has been chosen; cash on delivery stays the only option until `PAYMENT_GATEWAY` is set.
+- Built provider-neutral because no gateway has been chosen; cash on delivery is the only option until `PAYMENT_GATEWAY` is set.
 - Online orders hold stock for 30 minutes; unpaid orders are then cancelled automatically. A payment that arrives after cancellation is never auto-confirmed: staff are emailed to refund or re-create it.
 - Wrong-amount payments are never auto-confirmed.
 
