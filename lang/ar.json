@@ -385,6 +385,7 @@
     "No access": "لا توجد صلاحية",
     "You don't have access to this page.": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
     "Please wait a moment": "يرجى الانتظار قليلًا",
+    "Too many login attempts. Please try again in :minutes minutes.": "محاولات تسجيل دخول كثيرة. يرجى المحاولة مرة أخرى بعد :minutes دقيقة.",
     "Too many attempts. Please wait a minute and try again.": "محاولات كثيرة. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.",
     "Something went wrong": "حدث خطأ",
     "Something went wrong on our side. Please try again in a few minutes.": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد بضع دقائق.",

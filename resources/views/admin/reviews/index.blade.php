@@ -27,7 +27,7 @@
                 @if ($review->status !== 'rejected')
                     <form method="POST" action="{{ route('admin.reviews.reject', $review) }}">@csrf<button class="adm-btn adm-btn-secondary adm-btn-sm">Reject</button></form>
                 @endif
-                <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Delete this review?')">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button></form>
+                <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" data-confirm="Delete this review?">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button></form>
             </div>
         </div>
     @empty

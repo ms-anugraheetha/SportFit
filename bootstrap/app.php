@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\LogOutDisabledAccounts;
+use App\Http\Middleware\RequireSecondStep;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -26,10 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
 
         // Language must be set before auth redirects build login URLs.
-        $middleware->web(append: [SetLocale::class, LogOutDisabledAccounts::class]);
+        $middleware->web(append: [SetLocale::class, LogOutDisabledAccounts::class, RequireSecondStep::class]);
         // Global, so it also covers redirects issued by auth before the web group's own middleware runs.
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: SetLocale::class);
+        // Right after `auth`, before anything looks up what the address points to.
+        $middleware->appendToPriorityList(after: AuthenticatesRequests::class, append: RequireSecondStep::class);
 
         // X-Forwarded-* headers (visitor IP, HTTPS) are believed only from the proxies named in TRUSTED_PROXIES.
         // Unset = nobody: on a server reached directly, a visitor could otherwise fake their IP and dodge the login

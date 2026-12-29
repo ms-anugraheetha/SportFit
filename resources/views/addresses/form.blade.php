@@ -11,7 +11,7 @@
             <div class="md:sticky md:top-24"><x-account-nav current="addresses" /></div>
             <form method="POST" action="{{ $address->exists ? route('addresses.update', ['address' => $address->id]) : route('addresses.store') }}" novalidate
                   class="min-w-0 rounded-lg border border-ink/10 bg-white p-4 md:p-6"
-                  x-data="checkout(@js($config))"
+                  x-data="checkout($el.dataset.config)" data-config="{{ \Illuminate\Support\Js::encode($config) }}"
                   @submit="submit($event)" @input="recheck($event)" @focusout="blurred($event)">
                 @csrf
                 @if ($address->exists) @method('put') @endif

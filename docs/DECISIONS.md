@@ -115,6 +115,9 @@
 - Unverified customers can use everything and only see a reminder to verify their email.
 - Reset pages never reveal whether an account exists. Changing or resetting a password logs out other devices.
 - Public forms: each has its own limit per customer, with a higher ceiling per IP address against bots.
+- Second login step (approved 2026-12-29): required for every staff account, with an authenticator app. Backup codes, an Owner reset and a server command cover a lost phone, so it never depends on email. Customers do not have it.
+- Browser rule (approved 2026-12-29): scripts run only from the site's own files. Anything loaded from another site must be added to `App\Support\ContentSecurityPolicy` first.
+- Login limits (approved 2026-12-29): per email and connection, per connection, and per account. A browser that logged in to the account before is never locked out by strangers.
 
 ## Error pages, search basics and error alerts (plan approved by the owner 2026-12-29)
 - Error pages in English and Arabic, admin errors in English. An expired form returns to the form instead of showing an error page.

@@ -33,16 +33,7 @@
 
         {{-- Filters: chips with dropdowns from tablet up; one bottom sheet on phones. Same inputs, one form. --}}
         <form method="GET" action="{{ route('products.index') }}" class="mt-4 md:mt-6 flex flex-wrap items-center gap-2"
-              x-data="{ open: null, sheet: false, desktop: window.matchMedia('(min-width: 768px)').matches,
-                        init() {
-                            const q = window.matchMedia('(min-width: 768px)');
-                            q.addEventListener('change', e => { this.desktop = e.matches; if (e.matches) this.sheet = false; });
-                            this.$watch('sheet', on => {
-                                document.body.classList.toggle('overflow-hidden', on && ! this.desktop);
-                                if (on) this.$nextTick(() => this.$refs.sheetClose.focus());
-                            });
-                        },
-                        closeSheet() { this.sheet = false; this.$nextTick(() => this.$refs.filterBtn.focus()); } }"
+              x-data="filters"
               @keydown.escape="sheet ? closeSheet() : (open = null)" @click.outside="open = null">
             @if (request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
             @if ($activeCategory)<input type="hidden" name="category" value="{{ $activeCategory->slug }}">@endif
@@ -153,7 +144,7 @@
         </div>
 
         @if ($products->total() > 0)
-            <div class="mt-10 text-center" x-data="showMore(@js($products->nextPageUrl()), {{ (int) $products->lastItem() }})">
+            <div class="mt-10 text-center" x-data="showMore($el.dataset.next, {{ (int) $products->lastItem() }})" data-next="{{ $products->nextPageUrl() }}">
                 <p class="text-sm text-gray-500" aria-live="polite">{{ __('Showing') }} <span x-text="shown">{{ (int) $products->lastItem() }}</span> {{ __('of') }} {{ $products->total() }}</p>
                 @if ($products->hasMorePages())
                     <a x-show="next" :href="next" @click.prevent="more()" class="btn-outline mt-4" :class="loading && 'opacity-60'">

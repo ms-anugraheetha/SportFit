@@ -62,9 +62,6 @@
         $sectionGap = 'mt-16 md:mt-24';
         $viewAll = 'inline-flex items-center gap-1.5 text-sm font-semibold hover:text-brand min-h-[2.75rem] shrink-0';
         // A sideways shelf of product cards: swipe on phones, arrow buttons from tablet up. No half-empty rows.
-        $shelfData = "{ atStart: true, atEnd: false,
-            update() { const e = this.\$refs.row; if (! e) return; const x = Math.abs(e.scrollLeft); this.atStart = x < 8; this.atEnd = x + e.clientWidth >= e.scrollWidth - 8 },
-            move(d) { const e = this.\$refs.row; const s = document.documentElement.dir === 'rtl' ? -1 : 1; e.scrollBy({ left: d * s * e.clientWidth * 0.9, behavior: 'smooth' }) } }";
         $shelfRow = '-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 scrollbar-none pb-2';
         $shelfItem = 'shrink-0 snap-start w-[46%] sm:w-[31%] lg:w-[calc((100%-4.5rem)/4)] [&>article]:h-full';
     @endphp
@@ -120,7 +117,7 @@
     @if ($featured->isNotEmpty())
         {{-- Tabs are main categories: a product in a subcategory sits under its main category's tab. --}}
         @php $tabs = $featured->map(fn ($p) => $p->category?->root())->filter()->unique('id')->values(); @endphp
-        <section class="container-page {{ $sectionGap }}" x-data="{{ substr($shelfData, 0, -1) }}, tab: 'all' }" x-init="update(); $watch('tab', () => { $refs.row.scrollTo({ left: 0 }); $nextTick(() => update()) })">
+        <section class="container-page {{ $sectionGap }}" x-data="shelf">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-5 md:mb-8">
                 <h2 class="heading-display text-2xl md:text-3xl">{{ __('Featured products') }}</h2>
                 <div class="flex items-center gap-3 min-w-0">
@@ -168,7 +165,7 @@
     {{-- Other product shelves --}}
     @foreach ($sections as $heading => $products)
         @if ($products->isNotEmpty())
-            <section class="container-page {{ $sectionGap }} {{ $loop->last ? 'mb-16 md:mb-24' : '' }}" x-data="{{ $shelfData }}" x-init="update()">
+            <section class="container-page {{ $sectionGap }} {{ $loop->last ? 'mb-16 md:mb-24' : '' }}" x-data="shelf">
                 <div class="flex items-end justify-between gap-3 mb-5 md:mb-8">
                     <h2 class="heading-display text-2xl md:text-3xl">{{ $heading }}</h2>
                     <div class="flex items-center gap-3">

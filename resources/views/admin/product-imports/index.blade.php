@@ -14,7 +14,7 @@
                 <div>
                     <label for="file" class="adm-label">File</label>
                     <input id="file" name="file" type="file" required accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                           class="mt-1 block w-full text-sm file:me-3 file:min-h-[2.75rem] file:rounded-md file:border file:border-ink/15 file:bg-white file:px-4 file:text-sm file:font-semibold file:text-ink hover:file:bg-sand" @change="name = $event.target.files[0]?.name || ''">
+                           class="mt-1 block w-full text-sm file:me-3 file:min-h-[2.75rem] file:rounded-md file:border file:border-ink/15 file:bg-white file:px-4 file:text-sm file:font-semibold file:text-ink hover:file:bg-sand" @change="name = $event.target.files.length ? $event.target.files[0].name : ''">
                     @error('file')<p class="mt-1 text-sm text-brand-dark" role="alert">{{ $message }}</p>@enderror
                 </div>
 

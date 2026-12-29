@@ -8,7 +8,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-5 space-y-4" x-data="{ email: @js(old('email', $user->email)), saved: @js($user->email) }">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-5 space-y-4" x-data="{ email: $el.dataset.email, saved: $el.dataset.saved }" data-email="{{ old('email', $user->email) }}" data-saved="{{ $user->email }}">
         @csrf
         @method('patch')
 
@@ -53,7 +53,7 @@
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
             @if (session('status') === 'profile-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2500)" role="status" class="inline-flex items-center gap-1 text-sm font-semibold text-ink"><x-icon name="check" class="w-4 h-4" /> {{ __('Saved.') }}</p>
+                <p x-data="briefly" x-show="show" x-transition role="status" class="inline-flex items-center gap-1 text-sm font-semibold text-ink"><x-icon name="check" class="w-4 h-4" /> {{ __('Saved.') }}</p>
             @endif
         </div>
     </form>

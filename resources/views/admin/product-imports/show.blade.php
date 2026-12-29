@@ -3,7 +3,7 @@
         <a href="{{ route('admin.product-imports.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All imports</a>
         @unless ($import->isWorking())
             <form method="POST" action="{{ route('admin.product-imports.destroy', $import) }}"
-                  onsubmit="return confirm('{{ $import->isFinished() ? 'Remove this import from the history? Products it saved stay.' : 'Cancel this import? Nothing has been saved.' }}')">
+                  data-confirm="{{ $import->isFinished() ? 'Remove this import from the history? Products it saved stay.' : 'Cancel this import? Nothing has been saved.' }}">
                 @csrf @method('DELETE')
                 <button type="submit" class="adm-btn adm-btn-danger">{{ $import->isFinished() ? 'Remove' : 'Cancel' }}</button>
             </form>
@@ -116,7 +116,7 @@
     @elseif ($import->isWorking())
         {{-- Step 4: running --}}
         @php $percent = $import->total_rows ? min(100, (int) floor($import->processed_rows * 100 / $import->total_rows)) : 0; @endphp
-        <div class="adm-card p-5 md:p-6" x-data x-init="setTimeout(() => window.location.reload(), 3000)" role="status" aria-live="polite">
+        <div class="adm-card p-5 md:p-6" x-data="reloadSoon" role="status" aria-live="polite">
             <h2 class="text-lg font-semibold">{{ $import->status === 'queued' ? 'Waiting to start…' : 'Importing…' }}</h2>
             <p class="text-sm text-gray-500 mt-1">{{ number_format($import->processed_rows) }} of {{ number_format($import->total_rows) }} rows done. This page refreshes by itself; you can also leave it and come back.</p>
             <div class="mt-4 h-3 rounded-full bg-sand overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $percent }}" aria-label="Import progress">

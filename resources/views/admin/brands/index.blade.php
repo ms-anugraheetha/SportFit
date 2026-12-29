@@ -17,7 +17,7 @@
                         <td data-label="" class="text-end">
                             <x-admin.row-actions label="Actions for {{ $brand->name }}">
                                 <a href="{{ route('admin.brands.edit', $brand) }}" class="adm-menu-item" role="menuitem">Edit</a>
-                                <form method="POST" action="{{ route('admin.brands.destroy', $brand) }}" onsubmit="return confirm('Delete this brand?')">
+                                <form method="POST" action="{{ route('admin.brands.destroy', $brand) }}" data-confirm="Delete this brand?">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
                                 </form>

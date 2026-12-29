@@ -22,7 +22,7 @@ Read these at the start of every session, in this order:
 - Docker services: `app`, `nginx` (port 8000), `worker` (queue), `scheduler` (`schedule:work`), `postgres` (DB `sportfit`). Run everything through `docker compose exec app ...` (artisan, composer, npm). Run `npm run build` after any view or Tailwind change.
 - Windows bind-mount quirks: no symlinks, so nginx aliases `/storage/` and `.npmrc` sets `bin-links=false`; package.json scripts call Vite through `node node_modules/vite/bin/vite.js`.
 - AI sandbox limits: the Linux VM used by the assistant has no PHP, Docker or Node, so code cannot be run or linted there. The owner runs tests and builds and pastes the output back.
-- Local dev login: `owner@sportfit.test` / `password` (seeded, local only). `.env` stays untracked.
+- Local dev login: `owner@sportfit.test` / `password` (seeded, local only). Staff need a second login step (authenticator app); `STAFF_TWO_FACTOR=false` in the local `.env` skips it, production ignores that. `.env` stays untracked.
 
 ## Architecture conventions
 - Money: whole fils (1 KWD = 1,000), format with `App\Support\Money`. No tax. Single currency KWD.
@@ -30,6 +30,8 @@ Read these at the start of every session, in this order:
 - Admin UI: use the `.adm-*` classes (`adm-card`, `adm-btn adm-btn-primary|secondary|danger`, `adm-input`, `adm-label`, `adm-badge adm-badge-ok|warn|bad|ink|muted`, `adm-table table-stack` with `data-label`) and `<x-admin.stat>`, `<x-admin.row-actions>`, `<x-admin.order-status>`; no raw gray/blue utility styling in `resources/views/admin`. Customer account pages use `<x-account-nav>` on the store layout; saved addresses go through `AddressService` (one default, limit 10), and `App\Support\DeliveryAddress` holds the address rules shared with checkout.
 - Roles: owner, product_manager, order_staff (`users.role`, not mass-assignable; customers have no role). Gates: `access-admin`, `manage-catalogue`, `manage-orders`, `view-customers`, `manage-settings`.
 - Services hold business logic: CartService, CheckoutService, OrderService, PaymentService, ReviewService. Controllers stay thin.
+- Scripts: a Content-Security-Policy blocks code inside pages. Alpine is the CSP build: simple expressions only in Blade; anything longer is an `Alpine.data` component in `resources/js/app.js`, data goes in a `data-` attribute with `Js::encode()` (never `@js()`), confirmations use `data-confirm`. A new external host must be added to `App\Support\ContentSecurityPolicy`.
+- Staff second login step: `TwoFactorService`; `RequireSecondStep` covers every route behind `auth`.
 - Stock: reserve at order, deduct on Shipped, release on cancel before shipping (`orders.stock_status` guards double handling). Order statuses: Pending Payment, Confirmed, Processing, Shipped, Delivered, Cancelled.
 - Payments: gateway-neutral (`PaymentGateway` interface, `FakeGateway` for dev/test only). Webhook `POST /webhooks/payments`. Idempotency through unique DB constraints. Launch is online payment only (2026-12-29); COD stays on for testing until the Owner switches it off (`Setting::cashOnDeliveryEnabled()`), which needs a connected gateway. Always ask `PaymentManager::methods()` how customers can pay; empty = no orders.
 - Schema changes edit the baseline migrations and need `migrate:fresh --seed`: only after the owner approves and confirms it is the SportFit dev DB.

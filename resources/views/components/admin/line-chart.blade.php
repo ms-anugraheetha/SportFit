@@ -60,15 +60,7 @@
     @endif
     <div class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" tabindex="0" role="group"
          aria-label="{{ $title }}. Use the left and right arrow keys to read each value."
-         x-data="{ i: null, pts: {{ \Illuminate\Support\Js::from($pts) }},
-             move(e) { const r = $refs.plot.getBoundingClientRect(); if (!r.width) return; this.i = Math.max(0, Math.min(this.pts.length - 1, Math.round((e.clientX - r.left) / r.width * (this.pts.length - 1)))); },
-             key(e) { const last = this.pts.length - 1;
-                 if (e.key === 'ArrowRight') { this.i = this.i === null ? 0 : Math.min(last, this.i + 1); }
-                 else if (e.key === 'ArrowLeft') { this.i = this.i === null ? last : Math.max(0, this.i - 1); }
-                 else if (e.key === 'Escape') { this.i = null; } else { return; }
-                 e.preventDefault(); },
-             tipStyle() { const p = this.pts[this.i].x; return p < 50 ? 'top:4px;left:calc(' + p + '% + 14px)' : 'top:4px;right:calc(' + (100 - p) + '% + 14px)'; },
-             say() { if (this.i === null) return ''; const p = this.pts[this.i]; return p.label + '. ' + p.rows.map(r => r.name + ' ' + r.text).join('. '); } }"
+         x-data="lineChart($el.dataset.points)" data-points="{{ \Illuminate\Support\Js::encode($pts) }}"
          @keydown="key($event)" @blur="i = null">
         <div class="relative ms-11 {{ $hasRight ? 'me-11' : '' }} my-3 h-52 sm:h-64" x-ref="plot">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" focusable="false">

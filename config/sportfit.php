@@ -72,7 +72,19 @@ return [
         'pay' => ['per_shopper' => 10, 'per_ip' => 100],
         'contact' => ['per_shopper' => 5, 'per_ip' => 20],
         'reviews' => ['per_shopper' => 5, 'per_ip' => 20],
+        'password-check' => ['per_shopper' => 10, 'per_ip' => 100],   // forms that ask for the current password
     ],
+
+    // Wrong passwords at login before a wait (App\Support\LoginLimits explains the three counts).
+    'login_limits' => [
+        'pair' => ['attempts' => 5, 'minutes' => 1],
+        'connection' => ['attempts' => 50, 'minutes' => 15],
+        'account' => ['attempts' => 20, 'minutes' => 15],
+    ],
+
+    // Second login step for staff (a code from a phone app). Always on in production, whatever this says;
+    // STAFF_TWO_FACTOR=false only skips it on a developer's own computer.
+    'staff_two_factor' => filter_var(env('STAFF_TWO_FACTOR', true), FILTER_VALIDATE_BOOL),
 
     // Refuse passwords known from data leaks (Have I Been Pwned; only the first 5 characters of the password's hash are sent).
     'password_leak_check' => filter_var(env('PASSWORD_LEAK_CHECK', true), FILTER_VALIDATE_BOOL),
@@ -101,5 +113,13 @@ return [
         'gateway' => env('PAYMENT_GATEWAY'),
         'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
         'hold_minutes' => (int) env('PAYMENT_HOLD_MINUTES', 30),
+        // The provider's payment page, for the browser rule on forms (App\Support\ContentSecurityPolicy).
+        // Space separated, such as "https://pay.example.com https://*.example.com". Empty = any https page.
+        'page_hosts' => env('PAYMENT_PAGE_HOSTS'),
+    ],
+
+    // Browser rule that blocks unknown scripts. CSP_ENABLED=false switches it off in an emergency.
+    'csp' => [
+        'enabled' => filter_var(env('CSP_ENABLED', true), FILTER_VALIDATE_BOOL),
     ],
 ];

@@ -51,7 +51,7 @@ class FreeDeliveryTest extends AdminTestCase
 
         $this->get('/en/cart')->assertSee('Your order has free delivery.')->assertDontSee('Delivery fees are added at checkout.');
         $this->get('/ar/cart')->assertSee('طلبك مؤهل للتوصيل المجاني.');
-        $this->get('/en/checkout')->assertOk()->assertSee('\u0022feeText\u0022:\u0022Free\u0022', false);
+        $this->get('/en/checkout')->assertOk()->assertSee('"feeText":"Free"');
 
         $order = $this->place();
         $this->assertSame(0, $order->shipping_fee_minor);

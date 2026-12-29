@@ -46,14 +46,8 @@
     <body class="font-sans antialiased bg-white text-ink min-h-screen flex flex-col break-words">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:text-ink focus:px-4 focus:py-2">{{ __('Skip to content') }}</a>
 
-        <div x-data="{ menu: false, search: false,
-                       closeMenu() { this.menu = false; this.$nextTick(() => this.$refs.menuBtn && this.$refs.menuBtn.focus()); } }"
-             @keydown.escape.window="menu ? closeMenu() : (search = false)" @page-loading.window="menu = search = false"
-             x-init="$watch('menu', open => {
-                         document.body.classList.toggle('overflow-hidden', open);
-                         ['site-header', 'page'].forEach(id => { const el = document.getElementById(id); if (el) el.toggleAttribute('inert', open); });
-                         if (open) $nextTick(() => $refs.closeBtn && $refs.closeBtn.focus());
-                     })">
+        <div x-data="siteHeader"
+             @keydown.escape.window="menu ? closeMenu() : (search = false)" @page-loading.window="menu = search = false">
 
             <header id="site-header" class="bg-ink text-white sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
                 <div class="container-page ps-2 pe-2 md:px-8 h-14 md:h-20 flex items-center justify-between gap-2">
@@ -84,7 +78,7 @@
                             </a>
                         @endcan
                         <span class="hidden md:inline-flex"><x-language-switch tone="header" /></span>
-                        <button type="button" class="touch-target hover:text-brand" @click="search = !search; $nextTick(() => search && $refs.q && $refs.q.focus())" :aria-expanded="search" aria-controls="site-search" aria-label="{{ __('Search') }}">
+                        <button type="button" class="touch-target hover:text-brand" @click="toggleSearch()" :aria-expanded="search" aria-controls="site-search" aria-label="{{ __('Search') }}">
                             <x-icon name="search" />
                         </button>
                         <a href="{{ auth()->check() ? route('profile.edit') : route('login') }}" class="touch-target hover:text-brand hidden md:inline-flex" aria-label="{{ auth()->check() ? Auth::user()->name : __('Log in') }}">

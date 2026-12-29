@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LoginLimits;
 use App\Support\PasswordRules;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,7 @@ class NewPasswordController extends Controller
                     'must_change_password' => false,
                 ])->save();
 
+                LoginLimits::clearAccount($user->email);
                 event(new PasswordReset($user));
             }
         );

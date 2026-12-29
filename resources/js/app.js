@@ -1,4 +1,8 @@
-import Alpine from 'alpinejs';
+// The build of Alpine that works under the site's Content-Security-Policy (App\Support\ContentSecurityPolicy):
+// it never turns text into code. Attributes in the pages can only hold one simple expression, so anything longer
+// (functions, window, document, several statements) is a component in this file. Data from the server
+// arrives as JSON in a data- attribute, because @js() does not work there.
+import Alpine from '@alpinejs/csp';
 
 window.Alpine = Alpine;
 
@@ -154,7 +158,7 @@ const searchKey = (text) => String(text || '').toLowerCase()
  * The account's "My addresses" form uses it too. At checkout, `saved` holds the customer's saved addresses;
  * `picked` is the one the form currently matches, or null once they type something else.
  */
-Alpine.data('checkout', (cfg) => ({
+Alpine.data('checkout', (config, cfg = JSON.parse(config)) => ({
     areas: cfg.areas.map((a) => ({ ...a, keys: [searchKey(a.name), searchKey(a.alt)] })),
     area: cfg.area ? String(cfg.area) : '',
     query: '',
@@ -257,6 +261,8 @@ Alpine.data('checkout', (cfg) => ({
         return digits.slice(0, 8);
     },
 
+    phoneTyped(el) { el.value = this.phoneDigits(el.value); },
+
     /** Our own message for a field the browser considers invalid; empty when it is fine. */
     check(el) {
         if (!el.name || el.type === 'hidden' || el.type === 'radio' || !el.willValidate) return true;
@@ -291,10 +297,11 @@ Alpine.data('checkout', (cfg) => ({
 
 /** Product photo gallery: swipe on the main photo, thumbnails scroll sideways. */
 Alpine.data('gallery', (images) => ({
-    images,
+    images: JSON.parse(images),
     index: 0,
     touchX: null,
     init() { this.$watch('index', () => this.$nextTick(() => markPhotos(this.$root))); },
+    get rtl() { return document.documentElement.dir === 'rtl'; },
     get main() { return this.images[this.index] ?? null; },
     go(i) { if (this.images.length) this.index = (i + this.images.length) % this.images.length; },
     start(e) { this.touchX = e.changedTouches[0].clientX; },
@@ -303,8 +310,7 @@ Alpine.data('gallery', (images) => ({
         const delta = e.changedTouches[0].clientX - this.touchX;
         this.touchX = null;
         if (Math.abs(delta) < 40) return;
-        const rtl = document.documentElement.dir === 'rtl';
-        (delta < 0) === !rtl ? this.go(this.index + 1) : this.go(this.index - 1);
+        (delta < 0) === !this.rtl ? this.go(this.index + 1) : this.go(this.index - 1);
     },
 }));
 
@@ -413,6 +419,274 @@ Alpine.data('imageSorter', (url) => ({
         }
     },
 }));
+
+/** Product page: the chosen variation and quantity. */
+Alpine.data('buyBox', (variants, selected) => ({
+    variants: JSON.parse(variants),
+    selected,
+    qty: 1,
+    get current() { return this.variants.find((v) => v.id === this.selected); },
+    get max() { return this.current ? Math.min(this.current.stock, 99) : 1; },
+    choose(id) { this.selected = id; this.qty = 1; },
+    less() { this.qty = Math.max(1, this.qty - 1); },
+    more() { this.qty = Math.min(this.max, this.qty + 1); },
+}));
+
+/** Shop header: the phone menu and the search box. */
+Alpine.data('siteHeader', () => ({
+    menu: false,
+    search: false,
+    init() {
+        this.$watch('menu', (open) => {
+            document.body.classList.toggle('overflow-hidden', open);
+            ['site-header', 'page'].forEach((id) => document.getElementById(id)?.toggleAttribute('inert', open));
+            if (open) this.$nextTick(() => this.$refs.closeBtn?.focus());
+        });
+    },
+    closeMenu() {
+        this.menu = false;
+        this.$nextTick(() => this.$refs.menuBtn?.focus());
+    },
+    toggleSearch() {
+        this.search = ! this.search;
+        this.$nextTick(() => { if (this.search) this.$refs.q?.focus(); });
+    },
+}));
+
+/** The small message at the bottom of the shop pages (components/toast). */
+Alpine.data('toast', (message) => ({
+    show: false,
+    text: message,
+    error: false,
+    timer: null,
+    init() { if (this.text) this.$nextTick(() => this.open(this.text)); },
+    open(text, error = false) {
+        this.text = text;
+        this.error = error;
+        this.show = true;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { this.show = false; }, error ? 3500 : 1200);
+    },
+}));
+
+/** A sideways shelf of product cards, with optional tabs that filter it. */
+Alpine.data('shelf', () => ({
+    atStart: true,
+    atEnd: false,
+    tab: 'all',
+    init() {
+        this.update();
+        this.$watch('tab', () => {
+            this.$refs.row.scrollTo({ left: 0 });
+            this.$nextTick(() => this.update());
+        });
+    },
+    update() {
+        const row = this.$refs.row;
+        if (! row) return;
+        const x = Math.abs(row.scrollLeft);
+        this.atStart = x < 8;
+        this.atEnd = x + row.clientWidth >= row.scrollWidth - 8;
+    },
+    move(direction) {
+        const row = this.$refs.row;
+        const side = document.documentElement.dir === 'rtl' ? -1 : 1;
+        row.scrollBy({ left: direction * side * row.clientWidth * 0.9, behavior: 'smooth' });
+    },
+}));
+
+/** Product list filters: dropdowns from tablet up, one bottom sheet on phones. */
+Alpine.data('filters', () => ({
+    open: null,
+    sheet: false,
+    desktop: window.matchMedia('(min-width: 768px)').matches,
+    init() {
+        window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+            this.desktop = e.matches;
+            if (e.matches) this.sheet = false;
+        });
+        this.$watch('sheet', (on) => {
+            document.body.classList.toggle('overflow-hidden', on && ! this.desktop);
+            if (on) this.$nextTick(() => this.$refs.sheetClose.focus());
+        });
+    },
+    closeSheet() {
+        this.sheet = false;
+        this.$nextTick(() => this.$refs.filterBtn.focus());
+    },
+}));
+
+/** A dialog opened and closed with the open-modal / close-modal events. Tab stays inside it. */
+Alpine.data('modal', (show, focusable) => ({
+    show,
+    init() {
+        this.$watch('show', (value) => {
+            document.body.classList.toggle('overflow-y-hidden', value);
+            if (value && focusable) setTimeout(() => this.firstFocusable().focus(), 100);
+        });
+    },
+    focusables() {
+        const selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])';
+        return [...this.$root.querySelectorAll(selector)].filter((el) => ! el.hasAttribute('disabled'));
+    },
+    firstFocusable() { return this.focusables()[0]; },
+    lastFocusable() { return this.focusables().slice(-1)[0]; },
+    nextFocusable() { return this.focusables()[this.nextFocusableIndex()] || this.firstFocusable(); },
+    prevFocusable() { return this.focusables()[this.prevFocusableIndex()] || this.lastFocusable(); },
+    nextFocusableIndex() { return (this.focusables().indexOf(document.activeElement) + 1) % (this.focusables().length + 1); },
+    prevFocusableIndex() { return Math.max(0, this.focusables().indexOf(document.activeElement)) - 1; },
+}));
+
+/** "Saved." next to a form button: disappears after a moment. */
+Alpine.data('briefly', () => ({
+    show: true,
+    init() { setTimeout(() => { this.show = false; }, 2500); },
+}));
+
+/** Admin: the menu, a drawer on phones. */
+Alpine.data('adminMenu', () => ({
+    nav: false,
+    desktop: window.matchMedia('(min-width: 768px)').matches,
+    init() {
+        window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+            this.desktop = e.matches;
+            if (e.matches) this.nav = false;
+        });
+        this.$watch('nav', (on) => document.body.classList.toggle('overflow-hidden', on && ! this.desktop));
+    },
+}));
+
+/** Admin: success message that waits while the pointer or keyboard focus is on it. */
+Alpine.data('adminToast', (duration) => ({
+    show: false,
+    paused: false,
+    left: duration,
+    since: 0,
+    timer: null,
+    init() { this.$nextTick(() => { this.show = true; this.run(); }); },
+    run() {
+        this.paused = false;
+        this.since = Date.now();
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { this.show = false; }, this.left);
+    },
+    pause() {
+        if (this.paused) return;
+        this.paused = true;
+        clearTimeout(this.timer);
+        this.left = Math.max(1500, this.left - (Date.now() - this.since));
+    },
+}));
+
+/** Admin: the "more" menu of a table row, kept inside the window. */
+Alpine.data('rowActions', () => ({
+    open: false,
+    top: 0,
+    left: 0,
+    toggle(event) {
+        if (this.open) { this.open = false; return; }
+        const button = event.currentTarget.getBoundingClientRect();
+        this.left = Math.max(8, Math.min(button.right - 192, window.innerWidth - 200));
+        this.top = button.bottom + 4;
+        this.open = true;
+        this.$nextTick(() => {
+            const menu = this.$refs.menu;
+            if (button.bottom + menu.offsetHeight + 8 > window.innerHeight) this.top = Math.max(8, button.top - menu.offsetHeight - 4);
+            menu.querySelector('a, button')?.focus();
+        });
+    },
+}));
+
+/** Admin dashboard: reads the values of a line chart with the pointer or the arrow keys. */
+Alpine.data('lineChart', (points) => ({
+    i: null,
+    pts: JSON.parse(points),
+    move(event) {
+        const plot = this.$refs.plot.getBoundingClientRect();
+        if (! plot.width) return;
+        const last = this.pts.length - 1;
+        this.i = Math.max(0, Math.min(last, Math.round((event.clientX - plot.left) / plot.width * last)));
+    },
+    key(event) {
+        const last = this.pts.length - 1;
+        if (event.key === 'ArrowRight') this.i = this.i === null ? 0 : Math.min(last, this.i + 1);
+        else if (event.key === 'ArrowLeft') this.i = this.i === null ? last : Math.max(0, this.i - 1);
+        else if (event.key === 'Escape') this.i = null;
+        else return;
+        event.preventDefault();
+    },
+    tipStyle() {
+        const x = this.pts[this.i].x;
+        return x < 50 ? `top:4px;left:calc(${x}% + 14px)` : `top:4px;right:calc(${100 - x}% + 14px)`;
+    },
+    say() {
+        if (this.i === null) return '';
+        const point = this.pts[this.i];
+        return `${point.label}. ${point.rows.map((r) => `${r.name} ${r.text}`).join('. ')}`;
+    },
+}));
+
+/** Admin product list: ticked products and what to do with them. The tick boxes sit outside the form. */
+const tickBoxes = (ticked = '') => document.querySelectorAll(`input[form=bulk-form][name='ids[]']${ticked}`);
+Alpine.data('bulkActions', () => ({
+    count: 0,
+    sync() { this.count = tickBoxes(':checked').length; },
+    submit(event) {
+        const deleting = this.$refs.action.value === 'delete';
+        if (! this.count || (deleting && ! window.confirm('Delete the ticked products? You can restore them later.'))) event.preventDefault();
+    },
+}));
+Alpine.data('tickAll', () => ({
+    toggle(on) {
+        tickBoxes().forEach((box) => { box.checked = on; });
+        window.dispatchEvent(new Event('change'));   // updates the count above the table
+    },
+}));
+
+/** Admin product form: optional details, up to 30 rows. */
+Alpine.data('specRows', (rows) => ({
+    rows: JSON.parse(rows),
+    add() { if (this.rows.length < 30) this.rows.push({ name: '', name_ar: '', value: '', value_ar: '' }); },
+}));
+
+/** Admin product form: "Add another variation" copies the blueprint. */
+Alpine.data('newVariants', (next) => ({
+    next,
+    add() { this.$refs.rows.insertAdjacentHTML('beforeend', this.$refs.tpl.innerHTML.replaceAll('__INDEX__', this.next++)); },
+    remove(button) { button.closest('[data-variant-row]').remove(); },
+}));
+
+/** Admin product images: "Replace picture" uploads as soon as a suitable file is chosen. */
+Alpine.data('imageReplace', (maxKb) => ({
+    replace(input) {
+        const file = input.files[0];
+        if (! file) return;
+        const problem = ! ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? 'Choose a JPG, PNG or WebP picture.'
+            : file.size > maxKb * 1024 ? `That picture is larger than ${maxKb / 1024} MB.` : null;
+        if (problem) {
+            window.alert(problem);
+            input.value = '';
+            return;
+        }
+        input.form.submit();
+    },
+}));
+
+/** Admin import: follows the progress of a running import. */
+Alpine.data('reloadSoon', () => ({
+    init() { setTimeout(() => window.location.reload(), 3000); },
+}));
+
+/** Forms with `data-confirm="Question?"` ask first. */
+document.addEventListener('submit', (event) => {
+    const question = event.target.dataset.confirm;
+    if (question && ! window.confirm(question)) event.preventDefault();
+}, true);
+
+/** The invoice's print button. */
+document.addEventListener('click', (event) => {
+    if (event.target.closest?.('[data-print]')) window.print();
+});
 
 /**
  * Add to cart without reloading the page. Any form with `data-cart-add` posts in the background, then the
@@ -542,7 +816,7 @@ const markPhotos = (root = document) => {
 
 /** "Show more" on the product list: adds the next page of cards, with placeholder cards while it waits. */
 Alpine.data('showMore', (next, shown) => ({
-    next,
+    next: next || null,
     shown,
     loading: false,
     failed: false,

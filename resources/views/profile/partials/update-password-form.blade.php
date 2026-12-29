@@ -28,7 +28,7 @@
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
             @if (session('status') === 'password-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2500)" role="status" class="inline-flex items-center gap-1 text-sm font-semibold text-ink"><x-icon name="check" class="w-4 h-4" /> {{ __('Saved.') }}</p>
+                <p x-data="briefly" x-show="show" x-transition role="status" class="inline-flex items-center gap-1 text-sm font-semibold text-ink"><x-icon name="check" class="w-4 h-4" /> {{ __('Saved.') }}</p>
             @endif
         </div>
     </form>

@@ -30,7 +30,7 @@
                     @endif
                 </div>
             </form>
-            <form id="delete-variant-{{ $variant->id }}" method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" onsubmit="return confirm('Delete this variation?')">
+            <form id="delete-variant-{{ $variant->id }}" method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" data-confirm="Delete this variation?">
                 @csrf @method('DELETE')
             </form>
         @endforeach
@@ -54,7 +54,7 @@
 
         @if ($product->images->isNotEmpty())
             <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-6"
-                x-data="imageSorter(@js(route('admin.products.images.order', $product)))" aria-label="Product images in display order">
+                x-data="imageSorter('{{ route('admin.products.images.order', $product) }}')" aria-label="Product images in display order">
                 @foreach ($product->images as $image)
                     <li data-id="{{ $image->id }}" draggable="true"
                         @dragstart="start($event)" @dragover.prevent="over($event)" @drop.prevent="drop()" @dragend="end()"
@@ -83,18 +83,15 @@
                                         <button type="submit" class="adm-menu-item" role="menuitem">Make main image</button>
                                     </form>
                                 @endunless
-                                <form method="POST" action="{{ route('admin.products.images.replace', [$product, $image]) }}" enctype="multipart/form-data" x-data>
+                                <form method="POST" action="{{ route('admin.products.images.replace', [$product, $image]) }}" enctype="multipart/form-data" x-data="imageReplace({{ $maxKb }})">
                                     @csrf
                                     <label class="adm-menu-item cursor-pointer" role="menuitem">
                                         Replace picture…
                                         <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only"
-                                               @change="const f = $event.target.files[0]; if (! f) return;
-                                                        if (! ['image/jpeg','image/png','image/webp'].includes(f.type)) { alert('Choose a JPG, PNG or WebP picture.'); $event.target.value = ''; return }
-                                                        if (f.size > {{ $maxKb * 1024 }}) { alert('That picture is larger than {{ $maxKb / 1024 }} MB.'); $event.target.value = ''; return }
-                                                        $el.form.submit()">
+                                               @change="replace($event.target)">
                                     </label>
                                 </form>
-                                <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" onsubmit="return confirm('Delete this image?')">
+                                <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" data-confirm="Delete this image?">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
                                 </form>
@@ -117,7 +114,7 @@
 
         @if ($remaining > 0)
             <form method="POST" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data"
-                  x-data="imageUpload({{ $remaining }}, {{ $maxKb }})" @submit="if (! canSubmit) $event.preventDefault()">
+                  x-data="imageUpload({{ $remaining }}, {{ $maxKb }})" @submit="canSubmit || $event.preventDefault()">
                 @csrf
                 <label class="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink/20 p-6 text-center cursor-pointer hover:border-ink/40"
                        :class="dragover && 'border-ink bg-sand/40'" @dragover.prevent="dragover = true" @dragleave="dragover = false" @drop.prevent="dropped($event)">

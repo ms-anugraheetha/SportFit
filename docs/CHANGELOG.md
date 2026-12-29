@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-29 (browser rule that blocks unknown scripts, approved by the owner)
+
+- Every page now tells the browser to run scripts only from our own files (Content-Security-Policy). If someone ever manages to put their own code into a page, the browser refuses to run it. Photos and videos may also come from the image storage, fonts from Bunny Fonts, and nothing else.
+- Nothing should look or work differently. To make it possible, Alpine was replaced by its own CSP version (`@alpinejs/csp`, same version number), and code that sat inside the pages moved to `resources/js/app.js`. The script file is about 5 KB larger to download.
+- **For developers:** pages can hold only simple Alpine expressions. No `onclick`, no `<script>`, no `@js()`: use a component in `app.js`, a `data-` attribute for data, and `data-confirm="Question?"` on forms. A test checks this.
+- **When a payment provider is connected**, its page address goes in `PAYMENT_PAGE_HOSTS`, see `DEPLOYMENT.md`, "Browser rule". Emergency switch: `CSP_ENABLED=false`.
+- Code: `App\Support\ContentSecurityPolicy`, sent by `SecurityHeaders`. Tests: `ContentSecurityPolicyTest`. Needs `npm install` and `npm run build`. No migration, no new labels.
+
+## 2026-12-29 (second login step for staff, approved by the owner)
+
+- Owner, Product Manager and Order Staff now type a 6-digit code from a phone app (Google Authenticator, Microsoft Authenticator or similar) after their password. Customers are not affected.
+- **First time:** at their next visit to the admin panel, staff scan a QR code and get 8 backup codes, shown once. Nobody is locked out by the update: whoever logs in with a correct password sets it up on the spot.
+- With only the password, staff can browse the shop but cannot open the admin panel or their own account pages.
+- **Lost phone:** a backup code works instead. Without those, an Owner resets it in Admin > Staff > Edit. If the only Owner has lost both: `php artisan sportfit:reset-two-factor <email>` on the server (see `DEPLOYMENT.md`). None of these need email.
+- "Second login step" at the bottom of the admin menu: new backup codes, or connect a new phone. Admin > Staff shows who has not set it up yet.
+- 5 wrong codes, then a 15-minute wait. Each code works once. The key is stored encrypted with `APP_KEY`, the backup codes only as hashes.
+- On your own computer you can skip it with `STAFF_TWO_FACTOR=false` in `.env`. Staging and live ignore that setting.
+- Code: `TwoFactorService`, `RequireSecondStep` (covers every route behind `auth`), `TwoFactorController`, `resources/views/admin/two-factor`. Tests: `TwoFactorTest`. **Migration** (adds four empty columns, no reset) and **two new packages** (`pragmarx/google2fa`, `bacon/bacon-qr-code`): run `composer install` and `php artisan migrate`. English only, like the rest of the admin.
+
+## 2026-12-29 (stronger login limits, approved by the owner)
+
+- Login already stopped after 5 wrong passwords for one email from one connection. Two more limits now apply: 50 wrong passwords in 15 minutes from one connection (someone trying many accounts), and 20 in 15 minutes for one account from any connection. Correct logins are not counted.
+- **Nobody can lock a customer out of their own browser:** a browser that logged in to the account before has its own count (cookie `known_browser`, one year). Resetting the password by email also ends the wait.
+- Forms that ask for the current password (change password, change email, delete account) allow 10 tries a minute per person.
+- Code: `App\Support\LoginLimits`, numbers in `config/sportfit.php` (`login_limits`). Tests: `LoginLimitsTest`. No migration, no rebuild. One new label in English and Arabic.
+
 ## 2026-12-29 (nightly database copy to Cloudflare, approved by the owner)
 
 - Every night at 4 AM Kuwait time the scheduler stores the whole database as one file in a private Cloudflare R2 bucket, outside Railway. It tries again at 5 and 6 AM if the copy is not there yet. The newest 30 copies are kept.

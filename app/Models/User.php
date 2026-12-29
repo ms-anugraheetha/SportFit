@@ -42,6 +42,9 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_backup_codes',
+        'two_factor_last_step',
     ];
 
     protected function casts(): array
@@ -51,6 +54,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'role' => Role::class,
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_backup_codes' => 'array',
+            'two_factor_enabled_at' => 'datetime',
         ];
     }
 
@@ -81,6 +87,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isActive(): bool
     {
         return $this->status !== self::INACTIVE;
+    }
+
+    /** Has connected an authenticator app (second login step for staff, TwoFactorService). */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_enabled_at !== null;
     }
 
     #[Scope]

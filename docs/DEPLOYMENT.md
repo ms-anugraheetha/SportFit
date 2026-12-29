@@ -37,6 +37,21 @@ Steps:
 
 Railway's Infrastructure as Code is marked beta. If `railway config plan` rejects the file, the fallback is the dashboard: the same services, commands, health check (web only) and variables as above.
 
+## Second login step for staff
+Always on when `APP_ENV=production` (staging and live). Everyone sets it up at their first login after the deploy, so log in soon after deploying: until an account is connected to a phone, its password alone is enough to connect one.
+
+- Keep `APP_KEY` the same. If it changes, the saved keys cannot be read and staff must connect their app again.
+- The only Owner lost the phone and the backup codes: in a shell on the web service run `php artisan sportfit:reset-two-factor owner@example.com`, then log in and connect the new phone.
+- Before handing the site over, the new Owner needs their own staff account with their own phone. Do not share one login.
+
+## Browser rule (Content-Security-Policy)
+On by default. The browser refuses scripts, photos, fonts and form targets that are not on the list in `App\Support\ContentSecurityPolicy`.
+
+- Photo storage is taken from `AWS_URL`, so changing the image address needs no code.
+- **Connecting a payment provider:** while `PAYMENT_GATEWAY` is set and `PAYMENT_PAGE_HOSTS` is empty, checkout may continue to any https page, so it works at once. Then set `PAYMENT_PAGE_HOSTS` to the provider's page addresses (space separated) and test a payment. Some banks add a step on their own address; if a payment stops there, clear the variable again. A provider whose form sits inside our page also needs its script and frame addresses added in the code.
+- Analytics, chat or map scripts need the same.
+- If something is blocked by mistake, the browser console names it. `CSP_ENABLED=false` on the web service, then a redeploy, switches the rule off until it is fixed.
+
 ## Error alerts (Sentry)
 Off until the key is set. The person who will fix problems should own the account: the free plan has one user, and alerts go to that user's email.
 

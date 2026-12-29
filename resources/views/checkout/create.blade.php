@@ -25,7 +25,7 @@
         @endif
 
         <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" novalidate
-              x-data="checkout(@js($checkoutConfig))"
+              x-data="checkout($el.dataset.config)" data-config="{{ \Illuminate\Support\Js::encode($checkoutConfig) }}"
               @submit="submit($event)" @input="recheck($event)" @focusout="blurred($event)">
             @csrf
             <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
@@ -54,7 +54,7 @@
                     @include('addresses._address_fields')
                     @if ($canSaveAddress)
                         {{-- Shown while the details typed are not one of the saved addresses. --}}
-                        <div class="sm:col-span-2" x-data="{ save: @js((bool) old('save_address')) }" x-show="! picked" @if ($saved->isNotEmpty()) x-cloak @endif>
+                        <div class="sm:col-span-2" x-data="{ save: {{ old('save_address') ? 'true' : 'false' }} }" x-show="! picked" @if ($saved->isNotEmpty()) x-cloak @endif>
                             <label class="inline-flex items-center gap-3 min-h-[2.75rem] cursor-pointer">
                                 <input type="checkbox" name="save_address" value="1" x-model="save" :disabled="!! picked" class="w-5 h-5 rounded border-gray-300 text-ink focus:ring-ink">
                                 <span class="text-sm font-medium">{{ __('Save this address to my account') }}</span>

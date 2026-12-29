@@ -16,6 +16,7 @@
     <title>Invoice {{ $order->order_number }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=montserrat:400,500,600,700,800&display=swap" rel="stylesheet" />
+    @vite('resources/js/app.js')
     <style>
         /* A plain white sheet: ink text, grey labels, thin lines. The logo carries the brand red (#E31E3F). */
         * { box-sizing: border-box; }
@@ -85,7 +86,7 @@
     </style>
 </head>
 <body>
-<div class="actions"><button type="button" class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+<div class="actions"><button type="button" class="btn" data-print>Print / Save as PDF</button></div>
 
 <div class="sheet">
     <div class="top">
