@@ -43,7 +43,7 @@ class OnlinePaymentTest extends OrderTestCase
 
     private function paid(Order $order, string $eventId = 'evt-1', ?int $amount = null): array
     {
-        return ['event_id' => $eventId, 'reference' => $order->order_number, 'status' => 'paid', 'amount_minor' => $amount ?? $order->total_minor, 'payment_id' => 'pay-1'];
+        return ['event_id' => $eventId, 'reference' => $order->order_number, 'status' => 'paid', 'amount_minor' => $amount ?? $order->total_minor, 'currency' => 'KWD', 'payment_id' => 'pay-1'];
     }
 
     public function test_online_option_is_off_without_a_gateway(): void
@@ -111,7 +111,7 @@ class OnlinePaymentTest extends OrderTestCase
         $this->webhook($this->paid($order, 'evt-2'))->assertOk()->assertJson(['result' => 'duplicate']);
 
         Mail::assertQueued(OrderPlacedMail::class, 1);
-        $this->assertSame(2, PaymentTransaction::count());
+        $this->assertSame(2, PaymentTransaction::where('transaction_type', PaymentTransaction::EVENT)->count());
         $this->assertSame(1, $order->statusHistory()->where('status', 'confirmed')->count());
     }
 
@@ -253,5 +253,66 @@ class OnlinePaymentTest extends OrderTestCase
         $this->app['env'] = 'production';
 
         $this->assertFalse(app(\App\Services\Payments\PaymentManager::class)->enabled());
+    }
+
+    public function test_a_second_payment_is_reported_to_staff_once(): void
+    {
+        [$order] = $this->online();
+        $this->webhook($this->paid($order))->assertJson(['result' => 'paid']);
+
+        $second = ['payment_id' => 'pay-2'] + $this->paid($order, 'evt-2');
+        $this->webhook($second)->assertOk()->assertJson(['result' => 'paid_twice']);
+        $this->webhook(['event_id' => 'evt-3'] + $second)->assertOk()->assertJson(['result' => 'duplicate']);
+
+        Mail::assertQueued(PaymentAttentionMail::class, 1);
+        Mail::assertQueued(PaymentAttentionMail::class, fn ($m) => $m->reason === 'paid_twice' && str_contains($m->render(), 'paid online twice'));
+        $this->assertSame(1, $order->statusHistory()->where('notes', 'like', '%paid a second time%')->count());
+        $this->assertSame('pay-1', $order->payment->fresh()->gateway_payment_id);
+        $this->assertSame(OrderStatus::Confirmed, $order->fresh()->order_status);
+    }
+
+    public function test_a_payment_without_amount_or_in_another_currency_is_not_confirmed(): void
+    {
+        [$order] = $this->online();
+        $paid = $this->paid($order);
+
+        foreach ([['amount_minor' => null], ['currency' => null], ['currency' => 'USD']] as $i => $wrong) {
+            $this->webhook(['event_id' => "evt-{$i}"] + $wrong + $paid)->assertOk()->assertJson(['result' => 'mismatch']);
+        }
+
+        $this->assertSame(OrderStatus::PendingPayment, $order->fresh()->order_status);
+        $this->assertSame('pending', $order->payment->fresh()->status);
+        Mail::assertQueued(PaymentAttentionMail::class, 3);
+    }
+
+    public function test_a_payment_that_arrives_while_the_order_expires_stays_paid(): void
+    {
+        [$order] = $this->online();
+        $order->update(['hold_expires_at' => now()->subMinute()]);
+
+        // The webhook lands after the order was cancelled but before its payment is marked expired.
+        $sent = false;
+        \App\Models\OrderStatusHistory::created(function ($row) use ($order, &$sent) {
+            if (! $sent && $row->status === 'cancelled') {
+                $sent = true;
+                $this->webhook($this->paid($order, 'evt-race'))->assertOk();
+            }
+        });
+        app(PaymentService::class)->expireHolds();
+
+        $this->assertTrue($sent);
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->order_status);
+        $this->assertSame('paid', $order->payment->fresh()->status);
+        Mail::assertQueued(PaymentAttentionMail::class, fn ($m) => $m->reason === 'paid_late');
+    }
+
+    public function test_the_providers_number_is_saved_for_every_attempt(): void
+    {
+        [$order] = $this->online();
+        $this->post('/en/order/'.$order->access_token.'/pay')->assertRedirect();
+
+        $numbers = $order->payment->sessions()->pluck('gateway_transaction_id');
+        $this->assertCount(2, $numbers->unique());
+        $this->assertStringStartsWith('fake-session-', $numbers->first());
     }
 }

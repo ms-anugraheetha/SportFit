@@ -33,4 +33,10 @@ class Payment extends Model
     {
         return $this->hasMany(PaymentTransaction::class);
     }
+
+    /** Payment pages opened at the provider for this payment, newest first. */
+    public function sessions(): HasMany
+    {
+        return $this->transactions()->where('transaction_type', PaymentTransaction::SESSION)->latest('id');
+    }
 }

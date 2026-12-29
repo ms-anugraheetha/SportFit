@@ -10,6 +10,12 @@ class PaymentTransaction extends Model
 {
     use HasFactory;
 
+    /** A payment page opened at the provider; its number is in gateway_transaction_id. */
+    public const SESSION = 'session';
+
+    /** A result the provider reported (webhook or status lookup). */
+    public const EVENT = 'payment_event';
+
     public $timestamps = false; // only has created_at, no updated_at
 
     protected $fillable = [

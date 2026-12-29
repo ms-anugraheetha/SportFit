@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 (online payment safety, approved by the owner)
+
+Online payment is still switched off, so nothing changes for customers yet.
+
+- **Paid twice:** a second payment for the same order is written in the order history and staff are emailed once to refund it. It used to be ignored.
+- **Amount and currency:** a payment is confirmed only when the provider reports the right amount and KWD. A missing value is treated like a wrong amount: not confirmed, staff are emailed.
+- **Payment at the moment an order expires:** it stays "paid" (staff are asked to refund it) and can no longer be overwritten with "expired".
+- **Provider's own payment number** is saved for every payment attempt, for later lookups (`payment_transactions`, type `session`).
+- For the future provider's code: `GatewayEvent` has a new `currency` value that must be filled in, `GatewaySession` must return the provider's number, and `fetchStatus` finds these numbers in `$payment->sessions`.
+- Code: `PaymentService`, `Payment::sessions()`, the staff email. Tests in `OnlinePaymentTest`. No migration, no rebuild, no new labels.
+
 ## 2026-12-29 (cart and stock fixes, approved by the owner)
 
 - **Deleted items:** a deleted product or variation in someone's cart no longer breaks the cart and checkout pages. It is shown as "No longer available. Please remove it."
