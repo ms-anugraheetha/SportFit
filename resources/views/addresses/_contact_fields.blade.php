@@ -8,7 +8,7 @@
     <label class="block text-sm font-medium" for="phone">{{ __('Phone') }}</label>
     <div dir="ltr" class="mt-1 flex items-stretch rounded border border-gray-300 bg-white focus-within:border-ink focus-within:ring-1 focus-within:ring-ink" :class="errors.phone ? '!border-red-500 ring-1 ring-red-500' : ''">
         <span class="flex items-center ps-3 pe-2 text-sm font-semibold text-gray-600 border-e border-gray-200" aria-hidden="true">+965</span>
-        <input id="phone" name="phone" type="tel" required inputmode="numeric" autocomplete="tel-national" pattern="[2569][0-9]{7}" @input="$el.value = phoneDigits($el.value)" value="{{ old('phone', $prefill['phone']) }}"
+        <input id="phone" name="phone" type="tel" required inputmode="numeric" autocomplete="tel-national" pattern="[2569][0-9]{7}" @input="phoneTyped($el)" value="{{ old('phone', $prefill['phone']) }}"
                class="min-w-0 flex-1 min-h-[2.75rem] border-0 rounded-e bg-transparent focus:ring-0" :aria-invalid="errors.phone ? 'true' : 'false'" aria-describedby="phone-error phone-hint">
     </div>
     <p id="phone-hint" x-show="! errors.phone" class="text-xs text-gray-500 mt-1">{{ __('8 digits, for example 5551 2345') }}</p>

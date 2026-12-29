@@ -46,7 +46,7 @@
                                 </form>
                             </td>
                             <td class="text-end">
-                                <form method="POST" action="{{ route('admin.areas.destroy', $area) }}" onsubmit="return confirm('Delete this area?')">
+                                <form method="POST" action="{{ route('admin.areas.destroy', $area) }}" data-confirm="Delete this area?">
                                     @csrf @method('DELETE')
                                     <button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button>
                                 </form>

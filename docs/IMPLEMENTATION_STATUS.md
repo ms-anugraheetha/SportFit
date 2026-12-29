@@ -1,5 +1,10 @@
 # Implementation status (2026-12-24)
 
+## Login limits, second login step and browser rule (2026-12-29, approved by the owner)
+- Done: see the three CHANGELOG entries. Checked in a headless browser with the rule on: the shop at 1280 and 390 px, English and Arabic, checkout, account pages and the admin pages, with no blocked files or script errors. Injected test scripts were refused.
+- Not yet checked: a real phone app, Railway, photos from the real R2 bucket, Safari and Firefox.
+- Needs from the owner: merge, `docker compose exec app composer install`, `php artisan migrate`, `npm install`, `npm run build`; deploy to staging and connect the Owner's phone app straight away; check one new Arabic message (too many login attempts).
+
 ## Nightly database copy (2026-12-29, approved by the owner)
 - Done: see CHANGELOG. A real copy of the seeded database (PostgreSQL 17) was stored on a stand-in for R2 and restored into an empty database: same rows, indexes and constraints, and the shop ran on it.
 - Not yet checked: Cloudflare R2 itself and Railway.

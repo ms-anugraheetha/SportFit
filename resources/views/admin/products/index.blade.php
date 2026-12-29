@@ -38,9 +38,9 @@
 
     {{-- Bulk actions. The row checkboxes belong to this form through form="bulk-form" (the table holds other forms). --}}
     <form id="bulk-form" method="POST" action="{{ route('admin.products.bulk') }}" class="mb-3 flex flex-wrap items-center gap-2"
-          x-data="{ count: 0, sync() { this.count = document.querySelectorAll('input[form=bulk-form][name=\'ids[]\']:checked').length } }"
+          x-data="bulkActions"
           @change.window="sync()"
-          @submit="if (! count) { $event.preventDefault(); return } if ($refs.action.value === 'delete' && ! confirm('Delete the ticked products? You can restore them later.')) $event.preventDefault()">
+          @submit="submit($event)">
         @csrf
         <label for="bulk-action" class="text-sm text-gray-600"><span x-text="count">0</span> selected</label>
         <select id="bulk-action" name="action" x-ref="action" class="adm-input text-sm" required>
@@ -62,8 +62,7 @@
             <thead>
                 <tr>
                     <th class="w-10">
-                        <input type="checkbox" class="adm-check w-5 h-5" aria-label="Select all products on this page" x-data
-                               @change="document.querySelectorAll('input[form=bulk-form][name=\'ids[]\']').forEach(box => box.checked = $event.target.checked); window.dispatchEvent(new Event('change'))">
+                        <input type="checkbox" class="adm-check w-5 h-5" aria-label="Select all products on this page" x-data="tickAll" @change="toggle($event.target.checked)">
                     </th>
                     <th></th>
                     <th>Product</th>
@@ -154,7 +153,7 @@
                                         <input type="hidden" name="value" value="{{ $product->is_available ? 0 : 1 }}">
                                         <button type="submit" class="adm-menu-item" role="menuitem">{{ $product->is_available ? 'Mark unavailable' : 'Mark available' }}</button>
                                     </form>
-                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Delete this product? You can restore it later.')">
+                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="Delete this product? You can restore it later.">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
                                     </form>

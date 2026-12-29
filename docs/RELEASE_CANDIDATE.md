@@ -17,7 +17,7 @@ Legend: IMPL = implemented, AUTO = automated tests actually ran and passed, MAN 
 | Saved addresses | yes | `SavedAddressTest` passed 2026-12-23 (sandbox) | pending | Included in the first staging deploy |
 | Real gateway driver, refunds via gateway | NONE | n/a | n/a | Needs provider |
 | Redis queue/cache, storefront cache, indexes, php-fpm pool | yes | passed 2026-12-19 (sandbox) | pending | Load test on staging still to run |
-| Content-Security-Policy | NONE | n/a | n/a | Alpine needs a CSP-compatible build or `unsafe-eval`; decide before launch |
+| Content-Security-Policy | yes | `ContentSecurityPolicyTest` passed 2026-12-29 (sandbox) | pending | Add the payment provider's addresses when it is connected |
 
 Why "NOT run": the assistant's sandbox has no PHP or Docker. Only the Vite build, JSON validity, Blade directive and div balance, and `npm audit` were run by machine.
 
@@ -32,7 +32,7 @@ Why "NOT run": the assistant's sandbox has no PHP or Docker. Only the Vite build
 - `composer audit`: clean as of 2026-12-17 after the package update (it had 90+ advisories before).
 - Wishlist `save` is a state-changing GET (CSRF-able, low impact: adds one product to the visitor's own wishlist).
 - Checkout idempotency keys are client-supplied UUIDs; an attacker would need another person's key to read their order page. Low risk.
-- No CSP (see matrix). Webhook endpoint has no CSRF by design and relies on the HMAC signature (`hash_equals`); the fake gateway is refused in production.
+- Webhook endpoint has no CSRF by design and relies on the HMAC signature (`hash_equals`); the fake gateway is refused in production.
 - Seeded Owner `owner@sportfit.test` / `password` is local only: make sure it is never seeded in production.
 
 ## Performance notes

@@ -113,5 +113,13 @@ return [
         'gateway' => env('PAYMENT_GATEWAY'),
         'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
         'hold_minutes' => (int) env('PAYMENT_HOLD_MINUTES', 30),
+        // The provider's payment page, for the browser rule on forms (App\Support\ContentSecurityPolicy).
+        // Space separated, such as "https://pay.example.com https://*.example.com". Empty = any https page.
+        'page_hosts' => env('PAYMENT_PAGE_HOSTS'),
+    ],
+
+    // Browser rule that blocks unknown scripts. CSP_ENABLED=false switches it off in an emergency.
+    'csp' => [
+        'enabled' => filter_var(env('CSP_ENABLED', true), FILTER_VALIDATE_BOOL),
     ],
 ];

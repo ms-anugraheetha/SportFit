@@ -90,7 +90,7 @@
 @php
     $specRows = old('specs', $product->exists ? $product->specs->map(fn ($s) => $s->only(['name', 'name_ar', 'value', 'value_ar']))->all() : []);
 @endphp
-<fieldset class="mt-8 border-t border-ink/10 pt-6" x-data="{ rows: @js(array_values($specRows)), add() { if (this.rows.length < 30) this.rows.push({ name: '', name_ar: '', value: '', value_ar: '' }) } }">
+<fieldset class="mt-8 border-t border-ink/10 pt-6" x-data="specRows($el.dataset.rows)" data-rows="{{ \Illuminate\Support\Js::encode(array_values($specRows)) }}">
     <legend class="text-lg font-semibold">Details <span class="text-sm font-normal text-gray-500">(optional)</span></legend>
     <p class="text-sm text-gray-500 mt-1 mb-4">Extra facts such as Colour, Weight or Material. Add as many as you need, with any name. Shown on the product page. For options the customer picks (with their own price or stock) use Variations.</p>
     <datalist id="spec-names">@foreach ($specNames as $n)<option value="{{ $n }}">@endforeach</datalist>

@@ -20,7 +20,7 @@
                         <td data-label="" class="text-end">
                             <x-admin.row-actions label="Actions for {{ $attribute->name }}">
                                 <a href="{{ route('admin.attributes.edit', $attribute) }}" class="adm-menu-item" role="menuitem">Edit</a>
-                                <form method="POST" action="{{ route('admin.attributes.destroy', $attribute) }}" onsubmit="return confirm('Delete this attribute and its values?')">
+                                <form method="POST" action="{{ route('admin.attributes.destroy', $attribute) }}" data-confirm="Delete this attribute and its values?">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
                                 </form>

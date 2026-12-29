@@ -18,7 +18,7 @@
             <p class="font-bold">3. Type the 6 digits the app shows</p>
             <form method="POST" action="{{ route('admin.two-factor.enable') }}" class="mt-3 space-y-5">
                 @csrf
-                @include('admin.two-factor._code')
+                @include('admin.two-factor._code', ['autofocus' => false])
                 <button type="submit" class="btn-brand btn-auth">Continue</button>
             </form>
         </li>

@@ -51,7 +51,7 @@
                                         <a href="{{ route('admin.categories.create', ['parent' => $row->id]) }}" class="adm-menu-item" role="menuitem">Add subcategory</a>
                                     @endunless
                                     <a href="{{ route('admin.products.index', ['category' => $row->id]) }}" class="adm-menu-item" role="menuitem">View products</a>
-                                    <form method="POST" action="{{ route('admin.categories.destroy', $row) }}" onsubmit="return confirm('Delete this category?')">
+                                    <form method="POST" action="{{ route('admin.categories.destroy', $row) }}" data-confirm="Delete this category?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="adm-menu-item text-brand-dark" role="menuitem">Delete</button>
                                     </form>

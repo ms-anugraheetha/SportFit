@@ -1,6 +1,6 @@
 <x-admin-layout title="Add staff">
     <x-slot name="actions"><a href="{{ route('admin.staff.index') }}" class="adm-btn adm-btn-secondary"><x-icon name="arrow" class="w-3.5 h-3.5 rotate-180" /> All staff</a></x-slot>
-    <form method="POST" action="{{ route('admin.staff.store') }}" class="adm-card p-5 md:p-6" x-data="{ signIn: @js(old('sign_in', $canEmail ? 'link' : 'temporary')) }">
+    <form method="POST" action="{{ route('admin.staff.store') }}" class="adm-card p-5 md:p-6" x-data="{ signIn: '{{ old('sign_in', $canEmail ? 'link' : 'temporary') === 'link' ? 'link' : 'temporary' }}' }">
         @csrf
         @include('admin.staff._details')
 

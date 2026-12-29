@@ -52,10 +52,10 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mt-2 md:mt-4">
             {{-- Gallery --}}
-            <div x-data="gallery(@js($gallery))" class="min-w-0 lg:col-span-7">
+            <div x-data="gallery($el.dataset.images)" data-images="{{ \Illuminate\Support\Js::encode($gallery) }}" class="min-w-0 lg:col-span-7">
                 <div data-photo class="group relative aspect-square bg-sand flex items-center justify-center text-gray-400 overflow-hidden -mx-4 sm:mx-0 sm:rounded-2xl touch-pan-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                      @touchstart.passive="start($event)" @touchend.passive="end($event)"
-                     @keydown.left.prevent="go(index + (document.documentElement.dir === 'rtl' ? 1 : -1))" @keydown.right.prevent="go(index + (document.documentElement.dir === 'rtl' ? -1 : 1))" tabindex="0" role="group" aria-roledescription="carousel" aria-label="{{ __('Product photos') }}">
+                     @keydown.left.prevent="go(rtl ? index + 1 : index - 1)" @keydown.right.prevent="go(rtl ? index - 1 : index + 1)" tabindex="0" role="group" aria-roledescription="carousel" aria-label="{{ __('Product photos') }}">
                     <template x-if="main"><img :src="main" alt="{{ $name }}" class="w-full h-full object-cover" fetchpriority="high" decoding="async"></template>
                     <template x-if="!main"><span>{{ __('No Image') }}</span></template>
                     @if ($gallery->count() > 1)
@@ -76,9 +76,7 @@
             </div>
 
             {{-- Buying box --}}
-            <div class="min-w-0 lg:col-span-5 lg:sticky lg:top-24 self-start" x-data="{ selected: {{ $firstInStock?->id ?? 'null' }}, variants: @js($variantData), qty: 1,
-                           get current() { return this.variants.find(v => v.id === this.selected) },
-                           get max() { return this.current ? Math.min(this.current.stock, 99) : 1 } }">
+            <div class="min-w-0 lg:col-span-5 lg:sticky lg:top-24 self-start" x-data="buyBox($el.dataset.variants, {{ $firstInStock?->id ?? 'null' }})" data-variants="{{ \Illuminate\Support\Js::encode($variantData) }}">
                 @if ($crumbCategory)
                     <a href="{{ route('products.index', ['category' => $crumbCategory->slug]) }}" class="inline-flex min-h-[2.75rem] items-center text-xs font-bold uppercase tracking-[0.2em] text-brand hover:text-brand-dark">{{ $crumbCategory->localized('name') }}</a>
                 @endif
@@ -107,7 +105,7 @@
                             <p class="text-xs font-bold uppercase tracking-wide text-gray-500">{{ __('Options') }}</p>
                             <div class="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="{{ __('Options') }}">
                                 @foreach ($product->variants as $variant)
-                                    <button type="button" role="radio" :aria-checked="selected === {{ $variant->id }}" @click="selected = {{ $variant->id }}; qty = 1"
+                                    <button type="button" role="radio" :aria-checked="selected === {{ $variant->id }}" @click="choose({{ $variant->id }})"
                                             class="rounded-full border px-5 min-h-[2.75rem] text-sm font-semibold transition {{ $variant->available_quantity <= 0 ? 'text-gray-400 line-through' : '' }}"
                                             :class="selected === {{ $variant->id }} ? 'border-ink bg-ink text-white' : 'border-gray-300 hover:border-ink'">
                                         {{ $variant->label }}
@@ -128,9 +126,9 @@
                             <input type="hidden" name="product_variant_id" :value="selected">
                             <input type="hidden" name="quantity" :value="qty">
                             <div class="flex items-center rounded-full border border-gray-300" role="group" aria-label="{{ __('Quantity') }}">
-                                <button type="button" class="touch-target text-xl disabled:opacity-30" @click="qty = Math.max(1, qty - 1)" aria-label="{{ __('Decrease quantity') }}" :disabled="qty <= 1">−</button>
+                                <button type="button" class="touch-target text-xl disabled:opacity-30" @click="less()" aria-label="{{ __('Decrease quantity') }}" :disabled="qty <= 1">−</button>
                                 <span class="w-8 text-center font-semibold" x-text="qty"></span>
-                                <button type="button" class="touch-target text-xl disabled:opacity-30" @click="qty = Math.min(max, qty + 1)" aria-label="{{ __('Increase quantity') }}" :disabled="! current || qty >= max">+</button>
+                                <button type="button" class="touch-target text-xl disabled:opacity-30" @click="more()" aria-label="{{ __('Increase quantity') }}" :disabled="! current || qty >= max">+</button>
                             </div>
                             <button type="submit" class="hidden md:inline-flex btn-brand flex-1 rounded-full disabled:opacity-40" :disabled="!current || current.stock <= 0">
                                 <x-icon name="cart" class="w-5 h-5 me-2" />{{ __('Add to Cart') }}

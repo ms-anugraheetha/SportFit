@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 (browser rule that blocks unknown scripts, approved by the owner)
+
+- Every page now tells the browser to run scripts only from our own files (Content-Security-Policy). If someone ever manages to put their own code into a page, the browser refuses to run it. Photos and videos may also come from the image storage, fonts from Bunny Fonts, and nothing else.
+- Nothing should look or work differently. To make it possible, Alpine was replaced by its own CSP version (`@alpinejs/csp`, same version number), and code that sat inside the pages moved to `resources/js/app.js`. The script file is about 5 KB larger to download.
+- **For developers:** pages can hold only simple Alpine expressions. No `onclick`, no `<script>`, no `@js()`: use a component in `app.js`, a `data-` attribute for data, and `data-confirm="Question?"` on forms. A test checks this.
+- **When a payment provider is connected**, its page address goes in `PAYMENT_PAGE_HOSTS`, see `DEPLOYMENT.md`, "Browser rule". Emergency switch: `CSP_ENABLED=false`.
+- Code: `App\Support\ContentSecurityPolicy`, sent by `SecurityHeaders`. Tests: `ContentSecurityPolicyTest`. Needs `npm install` and `npm run build`. No migration, no new labels.
+
 ## 2026-12-29 (second login step for staff, approved by the owner)
 
 - Owner, Product Manager and Order Staff now type a 6-digit code from a phone app (Google Authenticator, Microsoft Authenticator or similar) after their password. Customers are not affected.

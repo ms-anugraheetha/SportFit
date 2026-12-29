@@ -30,7 +30,7 @@
                             @else
                                 <x-admin.row-actions label="Actions for {{ $person->name }}">
                                     <a href="{{ route('admin.staff.edit', $person) }}" class="adm-menu-item" role="menuitem">Edit</a>
-                                    <form method="POST" action="{{ route('admin.staff.access', $person) }}" @if ($person->isActive()) onsubmit="return confirm('Switch off access? They are logged out and cannot log in.')" @endif>
+                                    <form method="POST" action="{{ route('admin.staff.access', $person) }}" @if ($person->isActive()) data-confirm="Switch off access? They are logged out and cannot log in." @endif>
                                         @csrf @method('PATCH')
                                         <input type="hidden" name="active" value="{{ $person->isActive() ? 0 : 1 }}">
                                         <button type="submit" class="adm-menu-item {{ $person->isActive() ? 'text-brand-dark' : '' }}" role="menuitem">{{ $person->isActive() ? 'Switch off access' : 'Switch on access' }}</button>

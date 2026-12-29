@@ -14,9 +14,7 @@
     <body class="font-sans antialiased bg-sand/40 text-ink">
         <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:bg-white focus:text-ink focus:px-4 focus:py-2 focus:m-2 focus:rounded">Skip to content</a>
         <div class="min-h-screen md:flex"
-             x-data="{ nav: false, desktop: window.matchMedia('(min-width: 768px)').matches,
-                       init() { window.matchMedia('(min-width: 768px)').addEventListener('change', e => { this.desktop = e.matches; if (e.matches) this.nav = false; });
-                                this.$watch('nav', on => document.body.classList.toggle('overflow-hidden', on && ! this.desktop)); } }"
+             x-data="adminMenu"
              @keydown.escape.window="nav = false">
             {{-- Phone top bar: opens the menu drawer --}}
             <div class="md:hidden sticky top-0 z-30 flex items-center gap-2 bg-ink text-white h-14 ps-2 pe-4 pt-[env(safe-area-inset-top)] box-content">

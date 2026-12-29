@@ -3,9 +3,7 @@
      (errors stay a little longer). Shows `message` on page load; with `listen` it also shows messages sent
      from JavaScript: window.dispatchEvent(new CustomEvent('toast', { detail: { message, error } })).
      Sits above the phone tab bar by default; pages with their own sticky bar pass a higher `bottom`. --}}
-<div x-data="{ show: false, text: @js($message), error: false, timer: null,
-               open(text, error = false) { this.text = text; this.error = error; this.show = true; clearTimeout(this.timer); this.timer = setTimeout(() => this.show = false, error ? 3500 : 1200) } }"
-     x-init="text && $nextTick(() => open(text))"
+<div x-data="toast($el.dataset.message)" data-message="{{ $message }}"
      @if ($listen) @toast.window="open($event.detail.message, !! $event.detail.error)" @endif
      class="fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none {{ $bottom ?? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-8' }}"
      role="status" aria-live="polite">
