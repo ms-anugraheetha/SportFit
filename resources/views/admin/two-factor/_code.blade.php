@@ -1,0 +1,1 @@
+<x-auth-field name="code" :label="$label ?? 'Code from your app'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20" autofocus dir="ltr" class="text-center text-xl font-semibold tracking-[0.3em]" />

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\StaffService;
+use App\Services\TwoFactorService;
 use App\Support\Input;
 use App\Support\MailStatus;
 use App\Support\PasswordRules;
@@ -98,6 +99,16 @@ class StaffController extends Controller
 
         return redirect()->route('admin.staff.index')
             ->with('success', "Temporary password set for {$staff->name}. Give it to them; they choose their own when they log in.");
+    }
+
+    /** For someone who lost their phone and their backup codes. */
+    public function resetTwoFactor(Request $request, User $staff, TwoFactorService $twoFactor): RedirectResponse
+    {
+        $this->authorizeTarget($request, $staff);
+        $twoFactor->reset($staff);
+
+        return redirect()->route('admin.staff.index')
+            ->with('success', "Second login step reset. {$staff->name} connects an authenticator app again at their next login.");
     }
 
     /** Customers are not staff, and nobody can lock themselves out here. */

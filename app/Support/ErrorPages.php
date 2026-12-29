@@ -18,7 +18,7 @@ use Throwable;
 class ErrorPages
 {
     /** Never put back into a form. */
-    private const SECRET_FIELDS = ['_token', '_method', 'password', 'password_confirmation', 'current_password'];
+    private const SECRET_FIELDS = ['_token', '_method', 'password', 'password_confirmation', 'current_password', 'code'];
 
     public static function register(Exceptions $exceptions): void
     {

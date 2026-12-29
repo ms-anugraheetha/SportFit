@@ -82,6 +82,10 @@ return [
         'account' => ['attempts' => 20, 'minutes' => 15],
     ],
 
+    // Second login step for staff (a code from a phone app). Always on in production, whatever this says;
+    // STAFF_TWO_FACTOR=false only skips it on a developer's own computer.
+    'staff_two_factor' => filter_var(env('STAFF_TWO_FACTOR', true), FILTER_VALIDATE_BOOL),
+
     // Refuse passwords known from data leaks (Have I Been Pwned; only the first 5 characters of the password's hash are sent).
     'password_leak_check' => filter_var(env('PASSWORD_LEAK_CHECK', true), FILTER_VALIDATE_BOOL),
 

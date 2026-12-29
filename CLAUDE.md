@@ -22,7 +22,7 @@ Read these at the start of every session, in this order:
 - Docker services: `app`, `nginx` (port 8000), `worker` (queue), `scheduler` (`schedule:work`), `postgres` (DB `sportfit`). Run everything through `docker compose exec app ...` (artisan, composer, npm). Run `npm run build` after any view or Tailwind change.
 - Windows bind-mount quirks: no symlinks, so nginx aliases `/storage/` and `.npmrc` sets `bin-links=false`; package.json scripts call Vite through `node node_modules/vite/bin/vite.js`.
 - AI sandbox limits: the Linux VM used by the assistant has no PHP, Docker or Node, so code cannot be run or linted there. The owner runs tests and builds and pastes the output back.
-- Local dev login: `owner@sportfit.test` / `password` (seeded, local only). `.env` stays untracked.
+- Local dev login: `owner@sportfit.test` / `password` (seeded, local only). Staff need a second login step (authenticator app); `STAFF_TWO_FACTOR=false` in the local `.env` skips it, production ignores that. `.env` stays untracked.
 
 ## Architecture conventions
 - Money: whole fils (1 KWD = 1,000), format with `App\Support\Money`. No tax. Single currency KWD.

@@ -88,6 +88,9 @@
                     <div class="min-w-0 flex-1">
                         <div class="text-sm font-medium text-white truncate">{{ Auth::user()->name }}</div>
                         <div class="text-xs text-gray-500">{{ Auth::user()->role->label() }}</div>
+                        @if (Auth::user()->hasTwoFactor())
+                            <a href="{{ route('admin.two-factor.edit') }}" class="inline-flex min-h-[2.75rem] items-center text-xs text-gray-400 underline hover:text-white md:min-h-0" @if (request()->routeIs('admin.two-factor.*')) aria-current="page" @endif>Second login step</a>
+                        @endif
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

@@ -25,5 +25,16 @@
                 <button type="submit" class="mt-4 adm-btn adm-btn-secondary">Set temporary password</button>
             </form>
         </section>
+
+        @if ($staff->hasTwoFactor())
+            <section class="adm-card mt-5 p-5 md:p-6" aria-labelledby="two-factor-title">
+                <h2 id="two-factor-title" class="font-bold">Second login step</h2>
+                <p class="mt-1 text-sm text-gray-600">For someone who lost their phone and their backup codes. Make sure it is really them asking: until they connect a new phone, their password alone is enough to do it.</p>
+                <form method="POST" action="{{ route('admin.staff.two-factor', $staff) }}" class="mt-4">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="adm-btn adm-btn-danger">Reset second login step</button>
+                </form>
+            </section>
+        @endif
     @endif
 </x-admin-layout>

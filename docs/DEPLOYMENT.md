@@ -37,6 +37,13 @@ Steps:
 
 Railway's Infrastructure as Code is marked beta. If `railway config plan` rejects the file, the fallback is the dashboard: the same services, commands, health check (web only) and variables as above.
 
+## Second login step for staff
+Always on when `APP_ENV=production` (staging and live). Everyone sets it up at their first login after the deploy, so log in soon after deploying: until an account is connected to a phone, its password alone is enough to connect one.
+
+- Keep `APP_KEY` the same. If it changes, the saved keys cannot be read and staff must connect their app again.
+- The only Owner lost the phone and the backup codes: in a shell on the web service run `php artisan sportfit:reset-two-factor owner@example.com`, then log in and connect the new phone.
+- Before handing the site over, the new Owner needs their own staff account with their own phone. Do not share one login.
+
 ## Error alerts (Sentry)
 Off until the key is set. The person who will fix problems should own the account: the free plan has one user, and alerts go to that user's email.
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ImageController as AdminImageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImportController as AdminProductImportController;
 use App\Http\Controllers\Admin\StaffController as AdminStaffController;
+use App\Http\Controllers\Admin\TwoFactorController as AdminTwoFactorController;
 use App\Http\Controllers\Admin\VariantController as AdminVariantController;
 use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
 use App\Http\Controllers\Admin\AreaController as AdminAreaController;
@@ -121,6 +122,16 @@ Route::get('/admin/password', fn (Request $request) => $request->user()->must_ch
     : redirect()->route('admin.dashboard')
 )->middleware(['auth', 'role:owner,product_manager,order_staff'])->name('admin.password.edit');
 
+// Second login step for staff. The first three are the only pages open to staff who only gave their password.
+Route::middleware(['auth', 'role:owner,product_manager,order_staff'])->prefix('admin/two-factor')->name('admin.two-factor.')->group(function () {
+    Route::get('/', [AdminTwoFactorController::class, 'show'])->name('show');
+    Route::post('/enable', [AdminTwoFactorController::class, 'enable'])->middleware('throttle:20,1')->name('enable');
+    Route::post('/verify', [AdminTwoFactorController::class, 'verify'])->name('verify');
+    Route::get('/codes', [AdminTwoFactorController::class, 'codes'])->name('codes');
+    Route::get('/manage', [AdminTwoFactorController::class, 'edit'])->name('edit');
+    Route::put('/manage', [AdminTwoFactorController::class, 'update'])->name('update');
+});
+
 // Admin panel: English only, no language prefix.
 Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\Middleware\RequireOwnPassword::class, \App\Http\Middleware\FlushStorefrontCache::class])
     ->prefix('admin')
@@ -193,6 +204,7 @@ Route::middleware(['auth', 'role:owner,product_manager,order_staff', \App\Http\M
             Route::patch('staff/{staff}/access', [AdminStaffController::class, 'access'])->name('staff.access');
             Route::post('staff/{staff}/link', [AdminStaffController::class, 'sendLink'])->middleware('throttle:20,1')->name('staff.link');
             Route::put('staff/{staff}/password', [AdminStaffController::class, 'password'])->name('staff.password');
+            Route::delete('staff/{staff}/two-factor', [AdminStaffController::class, 'resetTwoFactor'])->name('staff.two-factor');
 
             Route::resource('banners', AdminHeroBannerController::class)->except('show');
 

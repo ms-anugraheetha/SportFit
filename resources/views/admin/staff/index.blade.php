@@ -20,6 +20,9 @@
                             @else
                                 <span class="adm-badge adm-badge-ok">Active</span>
                             @endif
+                            @if ($person->isActive() && ! $person->hasTwoFactor())
+                                <span class="adm-badge adm-badge-warn">Phone code not set up yet</span>
+                            @endif
                         </td>
                         <td data-label="" class="text-end">
                             @if ($person->is(auth()->user()))

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 (second login step for staff, approved by the owner)
+
+- Owner, Product Manager and Order Staff now type a 6-digit code from a phone app (Google Authenticator, Microsoft Authenticator or similar) after their password. Customers are not affected.
+- **First time:** at their next visit to the admin panel, staff scan a QR code and get 8 backup codes, shown once. Nobody is locked out by the update: whoever logs in with a correct password sets it up on the spot.
+- With only the password, staff can browse the shop but cannot open the admin panel or their own account pages.
+- **Lost phone:** a backup code works instead. Without those, an Owner resets it in Admin > Staff > Edit. If the only Owner has lost both: `php artisan sportfit:reset-two-factor <email>` on the server (see `DEPLOYMENT.md`). None of these need email.
+- "Second login step" at the bottom of the admin menu: new backup codes, or connect a new phone. Admin > Staff shows who has not set it up yet.
+- 5 wrong codes, then a 15-minute wait. Each code works once. The key is stored encrypted with `APP_KEY`, the backup codes only as hashes.
+- On your own computer you can skip it with `STAFF_TWO_FACTOR=false` in `.env`. Staging and live ignore that setting.
+- Code: `TwoFactorService`, `RequireSecondStep` (covers every route behind `auth`), `TwoFactorController`, `resources/views/admin/two-factor`. Tests: `TwoFactorTest`. **Migration** (adds four empty columns, no reset) and **two new packages** (`pragmarx/google2fa`, `bacon/bacon-qr-code`): run `composer install` and `php artisan migrate`. English only, like the rest of the admin.
+
 ## 2026-12-29 (stronger login limits, approved by the owner)
 
 - Login already stopped after 5 wrong passwords for one email from one connection. Two more limits now apply: 50 wrong passwords in 15 minutes from one connection (someone trying many accounts), and 20 in 15 minutes for one account from any connection. Correct logins are not counted.
