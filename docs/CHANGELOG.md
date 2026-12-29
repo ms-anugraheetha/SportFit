@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 (stronger login limits, approved by the owner)
+
+- Login already stopped after 5 wrong passwords for one email from one connection. Two more limits now apply: 50 wrong passwords in 15 minutes from one connection (someone trying many accounts), and 20 in 15 minutes for one account from any connection. Correct logins are not counted.
+- **Nobody can lock a customer out of their own browser:** a browser that logged in to the account before has its own count (cookie `known_browser`, one year). Resetting the password by email also ends the wait.
+- Forms that ask for the current password (change password, change email, delete account) allow 10 tries a minute per person.
+- Code: `App\Support\LoginLimits`, numbers in `config/sportfit.php` (`login_limits`). Tests: `LoginLimitsTest`. No migration, no rebuild. One new label in English and Arabic.
+
 ## 2026-12-29 (nightly database copy to Cloudflare, approved by the owner)
 
 - Every night at 4 AM Kuwait time the scheduler stores the whole database as one file in a private Cloudflare R2 bucket, outside Railway. It tries again at 5 and 6 AM if the copy is not there yet. The newest 30 copies are kept.

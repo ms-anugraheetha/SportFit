@@ -72,6 +72,14 @@ return [
         'pay' => ['per_shopper' => 10, 'per_ip' => 100],
         'contact' => ['per_shopper' => 5, 'per_ip' => 20],
         'reviews' => ['per_shopper' => 5, 'per_ip' => 20],
+        'password-check' => ['per_shopper' => 10, 'per_ip' => 100],   // forms that ask for the current password
+    ],
+
+    // Wrong passwords at login before a wait (App\Support\LoginLimits explains the three counts).
+    'login_limits' => [
+        'pair' => ['attempts' => 5, 'minutes' => 1],
+        'connection' => ['attempts' => 50, 'minutes' => 15],
+        'account' => ['attempts' => 20, 'minutes' => 15],
     ],
 
     // Refuse passwords known from data leaks (Have I Been Pwned; only the first 5 characters of the password's hash are sent).
