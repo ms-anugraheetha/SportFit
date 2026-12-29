@@ -111,7 +111,7 @@
         </div>
         <div>
             <p class="label">Payment</p>
-            <div class="strong">Cash on delivery</div>
+            <div class="strong">{{ $order->payment?->payment_method !== 'online' ? 'Cash on delivery' : ($order->payment->status === 'paid' ? 'Paid online' : 'Online payment') }}</div>
         </div>
     </div>
 

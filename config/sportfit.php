@@ -92,7 +92,7 @@ return [
     |--------------------------------------------------------------------------
     | Online payments
     |--------------------------------------------------------------------------
-    | Cash on delivery is always available. Online payment is switched on only when
+    | Cash on delivery is the Owner's switch in Settings. Online payment is on only when
     | PAYMENT_GATEWAY names a driver. "fake" exists for local development and tests and
     | is ignored in production. A real driver (MyFatoorah, Tap, ...) is added once the
     | business chooses a provider.

@@ -31,7 +31,7 @@
             <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
             {{-- The total on screen, so a price change in the meantime is shown to the customer before they order. --}}
             <input type="hidden" name="seen_total" :value="current ? subtotal + current.fee : ''">
-            @unless ($onlineEnabled)<input type="hidden" name="payment_method" value="cod">@endunless
+            @if (count($methods) === 1)<input type="hidden" name="payment_method" value="{{ $methods[0] }}">@endif
 
             <div class="md:col-span-2 space-y-4">
                 @if ($saved->isNotEmpty())
@@ -72,22 +72,23 @@
                 </div>
 
                 <h2 class="font-semibold pt-2">{{ __('Payment') }}</h2>
-                <label class="flex gap-3 border rounded-lg p-4 bg-gray-50 cursor-pointer min-h-[3.5rem]">
-                    @if ($onlineEnabled)<input type="radio" name="payment_method" value="cod" @checked(old('payment_method', 'cod') === 'cod') class="mt-1">@endif
-                    <span>
-                        <span class="block font-medium">{{ __('Cash on delivery') }}</span>
-                        <span class="block text-sm text-gray-600">{{ __('Pay in cash when your order arrives.') }}</span>
-                    </span>
-                </label>
-                @if ($onlineEnabled)
+                @error('payment_method')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                @php
+                    $labels = [
+                        'cod' => [__('Cash on delivery'), __('Pay in cash when your order arrives.')],
+                        'online' => [__('Pay online'), __('You will be taken to a secure payment page. We hold your items while you pay.')],
+                    ];
+                    $chosen = in_array(old('payment_method'), $methods, true) ? old('payment_method') : $methods[0];
+                @endphp
+                @foreach ($methods as $method)
                     <label class="flex gap-3 border rounded-lg p-4 bg-gray-50 cursor-pointer min-h-[3.5rem]">
-                        <input type="radio" name="payment_method" value="online" @checked(old('payment_method') === 'online') class="mt-1">
+                        @if (count($methods) > 1)<input type="radio" name="payment_method" value="{{ $method }}" @checked($chosen === $method) class="mt-1">@endif
                         <span>
-                            <span class="block font-medium">{{ __('Pay online') }}</span>
-                            <span class="block text-sm text-gray-600">{{ __('You will be taken to a secure payment page. We hold your items while you pay.') }}</span>
+                            <span class="block font-medium">{{ $labels[$method][0] }}</span>
+                            <span class="block text-sm text-gray-600">{{ $labels[$method][1] }}</span>
                         </span>
                     </label>
-                @endif
+                @endforeach
             </div>
 
             <aside class="border rounded-lg p-4 h-fit space-y-3 md:sticky md:top-20" aria-label="{{ __('Order summary') }}">

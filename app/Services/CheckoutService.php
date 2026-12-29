@@ -30,7 +30,7 @@ class CheckoutService
     }
 
     /**
-     * Turn the current cart into an order (cash on delivery for now).
+     * Turn the current cart into an order (cash on delivery or online payment).
      *
      * Safe to repeat: the same idempotency key always returns the same order, so a double click,
      * refresh or retry can never create two orders. Stock is reserved here under row locks.
@@ -104,11 +104,12 @@ class CheckoutService
                 }
             }
 
-            $online = ($data['payment_method'] ?? 'cod') === 'online';
-            $gateway = $online ? $this->payments->gateway() : null;
-            if ($online && ! $gateway) {
-                throw new CheckoutException(__('Online payment is not available.'));
+            $method = $data['payment_method'] ?? 'cod';
+            if (! in_array($method, $this->payments->methods(), true)) {
+                throw new CheckoutException(__('This way to pay is not available. Please choose another one.'));
             }
+            $online = $method === 'online';
+            $gateway = $online ? $this->payments->gateway() : null;
 
             $subtotal = $items->sum(fn ($i) => $locked[$i->product_variant_id]->price_minor * $i->quantity);
             $fee = DeliveryFee::for($area, $subtotal);

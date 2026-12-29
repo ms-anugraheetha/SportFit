@@ -9,7 +9,7 @@
     <tr><td>{{ __('Delivery') }}</td><td style="text-align:end">{{ \App\Support\Money::format($order->shipping_fee_minor) }}</td></tr>
     <tr><td><strong>{{ __('Total') }}</strong></td><td style="text-align:end"><strong>{{ \App\Support\Money::format($order->total_minor) }}</strong></td></tr>
 </table>
-<p>{{ __('Payment: cash on delivery') }}</p>
+<p>{{ $order->payment?->payment_method === 'online' ? __('Paid online') : __('Payment: cash on delivery') }}</p>
 <p style="color:#374151">
     @foreach ($order->address_lines as $line){{ $line }}<br>@endforeach
 </p>

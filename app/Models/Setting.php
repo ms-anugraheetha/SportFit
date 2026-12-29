@@ -58,6 +58,12 @@ class Setting extends Model
         return static::get('quotes_enabled') === '1';
     }
 
+    /** Cash on delivery as a way to pay. On until the Owner switches it off in Settings. */
+    public static function cashOnDeliveryEnabled(): bool
+    {
+        return static::get('cod_enabled', '1') !== '0';
+    }
+
     /** Products total (in fils) from which delivery is free in every area, or null when there is no free delivery. */
     public static function freeDeliveryFrom(): ?int
     {

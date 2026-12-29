@@ -29,8 +29,8 @@ class CheckoutController extends Controller
      */
     public function start(Request $request)
     {
-        // Logged-in customers skip the choice; checkout itself deals with an empty cart.
-        if ($request->user() || $this->carts->count() === 0) {
+        // Logged-in customers skip the choice; checkout itself deals with an empty cart or no way to pay.
+        if ($request->user() || $this->carts->count() === 0 || $this->payments->methods() === []) {
             return redirect()->route('checkout.create');
         }
 
@@ -48,6 +48,11 @@ class CheckoutController extends Controller
 
         if ($items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', __('Your cart is empty.'));
+        }
+
+        // The cart page explains it.
+        if ($this->payments->methods() === []) {
+            return redirect()->route('cart.index');
         }
 
         $problem = $items->first(fn ($i) => ! $this->carts->isPurchasable($i->productVariant) || $i->quantity > $i->productVariant->available_quantity);
@@ -82,12 +87,17 @@ class CheckoutController extends Controller
             'email' => $last?->email ?? $user?->email,
             'canSaveAddress' => $user && $saved->count() < $this->addresses->limit(),
             'idempotencyKey' => (string) Str::uuid(),
-            'onlineEnabled' => $this->payments->enabled(),
+            'methods' => $this->payments->methods(),
         ]);
     }
 
     public function store(Request $request)
     {
+        $methods = $this->payments->methods();
+        if ($methods === []) {
+            return redirect()->route('cart.index');
+        }
+
         DeliveryAddress::tidy($request);
         $request->merge([
             'email' => strtolower(trim((string) $request->input('email'))),
@@ -102,8 +112,11 @@ class CheckoutController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             // The total the customer was looking at (fils). Only compared with the real one, never charged.
             'seen_total' => ['nullable', 'integer'],
-            'payment_method' => ['required', Rule::in($this->payments->enabled() ? ['cod', 'online'] : ['cod'])],
-        ], DeliveryAddress::messages() + ['address_label.regex' => __('Please use letters and numbers only.')]);
+            'payment_method' => ['required', Rule::in($methods)],
+        ], DeliveryAddress::messages() + [
+            'address_label.regex' => __('Please use letters and numbers only.'),
+            'payment_method.*' => __('This way to pay is not available. Please choose another one.'),
+        ]);
 
         // Store the phone as plain digits with the country code left off.
         $data['phone'] = Input::kuwaitLocal($data['phone']);

@@ -1,5 +1,9 @@
 # Implementation status (2026-12-24)
 
+## Cash on delivery switch (2026-12-29, approved by the owner)
+- Done: Owner-only switch, on for testing (see CHANGELOG). Launch is online payment only.
+- Needs from the owner: merge after the online payment safety fixes, choose a payment provider and apply, check two new Arabic messages. Switch cash on delivery off once online payment works.
+
 ## Online payment safety (2026-12-29, approved by the owner)
 - Done: four payment problems (see CHANGELOG). Tested with the fake gateway only, because no provider has been chosen.
 - Needs from the owner: merge after the cart and stock fixes, and choose a payment provider.

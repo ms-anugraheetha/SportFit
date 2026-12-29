@@ -47,14 +47,20 @@
         @endforelse
 
         @if ($items->isNotEmpty())
+            @unless ($canPay)
+                <div class="mt-4 rounded-lg bg-sand p-4" role="status">
+                    <p class="font-semibold">{{ __('We cannot take orders online right now. Please contact us.') }}</p>
+                    <a href="{{ route('enquiries.create') }}" class="inline-flex items-center min-h-[2.75rem] font-semibold underline underline-offset-4 hover:text-brand">{{ __('Contact') }}</a>
+                </div>
+            @endunless
             {{-- On phones the total and checkout button stay in view above the tab bar. --}}
             <div class="mt-6 flex justify-between items-center gap-4 border-t pt-4 sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:static bg-white pb-3 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] md:shadow-none">
                 <p class="text-lg md:text-xl font-bold">{{ __('Subtotal') }}: {{ \App\Support\Money::format($subtotal) }}</p>
-                @if ($canCheckout)
+                @if ($canCheckout && $canPay)
                     <a href="{{ route(auth()->check() ? 'checkout.create' : 'checkout.start') }}" class="btn-brand">{{ __('Checkout') }}</a>
                 @else
                     <button type="button" disabled class="btn-brand opacity-40 cursor-not-allowed"
-                            title="{{ __('Please fix the items marked above first.') }}">{{ __('Checkout') }}</button>
+                            title="{{ $canPay ? __('Please fix the items marked above first.') : __('We cannot take orders online right now. Please contact us.') }}">{{ __('Checkout') }}</button>
                 @endif
             </div>
             @if ($freeDelivery)

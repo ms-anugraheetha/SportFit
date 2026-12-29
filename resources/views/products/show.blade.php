@@ -163,10 +163,12 @@
                         <x-icon name="truck" class="w-5 h-5 shrink-0 text-brand mt-0.5" />
                         <div><p class="font-semibold">{{ __('Fast delivery across Kuwait') }}</p><p class="text-gray-600">{{ __('Delivery fees are added at checkout.') }}</p></div>
                     </li>
-                    <li class="flex gap-3 p-4">
-                        <x-icon name="cash" class="w-5 h-5 shrink-0 text-brand mt-0.5" />
-                        <div><p class="font-semibold">{{ __('Cash on delivery') }}</p><p class="text-gray-600">{{ __('Pay in cash when your order arrives.') }}</p></div>
-                    </li>
+                    @if (\App\Models\Setting::cashOnDeliveryEnabled())
+                        <li class="flex gap-3 p-4">
+                            <x-icon name="cash" class="w-5 h-5 shrink-0 text-brand mt-0.5" />
+                            <div><p class="font-semibold">{{ __('Cash on delivery') }}</p><p class="text-gray-600">{{ __('Pay in cash when your order arrives.') }}</p></div>
+                        </li>
+                    @endif
                     @if ($product->dispatch_time)
                         <li class="flex gap-3 p-4">
                             <x-icon name="clock" class="w-5 h-5 shrink-0 text-brand mt-0.5" />
