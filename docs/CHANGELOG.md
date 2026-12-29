@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 (nightly database copy to Cloudflare, approved by the owner)
+
+- Every night at 4 AM Kuwait time the scheduler stores the whole database as one file in a private Cloudflare R2 bucket, outside Railway. It tries again at 5 and 6 AM if the copy is not there yet. The newest 30 copies are kept.
+- Off until `BACKUP_DISK` is set. Each copy is checked before and after upload. A failure is reported to Sentry and never removes older copies.
+- The production image now includes `pg_dump` (PostgreSQL 19 client, works with older servers too).
+- Code: `sportfit:backup-database`, `config/backup.php`, disk `r2-backups`. Tests: `BackupDatabaseTest`. Setup and restore steps: `DEPLOYMENT.md`, "Backups". No migration, no new labels.
+
 ## 2026-12-29 (cash on delivery switch, approved by the owner)
 
 - **Admin > Settings > Payment** (Owner only): "Accept cash on delivery". On for now. Off hides cash on delivery at checkout, on product pages and in the footer. Orders already placed are not affected.

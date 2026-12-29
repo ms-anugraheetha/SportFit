@@ -41,6 +41,7 @@
 - Payment confirmation: webhook + return-page verification + scheduled reconcile job.
 - Automated tests for duplicates and concurrency.
 - Infrastructure: "small now, room to grow" (Redis queue/cache with a separate worker).
+- Backups (approved 2026-12-29): a nightly copy of the live database in a private Cloudflare R2 bucket, outside Railway, newest 30 kept.
 
 ## Database and git
 - Fresh, clean schema. No Rasova data or legacy structures preserved.

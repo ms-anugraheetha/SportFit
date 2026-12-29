@@ -26,3 +26,7 @@ Schedule::command('model:prune', ['--model' => [\App\Models\ProductImport::class
 
 // Error alerts: a signal that the scheduler and the worker are both running.
 Schedule::job(new Heartbeat)->everyFiveMinutes()->when(fn () => filled(config('sentry.dsn')));
+
+// Nightly database copy, 4 AM in Kuwait. The 5 and 6 AM runs are retries: they do nothing if the copy is already stored.
+Schedule::command('sportfit:backup-database')->cron('0 4-6 * * *')->timezone('Asia/Kuwait')
+    ->withoutOverlapping(60)->when(fn () => filled(config('backup.disk')));

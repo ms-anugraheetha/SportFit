@@ -9,6 +9,7 @@
 //   MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS   (Gmail address + app password on staging)
 //   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET, AWS_ENDPOINT, AWS_URL     (Cloudflare R2)
 //   SENTRY_LARAVEL_DSN  the key from Sentry, for error alerts
+//   AWS_BACKUP_BUCKET   live site only: a third R2 bucket, public access OFF, for the nightly database copy
 //   AWS_PRIVATE_BUCKET  a second R2 bucket with public access OFF, for product import files
 import { defineRailway, github, postgres, project, redis, service } from "railway/iac";
 
@@ -107,13 +108,18 @@ export default defineRailway((ctx) => {
     env: { ...shared, APP_URL: appUrl },
   });
 
-  // Expires unpaid online-order stock holds (every minute) and reconciles payments (every 5 minutes).
+  // Expires unpaid online-order stock holds (every minute), reconciles payments (every 5 minutes), nightly backup.
   const scheduler = service("scheduler", {
     source,
     build,
     start: "/entrypoint.sh php artisan schedule:work",
     regions,
-    env: { ...shared, APP_URL: appUrl },
+    env: {
+      ...shared,
+      APP_URL: appUrl,
+      // Nightly database copy to a private R2 bucket, live site only.
+      ...(production ? { BACKUP_DISK: "r2-backups", AWS_BACKUP_BUCKET: ctx.shared.AWS_BACKUP_BUCKET } : {}),
+    },
   });
 
   return project("SportFit", {

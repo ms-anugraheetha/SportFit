@@ -21,12 +21,14 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 # ---- Production image: nginx + php-fpm in one container (role "web"), or any artisan command ----
 FROM php:8.4-fpm-alpine
 
+# postgresql19-client: pg_dump for the nightly backup. It must be at least as new as the database server.
 RUN apk add --no-cache \
     nginx \
     supervisor \
     gettext \
     su-exec \
     postgresql-dev \
+    postgresql19-client \
     libzip-dev \
     libpng-dev \
     libjpeg-turbo-dev \
